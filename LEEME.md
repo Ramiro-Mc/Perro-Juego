@@ -1,7 +1,7 @@
 # Perrito Ciego: prototipo (BOB Game Jam 2026)
 
 Prototipo jugable en **Godot 4.8** (GDScript, renderer Compatibility, listo para web, solo PC).
-Versión 4: juego de costado a **dos manos** (teclado + mouse), 4 niveles (El parque, La ciudad, La perrera, El barrio), slides de historia, huesitos y final secreto. El perrito ya usa el dibujo del equipo; el resto son formas provisorias.
+Versión 5: juego de costado a **dos manos** (teclado + mouse), 4 niveles con una regla especial cada uno (la plaza, la tormenta a oscuras, los reflectores, la persecución), slides de historia, huesitos y final secreto. El perrito ya usa el dibujo del equipo; el resto son formas provisorias.
 
 ## Cómo abrirlo
 
@@ -17,20 +17,26 @@ La primera vez tarda unos segundos porque importa las imágenes.
 - Vista de costado. El perrito es ciego: arranca durmiendo, se despierta y camina solo hacia la derecha. La cámara lo sigue. Al llegar al lugar seguro del nivel se vuelve a dormir.
 - **Mano izquierda (teclado):**
   - **A / ←**: empujar lo que viene de la izquierda. **D / →**: lo de la derecha. **W / ↑**: mandar al fondo lo que sale de atrás. Solo alcanza lo que está dentro del **círculo** alrededor del perrito.
-  - **S / ↓**: el perrito se sienta un momento (desde el nivel 2).
+  - **S / ↓**: el perrito se queda sentado **mientras la mantenés apretada** (hasta 3 segundos). La recarga empieza al soltarla.
   - **Espacio**: congela las amenazas 2,5 segundos (desde el nivel 2).
   - Cada poder tiene **recarga** (arriba a la izquierda). Si lo usás sin nada al alcance, se gasta igual.
 - **Mano derecha (mouse):**
   - **Atrapar** (nivel 1): las piñas, ramas, macetas y baldes avisan con una sombra que crece. Clic sostenido sobre el objeto, arrastralo lejos del perrito y soltalo. Si lo soltás cerca del perrito, vuelve a caer.
   - **Puentes** (nivel 2): en los pozos de obra, arrastrá de un borde al otro para tender una tabla.
-  - **Linterna** (nivel 3): la perrera está a oscuras; el cursor ilumina.
-  - **Acariciar** (nivel 3): si le pasa algo muy cerca o usás muchos poderes seguidos, el perrito se asusta y corre más rápido. Pasale el mouse por encima de un lado al otro para calmarlo.
+  - **Linterna** (nivel 2): la ciudad está a oscuras; el cursor ilumina un poquito.
+  - **Acariciar** (nivel 2): si le pasa algo muy cerca, si truena o si usás muchos poderes seguidos, el perrito se asusta y corre más rápido. Pasale el mouse por encima de un lado al otro para calmarlo.
+  - **Tapar reflectores** (nivel 3): poné el cursor encima de un reflector y la mano lo tapa.
   - **Nube** (nivel 4): cuando graniza, el cursor es una nube; mantenela arriba del perrito.
+- **La regla especial de cada nivel:**
+  1. **El parque: la plaza.** Hamacas, sube y baja y calesita se mueven con ritmo fijo y no se pueden empujar. Una franja en el piso se pone roja donde golpean. Mantené S para esperar el hueco (o congelá). En la plaza, sentarlo no te hace perder el huesito "Sin milagros grandes".
+  2. **La ciudad: noche de tormenta.** Todo oscuro, con una linterna chiquita. Cada tanto cae un rayo que ilumina toda la pantalla un instante, y el trueno asusta al perrito.
+  3. **La perrera: reflectores.** La luz barre el piso. Si toca al perrito, suena la alarma y salen perreros de los dos lados a la vez. Tapá el reflector con el mouse (uno por vez) o congelalo.
+  4. **El barrio: persecución.** La camioneta de la perrera lo sigue desde la izquierda y se acerca de a poco; si lo alcanza, lo atrapa. Con A la mandás para atrás (si hay otra cosa del mismo lado al alcance, la Mano empuja primero esa). Además graniza: el cursor es una nube.
 - **Olfateo al azar:** cada tanto el perrito se frena a oler algo ("snif?" avisa medio segundo antes). Cambia los tiempos y hay que adaptarse.
 - **Cámara lenta salvadora:** una vez por nivel, si algo está por lastimarlo y todavía se puede evitar, el tiempo se frena un instante y la tecla se ve más grande.
 - Cuando hay que reaccionar, aparece la **tecla (o el mouse) en pantalla** sobre la amenaza. La tecla se pone **dorada** en el último instante.
 - Cada nivel empieza con una **tarjeta de controles** con los poderes nuevos. Solo se pueden usar los poderes ya presentados.
-- Si algo lo alcanza: **cámara lenta** y **rebobinado** hasta el principio del nivel.
+- Si algo lo alcanza: **cámara lenta** y **rebobinado** de todo el nivel: el perrito, las amenazas, lo que cayó y el granizo vuelven para atrás hasta el principio.
 - **Huesitos (3 por nivel, 12 en total)**, arriba a la derecha:
   1. **En el aire:** en cada nivel aparece un huesito flotando unos segundos; arrastralo con el mouse hasta el perrito antes de que se vaya.
   2. **Al límite:** empujá 3 amenazas en el último instante (cuando la tecla está dorada).
@@ -51,6 +57,8 @@ scenes/
                        back_car (auto, pelota o carro que salen del fondo)
                        faller (piña, rama, maceta, balde que caen), pit (pozo de obra)
                        hail_zone (tramo con granizo), bone (huesito flotante), goal (meta)
+                       playground (hamaca, sube y baja, calesita), searchlight (reflector),
+                       van (camioneta de la perrera que persigue)
   levels/              level_1 (El parque) … level_4 (El barrio)
 scripts/
   game_manager.gd      (autoload) orden de la partida (SEQUENCE), huesitos, reintentos, sonidos, teclas
@@ -60,6 +68,7 @@ scripts/
   god.gd               el jugador: teclado, mouse, poderes, recargas, cámara lenta salvadora
   threat.gd            base de todas las amenazas (las demás hacen "extends Threat")
   side_runner.gd back_car.gd faller.gd pit.gd hail_zone.gd bone.gd
+  playground.gd searchlight.gd van.gd
   background.gd        fondos provisorios dibujados por código (parque, ciudad, perrera, barrio)
   hud.gd key_cap.gd slides.gd goal.gd menu.gd ending.gd
 ```
@@ -78,6 +87,8 @@ scripts/
 - **Orden de la partida:** `SEQUENCE` en `game_manager.gd` lista slides y niveles en orden. La entrada `secret` solo se muestra con los 12 huesitos.
 - **Huesitos:** `level.gd` los cuenta (`bones`) y al terminar los guarda en `GameManager.bones`. "Al límite" usa la señal `close_push` del dios; "Sin milagros" se pierde con la señal `big_miracle_used`.
 - **El perro bravo** hay que empujarlo dos veces (la primera solo retrocede).
+- **Rebobinado de todo:** cada 2 frames `level.gd` guarda una "foto" de todo lo que está en el grupo `rewindable` (posición, visibilidad y las variables que cada script lista en `rewind_props`). Al morir las recorre al revés. Por eso las amenazas que salen de escena no se borran: llaman a `retire()` y se esconden. Si inventás algo nuevo que se mueve, sumalo al grupo `rewindable` y poné sus variables en `rewind_props`.
+- **Niveles especiales:** en el nodo raíz del nivel, `dark` + `light_radius` (oscuridad y tamaño de la linterna), `storm` (rayos y truenos) y `sit_counts_as_miracle`.
 - **Rebobinado:** `level.gd` guarda la posición del perrito en cada frame. Al lastimarse pone `Engine.time_scale` en cámara lenta y después lo lleva para atrás por esas posiciones. Duraciones en el nodo raíz del nivel (`slowmo_time`, `rewind_time`).
 - **Poderes por nivel:** en el nodo raíz de cada nivel, `powers` dice cuáles se pueden usar y `new_powers` cuáles se presentan en la tarjeta. Nombres: `left right back sit freeze` (teclado) y `catch bridge light pet cloud` (mouse). `dark` = nivel a oscuras, `random_sniff` = olfateo al azar.
 
@@ -92,6 +103,9 @@ scripts/
    - `pit.tscn`: ponelo en la x del pozo; `trigger_x` unos 330 px antes (para que se vea venir).
    - `hail_zone.tscn`: `from_x` y `to_x` del tramo con granizo (posición y = 300).
    - `bone.tscn`: `trigger_x` donde aparece el huesito flotante (uno por nivel).
+   - `playground.tscn`: ponelo en su x; `kind` (hamaca, subeybaja, calesita), `period` (segundos por ciclo; más largo = más fácil) y `phase`.
+   - `searchlight.tscn`: ponelo en su x; `sweep` (cuánto barre), `period` y `phase`.
+   - `van.tscn`: `trigger_x` donde arranca la persecución; `chase_gain` es qué tan rápido se acerca.
 4. No hay carteles en el aire: lo que hay que explicar va en la tarjeta de controles (`new_powers`).
 
 ### Cómo poner los dibujos

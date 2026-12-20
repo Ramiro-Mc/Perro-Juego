@@ -19,6 +19,10 @@ var _velocity := Vector2.ZERO
 var _air_offset := Vector2.ZERO  # posición del objeto respecto del nodo (el nodo queda en el piso)
 
 
+func _init() -> void:
+	rewind_props.append_array(["state", "_t", "_velocity", "_air_offset"])
+
+
 func _ready() -> void:
 	super()
 	side = "mouse"
@@ -46,7 +50,7 @@ func _update(delta: float) -> void:
 			_velocity.y += 600.0 * delta
 			_air_offset += _velocity * delta
 			if _air_offset.y > 120.0:
-				queue_free()
+				retire()
 
 
 func _land() -> void:

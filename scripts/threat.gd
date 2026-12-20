@@ -20,15 +20,24 @@ var side := "left"
 var active := false
 var frozen := false
 var pushed := false
+## Si hay varias del mismo lado, la Mano empuja primero la de mayor prioridad (la camioneta tiene -1).
+var push_priority := 0
+## true cuando ya salió de escena (se esconde en vez de borrarse, para poder rebobinar).
+var retired := false
+## Variables que se guardan para rebobinar el nivel (cada amenaza suma las suyas).
+var rewind_props: Array[String] = ["active", "frozen", "pushed", "retired"]
 
 
 func _ready() -> void:
 	add_to_group("threats")
 	add_to_group("hazards")
+	add_to_group("rewindable")
 	visible = false
 
 
 func _physics_process(delta: float) -> void:
+	if retired:
+		return
 	if not active:
 		var dog := get_dog()
 		if dog and dog.global_position.x >= trigger_x and dog.is_alive():
@@ -85,6 +94,13 @@ func in_close_zone(dog_position: Vector2) -> bool:
 
 
 # --- Común a todas ---------------------------------------------------------------
+
+## Sale de escena: se esconde y deja de actuar (no se borra, así el rebobinado la puede mostrar).
+func retire() -> void:
+	retired = true
+	visible = false
+	set_deferred("monitoring", false)
+
 
 func is_dangerous() -> bool:
 	return active and not frozen and not pushed and _dangerous_now()

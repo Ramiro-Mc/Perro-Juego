@@ -100,6 +100,13 @@ func current_speed() -> float:
 
 
 ## Frena al perrito un rato (por ejemplo, si el dios silba). Después sigue solo.
+func _near_rhythm_hazard() -> bool:
+	for threat in get_tree().get_nodes_in_group("threats"):
+		if threat.side == "rhythm" and absf(threat.global_position.x - position.x) < 140.0:
+			return true
+	return false
+
+
 func stop_for(seconds: float) -> void:
 	if state == State.WALKING or state == State.STOPPED or state == State.SNIFFING:
 		state = State.STOPPED
@@ -142,7 +149,10 @@ func _physics_process(delta: float) -> void:
 			if sniff_enabled:
 				_sniff_timer -= delta
 				if _sniff_timer <= 0.0 and _sniff_warn <= 0.0:
-					_sniff_warn = sniff_warning
+					if _near_rhythm_hazard():
+						_sniff_timer = 1.0  # no se frena a oler en medio de las hamacas: lo deja para después
+					else:
+						_sniff_warn = sniff_warning
 				if _sniff_warn > 0.0:
 					_sniff_warn -= delta
 					if _sniff_warn <= 0.0:

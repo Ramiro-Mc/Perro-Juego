@@ -7,6 +7,10 @@ extends Threat
 var bridged := false
 
 
+func _init() -> void:
+	rewind_props.append_array(["bridged"])
+
+
 func _ready() -> void:
 	super()
 	side = "mouse"

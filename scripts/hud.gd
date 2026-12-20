@@ -9,12 +9,13 @@ const POWERS := [
 	["left", ["A", "LEFT"], "Mano", "Empujá lo que viene de atrás (izquierda) cuando entra en el círculo."],
 	["right", ["D", "RIGHT"], "Mano", "Empujá lo que viene de adelante (derecha) cuando entra en el círculo."],
 	["back", ["W", "UP"], "Al fondo", "Mandá de vuelta al fondo lo que sale de atrás."],
-	["sit", ["S", "DOWN"], "Sentarse", "El perrito se sienta un momento: dejá pasar lo que cruza adelante."],
+	["sit", ["S", "DOWN"], "Sentarse", "Mantené apretado: el perrito se queda sentado. Soltá cuando haya un hueco entre las hamacas."],
 	["freeze", ["ESPACIO"], "Congelar", "Congela las amenazas unos segundos. El perrito sigue caminando."],
 	["catch", ["CLIC"], "", "Mouse: agarrá en el aire lo que cae (clic sostenido) y soltalo lejos del perrito."],
 	["bridge", ["CLIC"], "", "Mouse: arrastrá de un borde del pozo al otro para tender un puente."],
-	["light", ["CLIC"], "", "Mouse: está oscuro. El cursor es una linterna: iluminá las amenazas para verlas."],
+	["light", ["CLIC"], "", "Mouse: noche de tormenta. El cursor es una linterna chiquita; cuando cae un rayo se ve todo un instante."],
 	["pet", ["CLIC"], "", "Mouse: si el perrito se asusta, tiembla y corre. Calmalo moviendo el mouse encima de él."],
+	["cover", ["CLIC"], "", "Mouse: poné el cursor encima de un reflector para taparlo. Si la luz toca al perrito, suena la alarma."],
 	["cloud", ["CLIC"], "", "Mouse: con granizo, el cursor es una nube. Mantenela arriba del perrito."],
 ]
 ## Poderes de teclado que se muestran arriba con su recarga.
@@ -29,6 +30,7 @@ const KEYBOARD_POWERS := ["left", "right", "back", "sit", "freeze"]
 @onready var card_rows: VBoxContainer = $Card/VBox/Rows
 @onready var rewind_overlay: Control = $RewindOverlay
 @onready var darkness: ColorRect = $Darkness
+var _flash_rect: ColorRect
 @onready var bones_box: Control = $Bones
 
 var _message_timer := 0.0
@@ -156,12 +158,26 @@ func set_frozen(active: bool) -> void:
 
 
 ## Oscuridad con linterna (nivel de la perrera). Posiciones en coordenadas de pantalla (640x360).
-func set_darkness(active: bool, light_pos := Vector2.ZERO, dog_pos := Vector2.ZERO) -> void:
-	darkness.visible = active
-	if active:
+func set_darkness(active: bool, light_pos := Vector2.ZERO, dog_pos := Vector2.ZERO, amount := 0.93, light_radius := 75.0) -> void:
+	darkness.visible = active and amount > 0.01
+	if darkness.visible:
 		var material := darkness.material as ShaderMaterial
 		material.set_shader_parameter("light_pos", light_pos)
 		material.set_shader_parameter("dog_pos", dog_pos)
+		material.set_shader_parameter("darkness", amount)
+		material.set_shader_parameter("light_radius", light_radius)
+
+
+## Destello blanco del rayo (0 = nada, 1 = pantalla blanca).
+func set_flash(amount: float) -> void:
+	if _flash_rect == null:
+		_flash_rect = ColorRect.new()
+		_flash_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_flash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_flash_rect)
+		move_child(_flash_rect, darkness.get_index() + 1)
+	_flash_rect.color = Color(1, 1, 1, clampf(amount, 0.0, 1.0) * 0.8)
+	_flash_rect.visible = amount > 0.01
 
 
 ## Huesitos de este intento: [en el aire, al límite, sin milagros]. clean_pending = el tercero todavía en juego.

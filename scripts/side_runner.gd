@@ -20,6 +20,10 @@ var _hits_left := 1
 var _knockback := 0.0  # segundos que le quedan retrocediendo
 
 
+func _init() -> void:
+	rewind_props.append_array(["_velocity", "_spin", "_life", "_hits_left", "_knockback"])
+
+
 func _ready() -> void:
 	super()
 	side = "right" if from_right else "left"
@@ -46,7 +50,7 @@ func _update(delta: float) -> void:
 		return
 	position += _velocity * delta
 	if _life > 14.0:
-		queue_free()
+		retire()
 
 
 func about_to_hit(dog_position: Vector2) -> bool:

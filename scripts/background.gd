@@ -5,6 +5,8 @@ extends Node2D
 @export var length := 3000.0
 @export var ground_y := 300.0
 @export var scenery := "barrio"
+## De noche (para la ciudad con tormenta).
+@export var night := false
 
 
 func _draw() -> void:
@@ -50,32 +52,42 @@ func _draw_park() -> void:
 func _draw_city() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
-	_sky(Color("b9cfe0"))
+	_sky(Color("1c2233") if night else Color("b9cfe0"))
+	var far := Color("2c3447") if night else Color("98a8ba")
 	var x := -400.0
 	while x < length + 400:
 		var w := rng.randf_range(50, 90)
 		var h := rng.randf_range(120, 220)
-		draw_rect(Rect2(x, ground_y - 40 - h, w, h), Color("98a8ba"))
+		draw_rect(Rect2(x, ground_y - 40 - h, w, h), far)
 		x += w + rng.randf_range(0, 12)
 	x = -400.0
 	while x < length + 400:
 		var w := rng.randf_range(80, 130)
 		var h := rng.randf_range(140, 200)
 		var base := ground_y - 22
-		draw_rect(Rect2(x, base - h, w, h), Color("c7b8a3").darkened(rng.randf_range(0, 0.25)))
+		var wall := Color("c7b8a3").darkened(rng.randf_range(0, 0.25))
+		if night:
+			wall = wall.darkened(0.6)
+		draw_rect(Rect2(x, base - h, w, h), wall)
 		var wy := base - h + 14
 		while wy < base - 40:  # ventanas
 			var wx := x + 10
 			while wx < x + w - 18:
-				draw_rect(Rect2(wx, wy, 12, 14), Color("e9f2f7"))
+				var window := Color("e9f2f7")
+				if night:
+					window = Color("f3d57a") if rng.randf() < 0.3 else Color("39405a")
+				draw_rect(Rect2(wx, wy, 12, 14), window)
 				wx += 22
 			wy += 26
-		draw_rect(Rect2(x + w / 2 - 12, base - 36, 24, 36), Color("5a4a3a"))
+		draw_rect(Rect2(x + w / 2 - 12, base - 36, 24, 36), Color("5a4a3a").darkened(0.5 if night else 0.0))
 		x += w + rng.randf_range(6, 30)
-	_ground(Color("bdb7ab"), Color("45454f"))
+	if night:
+		_ground(Color("5c5a55"), Color("26262e"))
+	else:
+		_ground(Color("bdb7ab"), Color("45454f"))
 	var dash := -400.0
 	while dash < length + 400:
-		draw_rect(Rect2(dash, ground_y + 30, 30, 4), Color("f2e69a"))
+		draw_rect(Rect2(dash, ground_y + 30, 30, 4), Color("f2e69a").darkened(0.4 if night else 0.0))
 		dash += 60.0
 
 

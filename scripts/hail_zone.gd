@@ -11,6 +11,7 @@ extends Node2D
 @export var cloud_half_width := 42.0
 
 var frozen := false
+var rewind_props: Array[String] = ["frozen", "_stones", "_splashes", "_spawn_timer"]
 var _stones: Array = []  # {"x": float, "t": float}
 var _spawn_timer := 0.0
 var _splashes: Array = []  # {"x": float, "age": float}
@@ -19,6 +20,7 @@ var _splashes: Array = []  # {"x": float, "age": float}
 func _ready() -> void:
 	add_to_group("hazards")
 	add_to_group("hail_zones")
+	add_to_group("rewindable")
 	z_index = 20
 
 

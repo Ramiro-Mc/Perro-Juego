@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scripts/level.gd" id="level"]
 [ext_resource type="Script" path="res://scripts/background.gd" id="bg"]
@@ -12,12 +12,15 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/pit.tscn" id="pit"]
 [ext_resource type="PackedScene" path="res://scenes/objects/hail_zone.tscn" id="hail"]
 [ext_resource type="PackedScene" path="res://scenes/objects/bone.tscn" id="bone"]
+[ext_resource type="PackedScene" path="res://scenes/objects/playground.tscn" id="play"]
+[ext_resource type="PackedScene" path="res://scenes/objects/searchlight.tscn" id="light"]
+[ext_resource type="PackedScene" path="res://scenes/objects/van.tscn" id="van"]
 
 [node name="Level_4" type="Node2D"]
 script = ExtResource("level")
 level_name = "El barrio"
-intro_text = "Ya huele a casa. Cuidado: se larga a granizar."
-powers = Array[String](["left", "right", "back", "sit", "freeze", "catch", "bridge", "light", "pet", "cloud"])
+intro_text = "¡La camioneta de la perrera lo persigue! Ya huele a casa. Y se larga a granizar."
+powers = Array[String](["left", "right", "back", "sit", "freeze", "catch", "bridge", "light", "pet", "cover", "cloud"])
 new_powers = Array[String](["cloud"])
 
 [node name="Background" type="Node2D" parent="."]
@@ -30,35 +33,34 @@ scenery = "barrio"
 [node name="Start" type="Marker2D" parent="World"]
 position = Vector2(300, 300)
 
+[node name="Van1" parent="World" instance=ExtResource("van")]
+position = Vector2(-500, 300)
+trigger_x = 420.0
+
 [node name="Hail1" parent="World" instance=ExtResource("hail")]
 position = Vector2(0, 300)
-from_x = 500.0
+from_x = 600.0
 to_x = 1100.0
-
-[node name="Left1" parent="World" instance=ExtResource("runner")]
-position = Vector2(-500, 300)
-trigger_x = 700.0
-speed = 150.0
-
-[node name="Back1" parent="World" instance=ExtResource("backcar")]
-position = Vector2(950, 300)
-trigger_x = 860.0
 
 [node name="Right1" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
-trigger_x = 1300.0
+trigger_x = 800.0
 from_right = true
 kind = "carrito"
 speed = 75.0
 color = Color(0.85, 0.45, 0.2, 1)
 
+[node name="Back1" parent="World" instance=ExtResource("backcar")]
+position = Vector2(1000, 300)
+trigger_x = 910.0
+
 [node name="Pit1" parent="World" instance=ExtResource("pit")]
-position = Vector2(1500, 300)
-trigger_x = 1170.0
+position = Vector2(1400, 300)
+trigger_x = 1070.0
 
 [node name="Fall1" parent="World" instance=ExtResource("faller")]
 position = Vector2(-500, 300)
-trigger_x = 1700.0
+trigger_x = 1650.0
 kind = "maceta"
 
 [node name="Bone1" parent="World" instance=ExtResource("bone")]
@@ -67,32 +69,28 @@ trigger_x = 1820.0
 [node name="Hail2" parent="World" instance=ExtResource("hail")]
 position = Vector2(0, 300)
 from_x = 1950.0
-to_x = 2500.0
-
-[node name="Left2" parent="World" instance=ExtResource("runner")]
-position = Vector2(-500, 300)
-trigger_x = 2100.0
-kind = "perro_bravo"
-speed = 110.0
-color = Color(0.4, 0.3, 0.25, 1)
-
-[node name="Back2" parent="World" instance=ExtResource("backcar")]
-position = Vector2(2300, 300)
-trigger_x = 2210.0
-approach_time = 2.0
+to_x = 2450.0
 
 [node name="Right2" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
-trigger_x = 2650.0
+trigger_x = 2150.0
 from_right = true
 kind = "skate"
 speed = 120.0
 color = Color(0.9, 0.5, 0.2, 1)
 
-[node name="Left3" parent="World" instance=ExtResource("runner")]
+[node name="Back2" parent="World" instance=ExtResource("backcar")]
+position = Vector2(2350, 300)
+trigger_x = 2260.0
+approach_time = 2.0
+
+[node name="Right3" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
-trigger_x = 2700.0
-speed = 150.0
+trigger_x = 2650.0
+from_right = true
+kind = "carrito"
+speed = 75.0
+color = Color(0.85, 0.45, 0.2, 1)
 
 [node name="Fall2" parent="World" instance=ExtResource("faller")]
 position = Vector2(-500, 300)
@@ -101,15 +99,15 @@ kind = "maceta"
 
 [node name="Hail3" parent="World" instance=ExtResource("hail")]
 position = Vector2(0, 300)
-from_x = 3150.0
-to_x = 3450.0
+from_x = 3100.0
+to_x = 3400.0
 
 [node name="Back3" parent="World" instance=ExtResource("backcar")]
 position = Vector2(3300, 300)
 trigger_x = 3210.0
 color = Color(0.3, 0.55, 0.85, 1)
 
-[node name="Right3" parent="World" instance=ExtResource("runner")]
+[node name="Right4" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
 trigger_x = 3350.0
 from_right = true

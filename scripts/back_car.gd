@@ -15,6 +15,10 @@ extends Threat
 var depth := 0.0
 
 
+func _init() -> void:
+	rewind_props.append_array(["depth"])
+
+
 func _ready() -> void:
 	super()
 	side = "back"
@@ -37,11 +41,11 @@ func _update(delta: float) -> void:
 	if pushed:
 		depth -= delta * 1.2
 		if depth <= 0.0:
-			queue_free()
+			retire()
 	else:
 		depth += delta / approach_time
 		if depth >= 1.6:
-			queue_free()
+			retire()
 	z_index = 1 if depth > 1.0 else 0
 
 

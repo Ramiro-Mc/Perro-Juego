@@ -29,3 +29,9 @@ bone_get         se gana un huesito
 dog_whimper      el perrito se asusta (gemidito)
 dog_calm         el perrito se calma (suspiro contento)
 dog_sniff        el perrito olfatea
+
+Nuevos en la versión 5:
+lightning        cae un rayo (el destello)
+thunder          el trueno (llega un poquito después)
+alarm            un reflector vio al perrito
+van_engine       arranca la camioneta de la perrera (motor y sirena)

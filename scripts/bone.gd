@@ -11,6 +11,7 @@ signal collected
 @export var life := 3.5
 
 enum State { WAITING, FLOATING, HELD, COLLECTED, GONE }
+var rewind_props: Array[String] = ["state", "_left"]
 var state := State.WAITING
 var _left := 0.0
 var _time := 0.0
@@ -18,6 +19,7 @@ var _time := 0.0
 
 func _ready() -> void:
 	add_to_group("bones")
+	add_to_group("rewindable")
 	z_index = 30
 	visible = false
 

@@ -5,7 +5,7 @@ extends Node2D
 ##   A / flecha izquierda   empujar lo que viene de la izquierda
 ##   D / flecha derecha     empujar lo que viene de la derecha
 ##   W / flecha arriba      mandar al fondo lo que sale de atrás
-##   S / flecha abajo       el perrito se sienta un momento
+##   S / flecha abajo       el perrito se queda sentado mientras la mantenés
 ##   Espacio                congelar las amenazas (el perrito no)
 ##
 ## Mano derecha (mouse):
@@ -19,15 +19,17 @@ extends Node2D
 
 signal freeze_changed(active: bool)
 signal close_push  ## empujó algo "al límite" (para el huesito)
-signal big_miracle_used  ## usó sentarse, congelar o la cámara lenta de "casi"
+signal big_miracle_used(kind: String)  ## usó sentarse ("sit"), congelar ("freeze") o la cámara lenta de "casi" ("near_miss")
 
 const KEYS := {"left": "A", "right": "D", "back": "W"}
 
 ## Distancia al perrito dentro de la cual la Mano divina alcanza a una amenaza.
 @export var reach := 130.0
 @export var hand_cooldown := 1.0
-@export var sit_duration := 1.5
-@export var sit_cooldown := 3.5
+## Sentarse: el perrito se queda sentado MIENTRAS mantenés S (hasta sit_duration segundos).
+@export var sit_duration := 3.0
+## La recarga empieza cuando soltás S.
+@export var sit_cooldown := 2.0
 @export var freeze_duration := 2.5
 @export var freeze_cooldown := 10.0
 ## Cámara lenta de "casi": cuánto dura (segundos reales) y qué tan lento.
@@ -43,6 +45,7 @@ var unlocked: Array = []
 var cooldowns := {"left": 0.0, "right": 0.0, "back": 0.0, "sit": 0.0, "freeze": 0.0}
 var freeze_left := 0.0
 var near_miss_used := false
+var sitting := false  # S apretada y el perrito sentado
 
 var pointer_screen := Vector2(320, 180)  # dónde está el mouse en la pantalla
 var _pointer_prev := Vector2.ZERO
@@ -73,6 +76,9 @@ func cooldown_max() -> Dictionary:
 func _process(delta: float) -> void:
 	for key in cooldowns:
 		cooldowns[key] = maxf(0.0, cooldowns[key] - delta)
+	if sitting and dog and dog.state != dog.State.STOPPED:
+		sitting = false  # se le terminó el tiempo máximo
+		cooldowns["sit"] = sit_cooldown
 	if freeze_left > 0.0:
 		freeze_left -= delta
 		if freeze_left <= 0.0:
@@ -98,7 +104,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		pointer_screen = event.position
 	if not enabled or dog == null:
 		return
-	if event.is_action_pressed("hand_left"):
+	if event.is_action_released("sit"):
+		release_sit()
+	elif event.is_action_pressed("hand_left"):
 		use_hand("left")
 	elif event.is_action_pressed("hand_right"):
 		use_hand("right")
@@ -143,11 +151,21 @@ func use_hand(side: String, target: Threat = null) -> void:
 func sit() -> void:
 	if not enabled or not "sit" in unlocked or cooldowns["sit"] > 0.0 or not dog.is_walking():
 		return
-	cooldowns["sit"] = sit_cooldown
+	sitting = true
 	dog.stop_for(sit_duration)
-	big_miracle_used.emit()
+	big_miracle_used.emit("sit")
 	_count_power()
 	GameManager.play_sound("whistle")
+
+
+## Soltaste S: el perrito se levanta y empieza la recarga.
+func release_sit() -> void:
+	if not sitting:
+		return
+	sitting = false
+	cooldowns["sit"] = sit_cooldown
+	if dog.state == dog.State.STOPPED:
+		dog.stop_for(0.0)
 
 
 func activate_freeze() -> void:
@@ -156,7 +174,7 @@ func activate_freeze() -> void:
 	cooldowns["freeze"] = freeze_cooldown
 	freeze_left = freeze_duration
 	_set_time_frozen(true)
-	big_miracle_used.emit()
+	big_miracle_used.emit("freeze")
 	_count_power()
 	GameManager.play_sound("freeze")
 
@@ -173,14 +191,16 @@ func _count_power() -> void:
 
 func _closest_threat(side: String) -> Threat:
 	var best: Threat = null
-	var best_distance := INF
+	var best_key := -INF
 	for threat in get_tree().get_nodes_in_group("threats"):
 		if threat.side != side or not threat.can_be_pushed():
 			continue
 		var distance: float = absf(threat.global_position.x - dog.global_position.x)
-		if distance < best_distance:
+		# primero lo que está al alcance, después la prioridad, después lo más cerca
+		var key: float = (100000.0 if threat.in_reach(dog.global_position, reach) else 0.0) + threat.push_priority * 10000.0 - distance
+		if best == null or key > best_key:
 			best = threat
-			best_distance = distance
+			best_key = key
 	return best
 
 
@@ -236,6 +256,11 @@ func _mouse_motion(relative_world: Vector2) -> void:
 				dog.calm()
 
 
+## La mano tapa un reflector cuando el cursor está encima (la usa searchlight.gd).
+func covers_light(lamp: Vector2) -> bool:
+	return enabled and "cover" in unlocked and pointer_world().distance_to(lamp) < 34.0
+
+
 ## La nube divina tapa el granizo (la usa hail_zone.gd).
 func cloud_active() -> bool:
 	if not "cloud" in unlocked:
@@ -283,7 +308,7 @@ func _update_near_miss() -> void:
 			_near_miss_target = threat
 			_near_miss_end = Time.get_ticks_msec() + int(near_miss_time * 1000.0)
 			Engine.time_scale = near_miss_scale
-			big_miracle_used.emit()
+			big_miracle_used.emit("near_miss")
 			GameManager.play_sound("slowmo")
 			return
 
@@ -327,6 +352,16 @@ func _draw() -> void:
 						var t0 := i / 6.0
 						draw_line(a.lerp(b, t0), a.lerp(b, t0 + 0.08), Color(1, 1, 1, 0.8), 2.0)
 					KeyCap.draw_key(self, to_local(threat.visual_position() + Vector2(0, -30)), "CLIC", 14.0 * pulse * big)
+			# Juegos de la plaza: si no pasa, la S para sentarlo y esperar
+			elif threat.side == "rhythm" and "sit" in unlocked and threat.in_reach(dog.global_position, reach) and threat.global_position.x > dog.global_position.x:
+				var safe: bool = threat.safe_to_cross(dog.global_position.x, dog.current_speed())
+				if not safe and dog.is_walking():
+					KeyCap.draw_key(self, to_local(threat.global_position + Vector2(0, -120)), "S", 16.0 * pulse, 1.0 if cooldowns["sit"] <= 0.0 else 0.4, true)
+		# Reflectores: el mouse encima para taparlos
+		if "cover" in unlocked:
+			for light in get_tree().get_nodes_in_group("searchlights"):
+				if light.threatening() and not light.covered:
+					KeyCap.draw_key(self, to_local(light.lamp_position() + Vector2(0, -24)), "CLIC", 13.0 * pulse)
 		# Perrito asustado: mouse para acariciar
 		if dog.is_scared():
 			KeyCap.draw_key(self, to_local(dog.global_position + Vector2(0, -78)), "CLIC", 14.0 * pulse)

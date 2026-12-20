@@ -47,14 +47,18 @@ Se ponen en `art/` con esos nombres y el juego los usa solo.
 | Pozo de obra con conos y tabla | ~60 x 30 px | tabla aparte (para el puente) | MVP |
 | Granizo y nube divina | piedras ~6 px, nube ~85 x 30 px | | extra |
 | Huesito dorado | ~24 x 12 px | flotando + brillo | MVP |
+| Hamaca, sube y baja, calesita (parque) | ~80 x 100 px | piezas que se mueven por separado: asiento, tabla, brazos | MVP |
+| Reflector con poste (perrera) | ~30 x 130 px | la luz la dibuja el juego | MVP |
+| Mano divina tapando el reflector | ~40 x 30 px | | extra |
+| Camioneta de la perrera (barrio) | ~80 x 50 px | de costado, mirando a la derecha; sirena 2 frames | MVP |
 
 ## 4. Escenarios (fondos en capas, de costado, para parallax)
 
 | Nivel | Qué tiene |
 |---|---|
 | 1. El parque | cielo celeste, lomas, árboles, camino de tierra, pasto |
-| 2. La ciudad | edificios altos con ventanas, vereda gris, calle con líneas |
-| 3. La perrera | de noche: jaulas con barrotes, lamparitas, piso de cemento (casi todo va a quedar a oscuras, alcanza con poco detalle) |
+| 2. La ciudad | DE NOCHE con tormenta: edificios con algunas ventanas prendidas, vereda mojada (casi todo queda a oscuras; se ve entero solo cuando cae un rayo) |
+| 3. La perrera | jaulas con barrotes, piso de cemento, poca luz |
 | 4. El barrio | atardecer, casas bajas con techo, arbustos, vereda y calle |
 
 Tiras de ~1280 x 250 que se puedan repetir para lo lejano y piezas sueltas (~120 x 150) para lo cercano. El perrito camina en el borde de arriba de la vereda (y = 300).

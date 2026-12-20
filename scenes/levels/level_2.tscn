@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scripts/level.gd" id="level"]
 [ext_resource type="Script" path="res://scripts/background.gd" id="bg"]
@@ -12,18 +12,25 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/pit.tscn" id="pit"]
 [ext_resource type="PackedScene" path="res://scenes/objects/hail_zone.tscn" id="hail"]
 [ext_resource type="PackedScene" path="res://scenes/objects/bone.tscn" id="bone"]
+[ext_resource type="PackedScene" path="res://scenes/objects/playground.tscn" id="play"]
+[ext_resource type="PackedScene" path="res://scenes/objects/searchlight.tscn" id="light"]
+[ext_resource type="PackedScene" path="res://scenes/objects/van.tscn" id="van"]
 
 [node name="Level_2" type="Node2D"]
 script = ExtResource("level")
 level_name = "La ciudad"
-intro_text = "Hay una caja de cartón en la esquina. Perfecta para dormir."
-powers = Array[String](["left", "right", "back", "sit", "freeze", "catch", "bridge"])
-new_powers = Array[String](["sit", "freeze", "bridge"])
+intro_text = "Noche de tormenta. Hay una caja de cartón en la esquina: perfecta para dormir."
+powers = Array[String](["left", "right", "back", "sit", "freeze", "catch", "bridge", "light", "pet"])
+new_powers = Array[String](["freeze", "bridge", "light", "pet"])
+dark = true
+storm = true
+light_radius = 55.0
 
 [node name="Background" type="Node2D" parent="."]
 script = ExtResource("bg")
 length = 3600.0
 scenery = "ciudad"
+night = true
 
 [node name="World" type="Node2D" parent="."]
 

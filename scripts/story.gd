@@ -17,16 +17,16 @@ const SLIDES := {
 		 "art": "La mano luminosa se cierra en un puño; abajo, el perrito chiquito corriendo solo entre la gente."},
 	],
 	"after_level_1": [
-		{"text": "Durmió bajo el banco hasta que la ciudad lo despertó con bocinazos. Su casa quedaba del otro lado.",
-		 "art": "El perrito saliendo del parque; al fondo, edificios altos y autos."},
+		{"text": "Durmió bajo el banco hasta la noche. Cuando despertó, se venía una tormenta sobre la ciudad. Su casa quedaba del otro lado.",
+		 "art": "El perrito saliendo del parque de noche; al fondo, edificios altos y un rayo entre las nubes."},
 	],
 	"after_level_2": [
 		{"text": "Mientras dormía en una caja, una red lo levantó. Lo llevaron a la perrera.",
 		 "art": "El perrero cargando la caja con una red; el perrito asomando la nariz, confundido."},
 	],
 	"after_level_3": [
-		{"text": "Encontró un agujero en el alambrado y salió a la noche. El viento trajo un olor conocido: su casa.",
-		 "art": "El perrito pasando por debajo del alambrado; olitas de olor que vienen desde un barrio lejano."},
+		{"text": "Encontró un agujero en el alambrado y salió. Pero la camioneta de la perrera ya arrancaba para buscarlo.",
+		 "art": "El perrito saliendo por el alambrado; atrás, la camioneta de la perrera con la sirena prendida."},
 	],
 	"ending": [
 		{"text": "La puerta se abrió. Era su familia.",

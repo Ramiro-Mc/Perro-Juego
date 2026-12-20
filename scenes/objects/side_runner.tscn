@@ -1,0 +1,13 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/side_runner.gd" id="1_s"]
+
+[sub_resource type="RectangleShape2D" id="Shape_1"]
+size = Vector2(30, 16)
+
+[node name="SideRunner" type="Area2D"]
+script = ExtResource("1_s")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -8)
+shape = SubResource("Shape_1")

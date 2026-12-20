@@ -1,0 +1,92 @@
+extends Threat
+## Auto que sale del fondo (un garaje o una calle de atrás) y cruza la vereda hacia la pantalla.
+## Aviso: se ve chiquito al fondo con un "!" y va creciendo.
+## Soluciones: empujarlo de vuelta al fondo (flecha arriba / W o clic) cuando está cerca,
+## hacer que el perrito se siente (flecha abajo / S o clic en el perrito) para que pase adelante,
+## o congelar el tiempo.
+
+## Segundos que tarda desde que aparece al fondo hasta cruzar la vereda.
+@export var approach_time := 2.2
+@export var color := Color("d94f4f")
+
+## 0 = al fondo, 1 = sobre la vereda, 1.5 = ya pasó (fuera de pantalla).
+var depth := 0.0
+
+
+func _ready() -> void:
+	super()
+	side = "back"
+
+
+func _on_activate(_dog: Node2D) -> void:
+	depth = 0.0
+	GameManager.play_sound("car_horn", -4.0)
+
+
+func _update(delta: float) -> void:
+	if pushed:
+		depth -= delta * 1.2
+		if depth <= 0.0:
+			queue_free()
+	else:
+		depth += delta / approach_time
+		if depth >= 1.6:
+			queue_free()
+	z_index = 1 if depth > 1.0 else 0
+
+
+func _dangerous_now() -> bool:
+	return depth >= 0.9 and depth <= 1.1
+
+
+func in_reach(dog_position: Vector2, reach: float) -> bool:
+	return depth >= 0.4 and absf(global_position.x - dog_position.x) < reach
+
+
+func _on_pushed() -> void:
+	GameManager.play_sound("hand_push")
+
+
+func visual_position() -> Vector2:
+	return global_position + _offset() + Vector2(0, -12 * _scale())
+
+
+func click_radius() -> float:
+	return 34.0 * _scale()
+
+
+func _offset() -> Vector2:
+	if depth <= 1.0:
+		return Vector2(0, lerpf(-70.0, 0.0, depth))
+	return Vector2(0, lerpf(0.0, 70.0, depth - 1.0))
+
+
+func _scale() -> float:
+	if depth <= 1.0:
+		return lerpf(0.3, 1.0, depth)
+	return lerpf(1.0, 1.4, depth - 1.0)
+
+
+func _draw() -> void:
+	var o := _offset()
+	var s := _scale()
+	if not pushed and depth < 0.9:
+		draw_warning(o + Vector2(0, -50 * s - 12))
+	if has_art():
+		for child in get_children():
+			if child is Node2D and not child is CollisionShape2D:
+				child.position = o
+				child.scale = Vector2.ONE * s
+		return
+	# Auto de frente
+	var w := 64.0 * s
+	var h := 34.0 * s
+	draw_set_transform(o, 0.0, Vector2.ONE)
+	draw_rect(Rect2(-w / 2, -h, w, h * 0.75), color)
+	draw_rect(Rect2(-w * 0.35, -h * 1.45, w * 0.7, h * 0.5), color.darkened(0.15))
+	draw_rect(Rect2(-w * 0.3, -h * 1.38, w * 0.6, h * 0.36), Color("bfe3f5"))  # parabrisas
+	draw_circle(Vector2(-w * 0.32, -h * 0.62), 4.0 * s, Color(1, 1, 0.7))  # faros
+	draw_circle(Vector2(w * 0.32, -h * 0.62), 4.0 * s, Color(1, 1, 0.7))
+	draw_rect(Rect2(-w / 2 + 3 * s, -h * 0.25, 10 * s, h * 0.3), Color("222222"))  # ruedas
+	draw_rect(Rect2(w / 2 - 13 * s, -h * 0.25, 10 * s, h * 0.3), Color("222222"))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

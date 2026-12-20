@@ -1,0 +1,123 @@
+class_name Threat
+extends Area2D
+## Base de todas las amenazas. Cada amenaza hace "extends Threat".
+##
+## - Está dormida (invisible) hasta que el perrito llega a trigger_x. Ahí se activa.
+## - side dice de dónde viene: "left", "right" o "back" (del fondo). Cada lado tiene su tecla:
+##   flecha izquierda / derecha / arriba (o A / D / W), o clic directo sobre la amenaza.
+## - El dios solo la puede empujar cuando está al alcance del perrito (in_reach).
+## - El perrito se lastima si la toca mientras is_dangerous() es true.
+##
+## ARTE: si le agregás a la escena un hijo Sprite2D o AnimatedSprite2D, deja de dibujarse la forma provisoria.
+
+## x del nivel donde se activa (cuando el perrito llega ahí).
+@export var trigger_x := 0.0
+
+var side := "left"
+var active := false
+var frozen := false
+var pushed := false
+
+
+func _ready() -> void:
+	add_to_group("threats")
+	add_to_group("hazards")
+	visible = false
+
+
+func _physics_process(delta: float) -> void:
+	if not active:
+		var dog := get_dog()
+		if dog and dog.global_position.x >= trigger_x and dog.is_alive():
+			active = true
+			visible = true
+			_on_activate(dog)
+		return
+	if not frozen:
+		_update(delta)
+	queue_redraw()
+
+
+# --- Lo que cada amenaza cambia -------------------------------------------------
+
+func _on_activate(_dog: Node2D) -> void:
+	pass
+
+
+func _update(_delta: float) -> void:
+	pass
+
+
+## true en el momento en que lastima al perrito si lo toca.
+func _dangerous_now() -> bool:
+	return true
+
+
+func _on_pushed() -> void:
+	pass
+
+
+## Dónde se ve la amenaza (para el clic y los efectos).
+func visual_position() -> Vector2:
+	return global_position + Vector2(0, -15)
+
+
+## Radio para hacerle clic.
+func click_radius() -> float:
+	return 30.0
+
+
+func in_reach(dog_position: Vector2, reach: float) -> bool:
+	return absf(global_position.x - dog_position.x) < reach
+
+
+# --- Común a todas ---------------------------------------------------------------
+
+func is_dangerous() -> bool:
+	return active and not frozen and not pushed and _dangerous_now()
+
+
+func can_be_pushed() -> bool:
+	return active and not pushed
+
+
+func push() -> void:
+	pushed = true
+	_on_pushed()
+
+
+func set_frozen(value: bool) -> void:
+	frozen = value
+	modulate = Color(0.6, 0.85, 1.4) if frozen else Color.WHITE
+
+
+func has_art() -> bool:
+	for child in get_children():
+		if child is Sprite2D or child is AnimatedSprite2D:
+			return true
+	return false
+
+
+func get_dog() -> Node2D:
+	return get_tree().get_first_node_in_group("dog")
+
+
+## Dibuja un "!" (en coordenadas locales).
+func draw_warning(local_pos: Vector2, color := Color(1, 0.9, 0.2)) -> void:
+	var pulse := 1.0 + 0.2 * sin(Time.get_ticks_msec() / 80.0)
+	draw_circle(local_pos, 9.0 * pulse, Color(0, 0, 0, 0.55))
+	draw_string(ThemeDB.fallback_font, local_pos + Vector2(-3, 6), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, color)
+
+
+## Si la amenaza está fuera de la pantalla, dibuja una flecha en el borde avisando de qué lado viene.
+func draw_offscreen_arrow() -> void:
+	var canvas := get_viewport().get_canvas_transform()
+	var screen_pos := canvas * global_position
+	var width := get_viewport_rect().size.x
+	if screen_pos.x >= 0.0 and screen_pos.x <= width:
+		return
+	var edge_x := 14.0 if screen_pos.x < 0.0 else width - 14.0
+	var local := to_local(canvas.affine_inverse() * Vector2(edge_x, screen_pos.y - 20))
+	var dir := -1.0 if screen_pos.x < 0.0 else 1.0
+	draw_colored_polygon(PackedVector2Array([local + Vector2(10 * dir, 0), local + Vector2(-4 * dir, -9), local + Vector2(-4 * dir, 9)]), Color(1, 0.85, 0.2))
+	draw_warning(local + Vector2(-22 * dir, 0))

@@ -1,0 +1,13 @@
+Poné acá los sonidos con estos nombres exactos (.ogg o .wav) y el juego los usa solo:
+
+music.ogg        música de fondo en loop
+dog_wake         el perrito se despierta (bostezo)
+dog_happy        llega con la familia
+dog_yelp         el perrito se lastima ("¡uy!")
+whistle          el perrito se sienta (silbido divino)
+hand_push        la mano divina empuja una amenaza
+miss             la mano no alcanzó nada
+freeze           se congela el tiempo
+bike_bell        aparece una bici (timbre)
+cart_rattle      aparece un carrito (ruido de rueditas)
+car_horn         sale un auto del fondo (bocina)

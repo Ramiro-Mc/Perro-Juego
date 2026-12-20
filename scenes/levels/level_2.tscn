@@ -1,0 +1,131 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/level.gd" id="level"]
+[ext_resource type="Script" path="res://scripts/background.gd" id="bg"]
+[ext_resource type="Script" path="res://scripts/god.gd" id="god"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="hud"]
+[ext_resource type="PackedScene" path="res://scenes/dog.tscn" id="dog"]
+[ext_resource type="PackedScene" path="res://scenes/objects/goal.tscn" id="goal"]
+[ext_resource type="PackedScene" path="res://scenes/objects/side_runner.tscn" id="runner"]
+[ext_resource type="PackedScene" path="res://scenes/objects/back_car.tscn" id="backcar"]
+
+[node name="Level_2" type="Node2D"]
+script = ExtResource("level")
+level_name = "El parque"
+intro_text = "Ahora busca a mamá. Esta vez vienen más rápido."
+
+[node name="Background" type="Node2D" parent="."]
+script = ExtResource("bg")
+length = 3100.0
+sky_color = Color(0.99, 0.8, 0.6, 1)
+far_color = Color(0.8, 0.72, 0.75, 1)
+
+[node name="World" type="Node2D" parent="."]
+
+[node name="Start" type="Marker2D" parent="World"]
+position = Vector2(300, 300)
+
+[node name="Tip1" type="Label" parent="World"]
+offset_left = 500.0
+offset_top = 70.0
+offset_right = 760.0
+offset_bottom = 120.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 12
+text = "Más rápido que antes. ¡Atento al fondo!"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Tip2" type="Label" parent="World"]
+offset_left = 1850.0
+offset_top = 70.0
+offset_right = 2110.0
+offset_bottom = 120.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 12
+text = "Izquierda y derecha juntas: elegí bien el momento."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="BackCar1" parent="World" instance=ExtResource("backcar")]
+position = Vector2(650, 300)
+trigger_x = 560.0
+approach_time = 2.0
+
+[node name="Left1" parent="World" instance=ExtResource("runner")]
+position = Vector2(-500, 300)
+trigger_x = 800.0
+speed = 175.0
+
+[node name="Right1" parent="World" instance=ExtResource("runner")]
+position = Vector2(-500, 300)
+trigger_x = 1150.0
+from_right = true
+kind = "carrito"
+color = Color(0.85, 0.45, 0.2, 1)
+speed = 90.0
+
+[node name="BackCar2" parent="World" instance=ExtResource("backcar")]
+position = Vector2(1580, 300)
+trigger_x = 1480.0
+approach_time = 2.0
+color = Color(0.95, 0.75, 0.2, 1)
+
+[node name="Right2" parent="World" instance=ExtResource("runner")]
+position = Vector2(-500, 300)
+trigger_x = 1500.0
+from_right = true
+kind = "carrito"
+color = Color(0.85, 0.45, 0.2, 1)
+speed = 90.0
+
+[node name="Left2" parent="World" instance=ExtResource("runner")]
+position = Vector2(-500, 300)
+trigger_x = 1950.0
+speed = 170.0
+color = Color(0.6, 0.3, 0.7, 1)
+
+[node name="Right3" parent="World" instance=ExtResource("runner")]
+position = Vector2(-500, 300)
+trigger_x = 1980.0
+from_right = true
+speed = 110.0
+kind = "bici"
+color = Color(0.2, 0.6, 0.3, 1)
+
+[node name="BackCar3" parent="World" instance=ExtResource("backcar")]
+position = Vector2(2500, 300)
+trigger_x = 2400.0
+approach_time = 1.8
+
+[node name="Left3" parent="World" instance=ExtResource("runner")]
+position = Vector2(-500, 300)
+trigger_x = 2380.0
+speed = 180.0
+
+[node name="Right4" parent="World" instance=ExtResource("runner")]
+position = Vector2(-500, 300)
+trigger_x = 2450.0
+from_right = true
+kind = "carrito"
+color = Color(0.85, 0.45, 0.2, 1)
+speed = 80.0
+
+[node name="Goal" parent="World" instance=ExtResource("goal")]
+position = Vector2(2850, 300)
+member_name = "mamá"
+
+[node name="Dog" parent="World" instance=ExtResource("dog")]
+position = Vector2(300, 300)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(320, 180)
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0
+
+[node name="God" type="Node2D" parent="."]
+script = ExtResource("god")
+
+[node name="HUD" parent="." instance=ExtResource("hud")]

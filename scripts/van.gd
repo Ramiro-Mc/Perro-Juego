@@ -60,7 +60,7 @@ func about_to_hit(dog_position: Vector2) -> bool:
 
 
 func in_close_zone(dog_position: Vector2) -> bool:
-	return dog_position.x - global_position.x < 60.0
+	return dog_position.x - global_position.x < 75.0
 
 
 func visual_position() -> Vector2:

@@ -90,7 +90,7 @@ func about_to_hit(dog_position: Vector2) -> bool:
 
 ## true si está "al límite": casi tocando al perrito (para el huesito Al límite).
 func in_close_zone(dog_position: Vector2) -> bool:
-	return absf(global_position.x - dog_position.x) < 55.0
+	return absf(global_position.x - dog_position.x) < 70.0
 
 
 # --- Común a todas ---------------------------------------------------------------

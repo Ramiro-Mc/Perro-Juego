@@ -31,6 +31,7 @@ const KEYBOARD_POWERS := ["left", "right", "back", "sit", "freeze"]
 @onready var rewind_overlay: Control = $RewindOverlay
 @onready var darkness: ColorRect = $Darkness
 var _flash_rect: ColorRect
+var _bone_goals: VBoxContainer
 @onready var bones_box: Control = $Bones
 
 var _message_timer := 0.0
@@ -57,7 +58,10 @@ func setup_powers(unlocked: Array) -> void:
 		var box := HBoxContainer.new()
 		box.add_theme_constant_override("separation", 2)
 		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var cap := KeyCap.new(power[1][0])
+		var key_name: String = power[1][0]
+		if GameManager.control_mode == "mouse":
+			key_name = {"left": "CLIC", "right": "CLIC", "back": "CLIC", "sit": "CLIC_DER", "freeze": "RUEDA"}[power[0]]
+		var cap := KeyCap.new(key_name)
 		cap.custom_minimum_size *= 0.7
 		box.add_child(cap)
 		var label := Label.new()
@@ -185,3 +189,34 @@ func set_bones(earned: Array, clean_pending: bool) -> void:
 	bones_box.earned = earned
 	bones_box.clean_pending = clean_pending
 	bones_box.queue_redraw()
+
+
+## Lista de cómo se gana cada huesito, debajo de los íconos (dorado = ganado, gris = perdido en este intento).
+func set_bone_goals(earned: Array, clean_pending: bool, close_count: int, close_needed: int, sit_counts: bool) -> void:
+	if _bone_goals == null:
+		_bone_goals = VBoxContainer.new()
+		_bone_goals.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_bone_goals.add_theme_constant_override("separation", -3)
+		_bone_goals.position = Vector2(640 - 254, 44)
+		_bone_goals.custom_minimum_size = Vector2(246, 40)
+		add_child(_bone_goals)
+		for i in 3:
+			var label := Label.new()
+			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			label.add_theme_font_size_override("font_size", 9)
+			label.add_theme_color_override("font_outline_color", Color.BLACK)
+			label.add_theme_constant_override("outline_size", 3)
+			_bone_goals.add_child(label)
+	var texts := [
+		"Huesito 1: atrapá el huesito que flota",
+		"Huesito 2: empujá %d con la tecla dorada (último instante) %d/%d" % [close_needed, mini(close_count, close_needed), close_needed],
+		"Huesito 3: llegá sin %scongelar ni cámara lenta" % ("sentarlo, " if sit_counts else ""),
+	]
+	for i in 3:
+		var label: Label = _bone_goals.get_child(i)
+		var lost: bool = i == 2 and not clean_pending and not earned[i]
+		label.text = texts[i] + ("  (este intento no)" if lost else "")
+		var color := Color(1, 0.85, 0.35) if earned[i] else (Color(0.65, 0.65, 0.65) if lost else Color.WHITE)
+		label.add_theme_color_override("font_color", color)
+	_bone_goals.reset_size()
+	_bone_goals.position = Vector2(640.0 - 8.0 - _bone_goals.get_combined_minimum_size().x, 44.0)

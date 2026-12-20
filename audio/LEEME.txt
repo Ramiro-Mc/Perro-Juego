@@ -35,3 +35,8 @@ lightning        cae un rayo (el destello)
 thunder          el trueno (llega un poquito después)
 alarm            un reflector vio al perrito
 van_engine       arranca la camioneta de la perrera (motor y sirena)
+
+Nuevos en la versión 6:
+hail_zap         se deshace una piedra de granizo con un clic
+combo_key        tecla correcta de una combinación
+tutorial         aparece la explicación de un control nuevo (el tiempo se pone lento)

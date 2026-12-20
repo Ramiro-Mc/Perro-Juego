@@ -101,6 +101,10 @@ func current_speed() -> float:
 
 ## Frena al perrito un rato (por ejemplo, si el dios silba). Después sigue solo.
 func _near_rhythm_hazard() -> bool:
+	# tampoco en medio del granizo: sería injusto
+	for zone in get_tree().get_nodes_in_group("hail_zones"):
+		if zone.is_raining():
+			return true
 	for threat in get_tree().get_nodes_in_group("threats"):
 		if threat.side == "rhythm" and absf(threat.global_position.x - position.x) < 140.0:
 			return true

@@ -68,21 +68,20 @@ func _ready() -> void:
 	dog.fell_asleep.connect(_on_dog_asleep)
 	god.dog = dog
 	god.unlocked = powers
+	god.dark_level = dark
 	god.freeze_changed.connect(hud.set_frozen)
 	god.close_push.connect(_on_close_push)
 	god.big_miracle_used.connect(_on_big_miracle)
 	hud.setup_powers(powers)
 	for bone in get_tree().get_nodes_in_group("bones"):
-		bone.collected.connect(func(): bones[0] = true; _update_bones())
+		bone.collected.connect(func(): bones[0] = true; _update_bones(); hud.show_message("¡Huesito! En el aire", 1.5))
 	_update_bones()
 	_update_camera()
 	camera.reset_smoothing()
 	hud.set_level_name("Nivel %d: %s" % [GameManager.current_level + 1, level_name])
 	if GameManager.retry:
 		return
-	if not new_powers.is_empty():
-		hud.show_controls_card(new_powers, "res://art/ui/controles_nivel_%d.png" % (GameManager.current_level + 1))
-		await hud.card_closed
+	# Los controles ya no se explican con una tarjeta: el dios los enseña la primera vez que hacen falta.
 	hud.show_message(level_name + "\n" + intro_text, 3.0)
 
 
@@ -171,12 +170,15 @@ func _on_close_push() -> void:
 	if _close_pushes >= close_pushes_needed and not bones[1]:
 		bones[1] = true
 		GameManager.play_sound("bone_get")
+		hud.show_message("¡Huesito! Al límite", 1.5)
 	_update_bones()
 
 
 func _on_big_miracle(kind: String) -> void:
 	if kind == "sit" and not sit_counts_as_miracle:
 		return
+	if _clean:
+		hud.show_message("Huesito 3 perdido en este intento\n(usaste un milagro grande)", 2.0)
 	_clean = false
 	_update_bones()
 
@@ -187,6 +189,7 @@ func _update_bones() -> void:
 	for i in shown.size():
 		shown[i] = shown[i] or bones[i]
 	hud.set_bones(shown, _clean)
+	hud.set_bone_goals(shown, _clean, _close_pushes, close_pushes_needed, sit_counts_as_miracle)
 
 
 ## Cuando el perrito se lastima: cámara lenta, y después el tiempo vuelve para atrás hasta el principio.
@@ -237,7 +240,13 @@ func _on_dog_asleep() -> void:
 	_update_bones()
 	GameManager.save_bones(GameManager.current_level, bones)
 	var count: int = GameManager.bones_of(GameManager.current_level).count(true)
-	hud.show_message("%s\nHuesitos: %d de 3" % [goal.end_text, count], 3.5)
+	var names := ["En el aire", "Al límite", "Sin milagros"]
+	var got := []
+	for i in 3:
+		if bones[i]:
+			got.append(names[i])
+	var detail := ("\nEsta vez: " + ", ".join(got)) if not got.is_empty() else ""
+	hud.show_message("%s\nHuesitos del nivel: %d de 3%s" % [goal.end_text, count, detail], 3.5)
 	await get_tree().create_timer(3.5).timeout
 	GameManager.level_completed()
 

@@ -34,7 +34,7 @@ func about_to_hit(dog_position: Vector2) -> bool:
 
 
 func in_close_zone(dog_position: Vector2) -> bool:
-	return depth >= 0.75 and absf(global_position.x - dog_position.x) < 50.0
+	return depth >= 0.7 and absf(global_position.x - dog_position.x) < 60.0
 
 
 func _update(delta: float) -> void:

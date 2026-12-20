@@ -33,86 +33,104 @@ scenery = "perrera"
 [node name="Start" type="Marker2D" parent="World"]
 position = Vector2(300, 300)
 
-[node name="Light1" parent="World" instance=ExtResource("light")]
-position = Vector2(650, 300)
-period = 3.6
-
 [node name="Left1" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
-trigger_x = 500.0
+trigger_x = 450.0
 kind = "perrero"
 speed = 110.0
 color = Color(0.35, 0.45, 0.35, 1)
 
+[node name="Light1" parent="World" instance=ExtResource("light")]
+position = Vector2(620, 300)
+period = 3.6
+
+[node name="Light2" parent="World" instance=ExtResource("light")]
+position = Vector2(760, 300)
+period = 3.0
+phase = 0.5
+
+[node name="Light3" parent="World" instance=ExtResource("light")]
+position = Vector2(900, 300)
+period = 3.4
+phase = 0.2
+
 [node name="Right1" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
-trigger_x = 900.0
+trigger_x = 1150.0
 from_right = true
 kind = "perro_bravo"
 speed = 110.0
 color = Color(0.4, 0.3, 0.25, 1)
 
 [node name="Back1" parent="World" instance=ExtResource("backcar")]
-position = Vector2(1150, 300)
-trigger_x = 1060.0
+position = Vector2(1300, 300)
+trigger_x = 1210.0
 kind = "carro"
 color = Color(0.5, 0.5, 0.55, 1)
 
-[node name="Light2" parent="World" instance=ExtResource("light")]
-position = Vector2(1400, 300)
-period = 3.0
-phase = 0.5
-
 [node name="Fall1" parent="World" instance=ExtResource("faller")]
 position = Vector2(-500, 300)
-trigger_x = 1600.0
+trigger_x = 1420.0
 kind = "balde"
 
 [node name="Bone1" parent="World" instance=ExtResource("bone")]
-trigger_x = 1750.0
+trigger_x = 1520.0
 
-[node name="Right2" parent="World" instance=ExtResource("runner")]
-position = Vector2(-500, 300)
-trigger_x = 1850.0
-from_right = true
-kind = "perrero"
-speed = 110.0
-color = Color(0.35, 0.45, 0.35, 1)
+[node name="Light4" parent="World" instance=ExtResource("light")]
+position = Vector2(1650, 300)
+period = 2.8
+phase = 0.7
+
+[node name="Light5" parent="World" instance=ExtResource("light")]
+position = Vector2(1780, 300)
+period = 3.2
+phase = 0.1
+
+[node name="Light6" parent="World" instance=ExtResource("light")]
+position = Vector2(1910, 300)
+period = 2.6
+phase = 0.45
+
+[node name="Light7" parent="World" instance=ExtResource("light")]
+position = Vector2(2040, 300)
+period = 3.0
+phase = 0.8
 
 [node name="Pit1" parent="World" instance=ExtResource("pit")]
-position = Vector2(2050, 300)
-trigger_x = 1720.0
-
-[node name="Light3" parent="World" instance=ExtResource("light")]
 position = Vector2(2300, 300)
-period = 2.6
+trigger_x = 1970.0
 
 [node name="Left2" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
-trigger_x = 2350.0
+trigger_x = 2380.0
 kind = "perro_bravo"
 speed = 110.0
 color = Color(0.4, 0.3, 0.25, 1)
 
 [node name="Back2" parent="World" instance=ExtResource("backcar")]
-position = Vector2(2600, 300)
-trigger_x = 2510.0
+position = Vector2(2550, 300)
+trigger_x = 2460.0
 kind = "carro"
 color = Color(0.5, 0.5, 0.55, 1)
 
-[node name="Fall2" parent="World" instance=ExtResource("faller")]
-position = Vector2(-500, 300)
-trigger_x = 2750.0
-kind = "balde"
+[node name="Light8" parent="World" instance=ExtResource("light")]
+position = Vector2(2750, 300)
+period = 2.6
+phase = 0.3
 
-[node name="Light4" parent="World" instance=ExtResource("light")]
-position = Vector2(3000, 300)
+[node name="Light9" parent="World" instance=ExtResource("light")]
+position = Vector2(2880, 300)
 period = 2.4
-phase = 0.25
+phase = 0.65
 
-[node name="Right3" parent="World" instance=ExtResource("runner")]
+[node name="Light10" parent="World" instance=ExtResource("light")]
+position = Vector2(3010, 300)
+period = 2.8
+phase = 0.0
+
+[node name="Right2" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
-trigger_x = 2950.0
+trigger_x = 3150.0
 from_right = true
 kind = "perrero"
 speed = 110.0

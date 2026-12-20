@@ -20,6 +20,8 @@ signal freeze_changed(active: bool)
 
 var dog: Node2D
 var enabled := true
+## Poderes que se pueden usar en este nivel (los pone el nivel).
+var unlocked: Array = ["left", "right", "back", "sit", "freeze"]
 var cooldowns := {"left": 0.0, "right": 0.0, "back": 0.0, "sit": 0.0, "freeze": 0.0}
 var freeze_left := 0.0
 var _effects: Array = []  # {"pos": Vector2, "age": float, "ok": bool}
@@ -66,7 +68,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Mano divina hacia un lado. Si target es null, busca la amenaza más cercana de ese lado.
 func use_hand(side: String, target: Threat = null) -> void:
-	if cooldowns[side] > 0.0:
+	if not side in unlocked or cooldowns[side] > 0.0:
 		return
 	cooldowns[side] = hand_cooldown
 	if target == null:
@@ -82,7 +84,7 @@ func use_hand(side: String, target: Threat = null) -> void:
 
 
 func sit() -> void:
-	if not enabled or cooldowns["sit"] > 0.0 or not dog.is_walking():
+	if not enabled or not "sit" in unlocked or cooldowns["sit"] > 0.0 or not dog.is_walking():
 		return
 	cooldowns["sit"] = sit_cooldown
 	dog.stop_for(sit_duration)
@@ -90,7 +92,7 @@ func sit() -> void:
 
 
 func activate_freeze() -> void:
-	if not enabled or cooldowns["freeze"] > 0.0:
+	if not enabled or not "freeze" in unlocked or cooldowns["freeze"] > 0.0:
 		return
 	cooldowns["freeze"] = freeze_cooldown
 	freeze_left = freeze_duration
@@ -147,6 +149,15 @@ func _draw() -> void:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.45))
 		draw_arc(Vector2(center.x, center.y / 0.45), reach, 0.0, TAU, 48, Color(1, 1, 0.8, alpha), 2.0)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	# Tecla en pantalla sobre cada amenaza que se puede empujar ahora ("quick time event").
+	if enabled and dog.is_alive():
+		var keys := {"left": "A", "right": "D", "back": "W"}
+		var pulse := 1.0 + 0.08 * sin(Time.get_ticks_msec() / 70.0)
+		for threat in get_tree().get_nodes_in_group("threats"):
+			if threat.can_be_pushed() and threat.side in unlocked and threat.in_reach(dog.global_position, reach):
+				var ready: bool = cooldowns[threat.side] <= 0.0
+				var pos := to_local(threat.visual_position() + Vector2(0, -34))
+				KeyCap.draw_key(self, pos, keys[threat.side], 16.0 * pulse, 1.0 if ready else 0.4)
 	# Efectos de la mano: destello si acertó, cruz gris si no había nada.
 	for effect in _effects:
 		var age: float = effect["age"]

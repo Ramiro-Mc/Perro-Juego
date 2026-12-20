@@ -54,17 +54,34 @@ Fondo en capas, todo de costado, para que se mueva con la cámara (efecto parall
 
 Para El parque: lo mismo con árboles, juegos, lago. Para el bosque (nivel 3): árboles, tormenta.
 
-## 5. Interfaz
+## 5. Slides de historia (9 ilustraciones)
+
+1280 x 720 aprox., horizontales. Los textos están en `scripts/story.gd` y en cada recuadro del juego se ve qué dibujar.
+
+| Archivo | Qué muestra |
+|---|---|
+| `art/slides/intro_1.png` | El perrito con los ojitos cerrados, oliendo una flor, con su familia atrás |
+| `art/slides/intro_2.png` | Rayo en el cielo, el perrito corriendo asustado por la calle mojada |
+| `art/slides/intro_3.png` | El perrito chiquito en una esquina enorme y vacía, de noche |
+| `art/slides/intro_4.png` | Vista desde las nubes: una mano gigante y luminosa sobre la ciudad |
+| `art/slides/after_level_1_1.png` | Los dos perritos durmiendo acurrucados, con un rayito de sol |
+| `art/slides/after_level_1_2.png` | El perrito olfateando para arriba; al fondo, el parque |
+| `art/slides/ending_1.png` | Mamá lamiéndole la cabeza al perrito dormido |
+| `art/slides/ending_2.png` | Toda la familia caminando junta hacia casa |
+| `art/slides/ending_3.png` | El perrito mirando al cielo moviendo la cola; la mano luminosa saluda |
+
+## 6. Interfaz
 
 | Asset | Tamaño | Prioridad |
 |---|---|---|
 | Logo / título del juego | ~400 x 120 px | MVP |
+| Tarjeta de controles nivel 1 y 2 (opcional) | ~400 x 200 | `art/ui/controles_nivel_1.png`; si no está, se arma sola | extra |
 | Fondo del menú | 1280 x 720 | MVP |
 | Ícono de Fe (para la barra) | 16 x 16 | extra |
 | Botón Congelar (relojito) | 32 x 32 | extra |
 | Huesitos de puntaje | 24 x 24 | extra |
 | Portada para itch.io | 630 x 500 | MVP (para la página de la jam) |
 
-## 6. Sonido y música (para los músicos)
+## 7. Sonido y música (para los músicos)
 
 Formato `.ogg` (o `.wav`), nombres exactos en `audio/LEEME.txt`: música en loop, silbido, agarrar, congelar, sin fe, ladrido/quejido "uy", perrito contento, olfateo, bocina, maceta cayendo, maceta rompiéndose, gato bufando, punto de control.

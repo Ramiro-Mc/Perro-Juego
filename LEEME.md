@@ -1,7 +1,7 @@
 # Perrito Ciego: prototipo (BOB Game Jam 2026)
 
 Prototipo jugable en **Godot 4.8** (GDScript, renderer Compatibility, listo para web).
-Juego de costado: 2 niveles (El barrio y El parque), menú y pantalla final. El perrito ya usa el dibujo del equipo; el resto son formas provisorias.
+Juego de costado: slides de historia, 2 niveles (El barrio y El parque), menú y pantalla final. El perrito ya usa el dibujo del equipo; el resto son formas provisorias.
 
 ## Cómo abrirlo
 
@@ -21,7 +21,10 @@ La primera vez tarda unos segundos porque importa las imágenes.
 - **↓ / S o clic sobre el perrito**: el perrito se sienta un momento (sirve para dejar pasar un auto por adelante).
 - **Espacio o botón Congelar**: se congelan las amenazas 2,5 segundos (el perrito no).
 - No hay barra de Fe: cada poder tiene un **tiempo de recarga** (arriba a la izquierda se ve en gris mientras se recarga). Si lo usás cuando no hay nada al alcance, se gasta igual, así que no sirve apretar todo el tiempo: hay que acertar el momento.
-- Si una amenaza lo alcanza, el nivel vuelve a empezar desde el principio. Al llegar con su familia, el perrito se vuelve a dormir.
+- Cuando hay que reaccionar, aparece la **tecla en pantalla** sobre la amenaza.
+- Cada nivel empieza con una **tarjeta de controles** con los poderes nuevos (nivel 1: Mano; nivel 2: Sentarse y Congelar). Solo se pueden usar los poderes ya presentados.
+- Si una amenaza lo alcanza, el tiempo se pone en **cámara lenta** y después **rebobina** hasta el principio del nivel. Al llegar con su familia, el perrito se vuelve a dormir.
+- Antes del nivel 1, entre niveles y al final hay **slides de historia**.
 - **R** reinicia, **Esc** vuelve al menú.
 
 ## Cómo está organizado
@@ -34,13 +37,17 @@ audio/                 sonidos y música. Ver audio/LEEME.txt
 scenes/
   menu.tscn            menú principal
   ending.tscn          pantalla final
+  slides.tscn          slides de historia
   hud.tscn             poderes, mensajes, botón Congelar
   dog.tscn             el perrito
   objects/             side_runner (bici/carrito que vienen por los costados),
                        back_car (auto que sale del fondo), goal (el familiar)
   levels/              level_1.tscn (El barrio), level_2.tscn (El parque)
 scripts/
-  game_manager.gd      (autoload) nivel actual, reintentos, sonidos, teclas
+  game_manager.gd      (autoload) orden de la partida (SEQUENCE), reintentos, sonidos, teclas
+  story.gd             TEXTOS DE LA HISTORIA (editalos acá)
+  slides.gd            muestra las slides
+  key_cap.gd           dibujo de teclas (tarjeta de controles y avisos)
   level.gd             conecta perrito + dios + HUD + cámara en cada nivel
   dog.gd               el perrito: dormir, despertarse, caminar, sentarse, lastimarse, dormirse
   god.gd               el jugador: teclado, mouse, poderes y recargas
@@ -62,6 +69,10 @@ scripts/
 - **Congelar** llama a `set_frozen(true)` en todo lo que está en el grupo `hazards`. Mientras está congelada, una amenaza no se mueve ni lastima.
 - **Los números para balancear** son variables `@export`: seleccioná el nodo y cambialos en el Inspector, sin tocar código. Los de los poderes (alcance, recargas, cuánto dura sentarse o congelar) están en el nodo `God` de cada nivel. Los de cada amenaza (velocidad, en qué x aparece, cuánto tarda el auto del fondo) en cada amenaza.
 
+- **Orden de la partida:** `SEQUENCE` en `game_manager.gd` lista slides y niveles en orden. Para agregar slides entre el nivel 2 y el 3, sumá una entrada `{"slides": "after_level_2"}` y sus textos en `story.gd`.
+- **Rebobinado:** `level.gd` guarda la posición del perrito en cada frame. Al lastimarse pone `Engine.time_scale` en cámara lenta y después lo lleva para atrás por esas posiciones. Duraciones en el nodo raíz del nivel (`slowmo_time`, `rewind_time`).
+- **Poderes por nivel:** en el nodo raíz de cada nivel, `powers` dice cuáles se pueden usar y `new_powers` cuáles se presentan en la tarjeta.
+
 ### Cómo armar o editar un nivel
 
 1. Duplicá `scenes/levels/level_1.tscn` (clic derecho > Duplicar) y agregalo a la lista `LEVELS` en `scripts/game_manager.gd`.
@@ -69,13 +80,16 @@ scripts/
 3. Arrastrá amenazas de `scenes/objects/` adentro de `World`:
    - `side_runner.tscn`: elegí `from_right`, `speed` y `trigger_x` (dónde tiene que estar el perrito para que aparezca). Aparece fuera de la pantalla.
    - `back_car.tscn`: ponelo en la x donde cruza la vereda; `trigger_x` unos 90 px antes y `approach_time` para la velocidad.
-4. Los carteles de ayuda son nodos `Label` (`Tip1`, `Tip2`...) dentro de `World`.
+4. No hay carteles en el aire: lo que hay que explicar va en la tarjeta de controles (`new_powers`).
 
 ### Cómo poner los dibujos
 
 - **Perrito:** solo hay que copiar los PNG en `art/` con los nombres de `ASSETS.md` (por ejemplo `perro_caminar_01.png` a `perro_caminar_06.png`). El código los encuentra solo y arma la animación. Mientras falten, dormir y despertarse se simulan achatando el dibujo, con "zzz".
 - **Amenazas y familia:** abrí su escena en `scenes/objects/`, agregale un hijo `Sprite2D` con el PNG, y la forma provisoria deja de dibujarse sola. En el auto del fondo, el Sprite2D se agranda solo a medida que se acerca.
 - **Fondo:** hoy lo dibuja `background.gd`. Se reemplaza borrando ese script del nodo `Background` y poniendo adentro `Sprite2D` con los dibujos (idealmente dentro de nodos `Parallax2D`, así las casas de atrás se mueven más lento).
+
+- **Slides:** poné `art/slides/intro_1.png` … `intro_4.png`, `after_level_1_1.png`, `after_level_1_2.png`, `ending_1.png` … `ending_3.png`. Mientras falten, se ve un recuadro con la descripción de qué dibujar.
+- **Tarjeta de controles:** si existe `art/ui/controles_nivel_1.png` (o `_2`), se muestra esa imagen en lugar de la tarjeta armada por código.
 
 ### Cómo poner los sonidos
 

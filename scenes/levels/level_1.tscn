@@ -13,6 +13,8 @@
 script = ExtResource("level")
 level_name = "El barrio"
 intro_text = "Ayudalo a encontrar a su hermanito."
+powers = Array[String](["left", "right", "back"])
+new_powers = Array[String](["left", "right", "back"])
 
 [node name="Background" type="Node2D" parent="."]
 script = ExtResource("bg")
@@ -22,54 +24,6 @@ length = 2700.0
 
 [node name="Start" type="Marker2D" parent="World"]
 position = Vector2(300, 300)
-
-[node name="Tip1" type="Label" parent="World"]
-offset_left = 400.0
-offset_top = 70.0
-offset_right = 660.0
-offset_bottom = 120.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 12
-text = "Del fondo sale un auto. Cuando esté cerca, W (o flecha arriba) o clic en el auto: mandalo de vuelta. O S (o flecha abajo) o clic en el perrito: que se siente y lo deje pasar."
-horizontal_alignment = 1
-autowrap_mode = 3
-
-[node name="Tip2" type="Label" parent="World"]
-offset_left = 930.0
-offset_top = 70.0
-offset_right = 1190.0
-offset_bottom = 120.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 12
-text = "¡Algo viene de atrás! Cuando entre en el círculo: A (o flecha izquierda) o clic para empujarlo."
-horizontal_alignment = 1
-autowrap_mode = 3
-
-[node name="Tip3" type="Label" parent="World"]
-offset_left = 1330.0
-offset_top = 70.0
-offset_right = 1590.0
-offset_bottom = 120.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 12
-text = "Y ahora de adelante: D (o flecha derecha) o clic."
-horizontal_alignment = 1
-autowrap_mode = 3
-
-[node name="Tip4" type="Label" parent="World"]
-offset_left = 1780.0
-offset_top = 70.0
-offset_right = 2040.0
-offset_bottom = 120.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 12
-text = "¿Dos a la vez? Espacio congela el tiempo (el perrito sigue caminando)."
-horizontal_alignment = 1
-autowrap_mode = 3
 
 [node name="BackCar1" parent="World" instance=ExtResource("backcar")]
 position = Vector2(760, 300)
@@ -106,7 +60,8 @@ member_name = "su hermanito"
 position = Vector2(300, 300)
 
 [node name="Camera2D" type="Camera2D" parent="."]
-position = Vector2(320, 180)
+position = Vector2(320, 235)
+zoom = Vector2(1.6, 1.6)
 position_smoothing_enabled = true
 position_smoothing_speed = 6.0
 

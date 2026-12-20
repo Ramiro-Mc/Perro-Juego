@@ -13,6 +13,8 @@
 script = ExtResource("level")
 level_name = "El parque"
 intro_text = "Ahora busca a mamá. Esta vez vienen más rápido."
+powers = Array[String](["left", "right", "back", "sit", "freeze"])
+new_powers = Array[String](["sit", "freeze"])
 
 [node name="Background" type="Node2D" parent="."]
 script = ExtResource("bg")
@@ -24,30 +26,6 @@ far_color = Color(0.8, 0.72, 0.75, 1)
 
 [node name="Start" type="Marker2D" parent="World"]
 position = Vector2(300, 300)
-
-[node name="Tip1" type="Label" parent="World"]
-offset_left = 500.0
-offset_top = 70.0
-offset_right = 760.0
-offset_bottom = 120.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 12
-text = "Más rápido que antes. ¡Atento al fondo!"
-horizontal_alignment = 1
-autowrap_mode = 3
-
-[node name="Tip2" type="Label" parent="World"]
-offset_left = 1850.0
-offset_top = 70.0
-offset_right = 2110.0
-offset_bottom = 120.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 12
-text = "Izquierda y derecha juntas: elegí bien el momento."
-horizontal_alignment = 1
-autowrap_mode = 3
 
 [node name="BackCar1" parent="World" instance=ExtResource("backcar")]
 position = Vector2(650, 300)
@@ -121,7 +99,8 @@ member_name = "mamá"
 position = Vector2(300, 300)
 
 [node name="Camera2D" type="Camera2D" parent="."]
-position = Vector2(320, 180)
+position = Vector2(320, 235)
+zoom = Vector2(1.6, 1.6)
 position_smoothing_enabled = true
 position_smoothing_speed = 6.0
 

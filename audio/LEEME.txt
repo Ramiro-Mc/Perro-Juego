@@ -11,3 +11,5 @@ freeze           se congela el tiempo
 bike_bell        aparece una bici (timbre)
 cart_rattle      aparece un carrito (ruido de rueditas)
 car_horn         sale un auto del fondo (bocina)
+slowmo           el tiempo se pone lento (el perrito se va a lastimar)
+rewind           rebobinado (cinta para atrás)

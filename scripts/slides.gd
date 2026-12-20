@@ -1,0 +1,60 @@
+extends Control
+## Muestra un grupo de slides de historia (ver story.gd). Clic o cualquier tecla: siguiente. Esc: saltear.
+
+@onready var picture: TextureRect = $Picture
+@onready var placeholder: Label = $Placeholder
+@onready var text_label: Label = $TextPanel/Text
+@onready var hint: Label = $Hint
+
+var _slides: Array = []
+var _index := 0
+var _group := ""
+var _busy := false
+
+
+func _ready() -> void:
+	_group = GameManager.current_slides
+	_slides = Story.SLIDES.get(_group, [])
+	if _slides.is_empty():
+		GameManager.next_step.call_deferred()
+		return
+	_show(0)
+
+
+func _show(index: int) -> void:
+	_index = index
+	var slide: Dictionary = _slides[index]
+	var path := "res://art/slides/%s_%d.png" % [_group, index + 1]
+	if ResourceLoader.exists(path):
+		picture.texture = load(path)
+		placeholder.visible = false
+	else:
+		picture.texture = null
+		placeholder.visible = true
+		placeholder.text = "[ Ilustración %s_%d.png ]\n%s" % [_group, index + 1, slide["art"]]
+	text_label.text = slide["text"]
+	hint.text = "Clic o cualquier tecla para seguir  ·  Esc para saltear  (%d/%d)" % [index + 1, _slides.size()]
+	modulate.a = 0.0
+	var tween := create_tween()
+	tween.tween_property(self, "modulate:a", 1.0, 0.35)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _busy:
+		return
+	var pressed: bool = (event is InputEventKey and event.pressed and not event.echo) or (event is InputEventMouseButton and event.pressed)
+	if not pressed:
+		return
+	if event.is_action_pressed("back_to_menu"):
+		_finish()
+	elif _index + 1 < _slides.size():
+		_show(_index + 1)
+	else:
+		_finish()
+
+
+func _finish() -> void:
+	_busy = true
+	var tween := create_tween()
+	tween.tween_property(self, "modulate:a", 0.0, 0.3)
+	tween.tween_callback(GameManager.next_step)

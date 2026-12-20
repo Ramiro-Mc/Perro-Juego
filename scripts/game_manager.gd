@@ -10,9 +10,23 @@ const LEVELS := [
 ]
 const MENU_SCENE := "res://scenes/menu.tscn"
 const ENDING_SCENE := "res://scenes/ending.tscn"
+const SLIDES_SCENE := "res://scenes/slides.tscn"
+
+## Orden de la partida: slides de historia y niveles. Los números de nivel son posiciones en LEVELS.
+## Los textos de las slides están en scripts/story.gd.
+const SEQUENCE := [
+	{"slides": "intro"},
+	{"level": 0},
+	{"slides": "after_level_1"},
+	{"level": 1},
+	{"slides": "ending"},
+	{"scene": ENDING_SCENE},
+]
 const AUDIO_FOLDER := "res://audio/"
 
 var current_level := 0
+var current_slides := ""
+var _step := -1
 ## true si el nivel se está reintentando (el perrito se despierta más rápido).
 var retry := false
 ## Cuántas veces murió el perrito en la partida (para la pantalla final).
@@ -28,7 +42,24 @@ func _ready() -> void:
 
 func start_game() -> void:
 	deaths = 0
-	load_level(0)
+	_step = -1
+	next_step()
+
+
+## Pasa a lo siguiente de SEQUENCE (slides, nivel o escena).
+func next_step() -> void:
+	_step += 1
+	if _step >= SEQUENCE.size():
+		go_to_menu()
+		return
+	var step: Dictionary = SEQUENCE[_step]
+	if step.has("slides"):
+		current_slides = step["slides"]
+		get_tree().change_scene_to_file(SLIDES_SCENE)
+	elif step.has("level"):
+		load_level(step["level"])
+	else:
+		get_tree().change_scene_to_file(step["scene"])
 
 
 func load_level(index: int) -> void:
@@ -45,10 +76,13 @@ func restart_level() -> void:
 
 
 func level_completed() -> void:
-	if current_level + 1 < LEVELS.size():
-		load_level(current_level + 1)
-	else:
-		get_tree().change_scene_to_file(ENDING_SCENE)
+	if _step < 0:  # se abrió el nivel directo desde el editor (F6): sigue con el próximo nivel
+		if current_level + 1 < LEVELS.size():
+			load_level(current_level + 1)
+		else:
+			go_to_menu()
+		return
+	next_step()
 
 
 func go_to_menu() -> void:

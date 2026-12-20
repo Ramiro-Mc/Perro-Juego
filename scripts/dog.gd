@@ -16,7 +16,7 @@ signal died
 signal woke_up
 signal fell_asleep
 
-enum State { SLEEPING, WAKING, WALKING, STOPPED, DEAD, GOING_TO_SLEEP, ASLEEP_AT_GOAL }
+enum State { SLEEPING, WAKING, WALKING, STOPPED, DEAD, GOING_TO_SLEEP, ASLEEP_AT_GOAL, REWIND }
 
 @export var walk_speed := 45.0
 ## Segundos que duerme al empezar el nivel antes de despertarse.
@@ -75,8 +75,18 @@ func die() -> void:
 	died.emit()
 
 
+## Rebobinado: el nivel mueve al perrito para atrás. Se ve caminando al revés.
+func start_rewind() -> void:
+	state = State.REWIND
+	sprite.visible = true
+	sprite.play_backwards("walk")
+
+
 func _physics_process(delta: float) -> void:
 	_anim_time += delta
+	if state == State.REWIND:
+		queue_redraw()
+		return
 	match state:
 		State.SLEEPING:
 			_timer -= delta
@@ -135,6 +145,7 @@ func _update_animation() -> void:
 		State.WALKING: anim = "walk"
 		State.STOPPED: anim = "sentado"
 		State.DEAD: anim = "uy"
+		State.REWIND: return
 	if sprite.animation != anim:
 		sprite.play(anim)
 	sprite.visible = state != State.DEAD
@@ -191,6 +202,8 @@ func _build_animations() -> void:
 	if not idle_textures.is_empty():
 		# El origen del perrito está en sus patas: subimos el dibujo para que apoye en el piso.
 		_sprite_base_y = -idle_textures[0].get_height() * art_scale * 0.5 + 3.0
+	sprite.scale = Vector2.ONE * art_scale
+	sprite.position.y = _sprite_base_y
 	sprite.play("idle")
 
 

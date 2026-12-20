@@ -4,7 +4,8 @@ extends Area2D
 ##
 ## - Está dormida (invisible) hasta que el perrito llega a trigger_x. Ahí se activa.
 ## - side dice de dónde viene: "left", "right" o "back" (del fondo). Cada lado tiene su tecla:
-##   flecha izquierda / derecha / arriba (o A / D / W), o clic directo sobre la amenaza.
+##   A / D / W (o las flechas). Empujar es SOLO con teclado.
+##   Las amenazas que se resuelven con el mouse (lo que cae, pozos) usan side "mouse".
 ## - El dios solo la puede empujar cuando está al alcance del perrito (in_reach).
 ## - El perrito se lastima si la toca mientras is_dangerous() es true.
 ##
@@ -12,6 +13,8 @@ extends Area2D
 
 ## x del nivel donde se activa (cuando el perrito llega ahí).
 @export var trigger_x := 0.0
+## false = no se puede empujar (por ejemplo, el perro bravo): hay que congelarla o esquivarla.
+@export var pushable := true
 
 var side := "left"
 var active := false
@@ -71,6 +74,16 @@ func in_reach(dog_position: Vector2, reach: float) -> bool:
 	return absf(global_position.x - dog_position.x) < reach
 
 
+## true si está a punto de lastimar al perrito (para la cámara lenta de "casi").
+func about_to_hit(dog_position: Vector2) -> bool:
+	return absf(global_position.x - dog_position.x) < 45.0
+
+
+## true si está "al límite": casi tocando al perrito (para el huesito Al límite).
+func in_close_zone(dog_position: Vector2) -> bool:
+	return absf(global_position.x - dog_position.x) < 55.0
+
+
 # --- Común a todas ---------------------------------------------------------------
 
 func is_dangerous() -> bool:
@@ -78,7 +91,7 @@ func is_dangerous() -> bool:
 
 
 func can_be_pushed() -> bool:
-	return active and not pushed
+	return active and not pushed and pushable
 
 
 func push() -> void:

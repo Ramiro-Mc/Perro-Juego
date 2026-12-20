@@ -5,8 +5,10 @@ extends Node
 
 ## Lista de niveles en orden. Para sumar un nivel, agregalo acá.
 const LEVELS := [
-	"res://scenes/levels/level_1.tscn",
-	"res://scenes/levels/level_2.tscn",
+	"res://scenes/levels/level_1.tscn",  # El parque
+	"res://scenes/levels/level_2.tscn",  # La ciudad
+	"res://scenes/levels/level_3.tscn",  # La perrera
+	"res://scenes/levels/level_4.tscn",  # El barrio (casa)
 ]
 const MENU_SCENE := "res://scenes/menu.tscn"
 const ENDING_SCENE := "res://scenes/ending.tscn"
@@ -19,9 +21,16 @@ const SEQUENCE := [
 	{"level": 0},
 	{"slides": "after_level_1"},
 	{"level": 1},
+	{"slides": "after_level_2"},
+	{"level": 2},
+	{"slides": "after_level_3"},
+	{"level": 3},
 	{"slides": "ending"},
+	{"slides": "secret", "only_with_all_bones": true},
 	{"scene": ENDING_SCENE},
 ]
+## Huesitos por nivel (3 como máximo cada uno). Se guarda el mejor resultado de cada nivel.
+const BONES_PER_LEVEL := 3
 const AUDIO_FOLDER := "res://audio/"
 
 var current_level := 0
@@ -31,6 +40,7 @@ var _step := -1
 var retry := false
 ## Cuántas veces murió el perrito en la partida (para la pantalla final).
 var deaths := 0
+var bones := {}  # nivel -> [en el aire, al límite, sin milagros] (lo ganado queda ganado)
 
 var _music: AudioStreamPlayer
 
@@ -42,6 +52,7 @@ func _ready() -> void:
 
 func start_game() -> void:
 	deaths = 0
+	bones.clear()
 	_step = -1
 	next_step()
 
@@ -53,6 +64,9 @@ func next_step() -> void:
 		go_to_menu()
 		return
 	var step: Dictionary = SEQUENCE[_step]
+	if step.get("only_with_all_bones", false) and total_bones() < LEVELS.size() * BONES_PER_LEVEL:
+		next_step()
+		return
 	if step.has("slides"):
 		current_slides = step["slides"]
 		get_tree().change_scene_to_file(SLIDES_SCENE)
@@ -83,6 +97,25 @@ func level_completed() -> void:
 			go_to_menu()
 		return
 	next_step()
+
+
+## Junta los huesitos de este intento con los que ya tenía: no hace falta sacar los 3 en la misma pasada.
+func save_bones(level: int, earned: Array) -> void:
+	var saved: Array = bones.get(level, [false, false, false])
+	for i in saved.size():
+		saved[i] = saved[i] or earned[i]
+	bones[level] = saved
+
+
+func bones_of(level: int) -> Array:
+	return bones.get(level, [false, false, false]).duplicate()
+
+
+func total_bones() -> int:
+	var total := 0
+	for level in bones:
+		total += bones[level].count(true)
+	return total
 
 
 func go_to_menu() -> void:

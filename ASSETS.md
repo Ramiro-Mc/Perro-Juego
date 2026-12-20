@@ -17,71 +17,76 @@ Todos los frames de una misma animación: **mismo tamaño de lienzo** (unos 512 
 | `perro_despertar_01.png` … | 4 a 8 | se despierta al empezar el nivel (se reproduce una vez) | MVP |
 | `perro_dormirse_01.png` … | 4 a 8 | se acuesta a dormir al llegar a la meta (una vez) | MVP |
 | `perro_uy_01.png` … | 1 a 2 | cuando se lastima (nubecita, nada explícito) | MVP |
+| `perro_olfatear_01.png` … | 2 a 4 | se frena a olfatear (loop) | extra |
+| `perro_asustado_01.png` … | 4 a 6 | caminando asustado, más rápido (si no está, se usa caminar temblando) | extra |
 | `perro_quieto_01.png` … | 2 a 4 | respirando quieto (reemplaza al de 1 frame) | extra |
 
 Se ponen en `art/` con esos nombres y el juego los usa solo.
 
-## 2. La familia
+## 2. Metas y familia
 
 | Asset | Tamaño en pantalla | Notas | Prioridad |
 |---|---|---|---|
-| Hermanito | ~35 px de ancho | mismo estilo que el perrito, más chiquito; 1 frame quieto + 2 moviendo la cola | MVP |
-| Mamá | ~50 px | igual | MVP |
-| Papá | ~55 px | para el nivel 3 | extra |
-| Escena de reencuentro | 1280 x 720 | ilustración final con toda la familia | extra |
+| Banco de plaza (meta nivel 1) | ~80 x 50 px | el perrito duerme abajo | MVP |
+| Caja de cartón (meta nivel 2) | ~64 x 40 px | | MVP |
+| Agujero en el alambrado (meta nivel 3) | ~120 x 120 px | | MVP |
+| Casa + familia en la puerta (meta nivel 4) | ~140 x 150 px | mamá, papá y el nene saludando (2 frames) | MVP |
 
 ## 3. Amenazas (de costado)
 
 | Asset | Tamaño en pantalla | Frames / notas | Prioridad |
 |---|---|---|---|
-| Bici con ciclista distraído | ~40 x 50 px | mirando a la derecha (se espeja); 2 a 4 frames de pedaleo | MVP |
+| Bici con ciclista mirando el celular | ~40 x 50 px | mirando a la derecha (se espeja); 2 a 4 frames | MVP |
+| Skater | ~30 x 55 px | 1 a 2 | MVP |
 | Carrito de súper desbocado | ~40 x 40 px | 1 a 2 | MVP |
-| Auto que sale del fondo | ~64 x 50 px | **de frente** (viene hacia la pantalla); se agranda solo | MVP |
-| Skate, pelota, perro grande, etc. | ~40 px | ideas para más amenazas de costado | extra |
-| "!" de aviso | 20 x 20 | opcional, hoy es un círculo con "!" | extra |
+| Perrero con red (nivel 3) | ~40 x 60 px | 2 a 4 | MVP |
+| Perro bravo (nivel 3 y 4) | ~45 x 35 px | corriendo 2 a 4 + "retrocede" 1 | MVP |
+| Auto que sale del fondo | ~64 x 50 px | **de frente**; se agranda solo | MVP |
+| Pelota (parque) y carro de limpieza (perrera) | ~30 / ~60 px | de frente | MVP |
+| Cosas que caen: piña, rama, maceta, balde | ~16 a 24 px | 1 frame + pedacitos rotos | MVP |
+| Pozo de obra con conos y tabla | ~60 x 30 px | tabla aparte (para el puente) | MVP |
+| Granizo y nube divina | piedras ~6 px, nube ~85 x 30 px | | extra |
+| Huesito dorado | ~24 x 12 px | flotando + brillo | MVP |
 
-## 4. Escenarios
+## 4. Escenarios (fondos en capas, de costado, para parallax)
 
-Fondo en capas, todo de costado, para que se mueva con la cámara (efecto parallax):
+| Nivel | Qué tiene |
+|---|---|
+| 1. El parque | cielo celeste, lomas, árboles, camino de tierra, pasto |
+| 2. La ciudad | edificios altos con ventanas, vereda gris, calle con líneas |
+| 3. La perrera | de noche: jaulas con barrotes, lamparitas, piso de cemento (casi todo va a quedar a oscuras, alcanza con poco detalle) |
+| 4. El barrio | atardecer, casas bajas con techo, arbustos, vereda y calle |
 
-| Capa | Tamaño | Notas |
-|---|---|---|
-| Cielo | 640 x 360 | fijo |
-| Edificios lejanos | tira de ~1280 x 250 que se pueda repetir | se mueve lento |
-| Casas cercanas | piezas sueltas de ~120 x 150 (4 a 6 casas distintas, con puerta o garaje) | de acá salen los autos del fondo |
-| Vereda y calle | tira de ~640 x 80 que se pueda repetir | el perrito camina en el borde de arriba de la vereda |
-| Decoración | árbol, farol, banco, buzón, arbustos | para variar |
+Tiras de ~1280 x 250 que se puedan repetir para lo lejano y piezas sueltas (~120 x 150) para lo cercano. El perrito camina en el borde de arriba de la vereda (y = 300).
 
-Para El parque: lo mismo con árboles, juegos, lago. Para el bosque (nivel 3): árboles, tormenta.
-
-## 5. Slides de historia (9 ilustraciones)
+## 5. Slides de historia (12 ilustraciones)
 
 1280 x 720 aprox., horizontales. Los textos están en `scripts/story.gd` y en cada recuadro del juego se ve qué dibujar.
 
 | Archivo | Qué muestra |
 |---|---|
-| `art/slides/intro_1.png` | El perrito con los ojitos cerrados, oliendo una flor, con su familia atrás |
-| `art/slides/intro_2.png` | Rayo en el cielo, el perrito corriendo asustado por la calle mojada |
-| `art/slides/intro_3.png` | El perrito chiquito en una esquina enorme y vacía, de noche |
-| `art/slides/intro_4.png` | Vista desde las nubes: una mano gigante y luminosa sobre la ciudad |
-| `art/slides/after_level_1_1.png` | Los dos perritos durmiendo acurrucados, con un rayito de sol |
-| `art/slides/after_level_1_2.png` | El perrito olfateando para arriba; al fondo, el parque |
-| `art/slides/ending_1.png` | Mamá lamiéndole la cabeza al perrito dormido |
-| `art/slides/ending_2.png` | Toda la familia caminando junta hacia casa |
-| `art/slides/ending_3.png` | El perrito mirando al cielo moviendo la cola; la mano luminosa saluda |
+| `art/slides/intro_1.png` | Nubes enormes; una mano gigante y luminosa mirando la ciudad |
+| `art/slides/intro_2.png` | La familia paseando; el perrito con los ojitos cerrados moviendo la cola |
+| `art/slides/intro_3.png` | El señor con el celular; la patada sin querer |
+| `art/slides/intro_4.png` | La mano se cierra en un puño; abajo el perrito corre solo |
+| `art/slides/after_level_1_1.png` | El perrito sale del parque hacia la ciudad |
+| `art/slides/after_level_2_1.png` | El perrero levanta la caja con la red |
+| `art/slides/after_level_3_1.png` | El perrito sale por el alambrado; olor a casa a lo lejos |
+| `art/slides/ending_1.png` | La familia en la puerta, el nene corriendo a abrazarlo |
+| `art/slides/ending_2.png` | El perrito dormido en su almohadón, panza llena |
+| `art/slides/ending_3.png` | El perrito mirando al cielo; la mano luminosa saluda |
+| `art/slides/secret_1.png` | De noche, la mano chiquita le rasca la panza; doce huesitos alrededor |
 
 ## 6. Interfaz
 
 | Asset | Tamaño | Prioridad |
 |---|---|---|
 | Logo / título del juego | ~400 x 120 px | MVP |
-| Tarjeta de controles nivel 1 y 2 (opcional) | ~400 x 200 | `art/ui/controles_nivel_1.png`; si no está, se arma sola | extra |
+| Tarjetas de controles nivel 1 a 4 (opcional) | ~430 x 160 | `art/ui/controles_nivel_N.png`; si no está, se arma sola | extra |
 | Fondo del menú | 1280 x 720 | MVP |
-| Ícono de Fe (para la barra) | 16 x 16 | extra |
-| Botón Congelar (relojito) | 32 x 32 | extra |
-| Huesitos de puntaje | 24 x 24 | extra |
-| Portada para itch.io | 630 x 500 | MVP (para la página de la jam) |
+| Ícono de huesito para el HUD | 24 x 12 | extra |
+| Portada para itch.io | 630 x 500 | MVP |
 
 ## 7. Sonido y música (para los músicos)
 
-Formato `.ogg` (o `.wav`), nombres exactos en `audio/LEEME.txt`: música en loop, silbido, agarrar, congelar, sin fe, ladrido/quejido "uy", perrito contento, olfateo, bocina, maceta cayendo, maceta rompiéndose, gato bufando, punto de control.
+Formato `.ogg` (o `.wav`), nombres exactos en `audio/LEEME.txt`. Lo ideal: una música por nivel (o una sola en loop) y los efectos de esa lista.

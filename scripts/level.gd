@@ -1,24 +1,31 @@
 extends Node2D
 ## Script de cada nivel (vista de costado).
-## Nodos: Background, World (Start, perrito, amenazas, carteles, meta), Camera2D, God, HUD.
-## Si el perrito se lastima, el nivel vuelve a empezar desde el principio.
+## Nodos: Background, World (Start, perrito, amenazas, huesitos, granizo, meta), Camera2D, God, HUD.
 ## El perrito camina hacia la derecha; la cámara lo sigue dejándolo un poco a la izquierda del centro.
+## Si el perrito se lastima: cámara lenta y rebobinado hasta el principio del nivel.
 
-@export var level_name := "El barrio"
+@export var level_name := "El parque"
 @export_multiline var intro_text := ""
 ## Cuánto más a la derecha que el perrito mira la cámara (perrito "un toquecito" a la izquierda).
 @export var camera_lead := 35.0
 ## Altura a la que mira la cámara.
 @export var camera_y := 235.0
-## Poderes que se pueden usar en este nivel: "left", "right", "back", "sit", "freeze".
+## Poderes de este nivel. Teclado: "left", "right", "back", "sit", "freeze".
+## Mouse: "catch" (atrapar), "bridge" (puentes), "light" (linterna), "pet" (acariciar), "cloud" (nube).
 @export var powers: Array[String] = ["left", "right", "back"]
 ## Poderes que se presentan en este nivel (se muestran en la tarjeta de controles al empezar).
 @export var new_powers: Array[String] = []
+## Nivel oscuro: el cursor es una linterna.
+@export var dark := false
+## Olfato al azar activado en este nivel.
+@export var random_sniff := true
 ## Cámara lenta al lastimarse: cuánto dura (en segundos reales) y qué tan lento.
 @export var slowmo_time := 0.9
 @export var slowmo_scale := 0.2
 ## Cuánto tarda como máximo el rebobinado hasta el principio.
 @export var rewind_time := 1.8
+## Huesito "Al límite": cuántas amenazas hay que empujar en el último instante.
+@export var close_pushes_needed := 3
 
 @onready var dog = $World/Dog
 @onready var goal = $World/Goal
@@ -29,10 +36,15 @@ extends Node2D
 var _finished := false
 var _history: Array[float] = []  # posiciones del perrito, para rebobinar
 var _rewinding := false
+## Huesitos de este intento: [en el aire, al límite, sin milagros grandes]
+var bones := [false, false, false]
+var _clean := true
+var _close_pushes := 0
 
 
 func _ready() -> void:
-	dog.goal_x = goal.position.x - 30.0
+	dog.goal_x = goal.position.x + goal.sleep_offset
+	dog.sniff_enabled = random_sniff
 	# Al reintentar, el perrito se despierta enseguida.
 	if GameManager.retry:
 		dog.sleep_time_at_start = 0.3
@@ -41,9 +53,13 @@ func _ready() -> void:
 	dog.fell_asleep.connect(_on_dog_asleep)
 	god.dog = dog
 	god.unlocked = powers
-	hud.setup_powers(powers)
 	god.freeze_changed.connect(hud.set_frozen)
-	hud.freeze_pressed.connect(god.activate_freeze)
+	god.close_push.connect(_on_close_push)
+	god.big_miracle_used.connect(func(): _clean = false; _update_bones())
+	hud.setup_powers(powers)
+	for bone in get_tree().get_nodes_in_group("bones"):
+		bone.collected.connect(func(): bones[0] = true; _update_bones())
+	_update_bones()
 	_update_camera()
 	camera.reset_smoothing()
 	hud.set_level_name("Nivel %d: %s" % [GameManager.current_level + 1, level_name])
@@ -65,6 +81,9 @@ func _physics_process(_delta: float) -> void:
 func _process(_delta: float) -> void:
 	_update_camera()
 	hud.set_cooldowns(god.cooldowns, god.cooldown_max())
+	if dark:
+		var canvas := get_viewport().get_canvas_transform()
+		hud.set_darkness(not _finished or _rewinding, god.pointer_screen, canvas * (dog.global_position + Vector2(0, -25)))
 
 
 func _update_camera() -> void:
@@ -76,6 +95,22 @@ func _unhandled_input(event: InputEvent) -> void:
 		GameManager.restart_level()
 	elif event.is_action_pressed("back_to_menu"):
 		GameManager.go_to_menu()
+
+
+func _on_close_push() -> void:
+	_close_pushes += 1
+	if _close_pushes >= close_pushes_needed and not bones[1]:
+		bones[1] = true
+		GameManager.play_sound("bone_get")
+	_update_bones()
+
+
+func _update_bones() -> void:
+	# Se muestran también los que ya ganó en intentos anteriores.
+	var shown := GameManager.bones_of(GameManager.current_level)
+	for i in shown.size():
+		shown[i] = shown[i] or bones[i]
+	hud.set_bones(shown, _clean)
 
 
 ## Cuando el perrito se lastima: cámara lenta, y después el tiempo vuelve para atrás hasta el principio.
@@ -112,15 +147,20 @@ func _rewind() -> void:
 	await get_tree().create_timer(0.2).timeout
 
 
-func _exit_tree() -> void:
-	Engine.time_scale = 1.0
-
-
 func _on_dog_asleep() -> void:
 	if _finished:
 		return
 	_finished = true
 	god.enabled = false
-	hud.show_message("¡Llegó con %s y se durmió tranquilo!" % goal.member_name, 3.0)
-	await get_tree().create_timer(3.0).timeout
+	if _clean:
+		bones[2] = true
+	_update_bones()
+	GameManager.save_bones(GameManager.current_level, bones)
+	var count: int = GameManager.bones_of(GameManager.current_level).count(true)
+	hud.show_message("%s\nHuesitos: %d de 3" % [goal.end_text, count], 3.5)
+	await get_tree().create_timer(3.5).timeout
 	GameManager.level_completed()
+
+
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0

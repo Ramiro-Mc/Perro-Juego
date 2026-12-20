@@ -1,23 +1,30 @@
 extends Threat
-## Amenaza que viene por la vereda desde la izquierda o la derecha (bici, carrito, skate...).
-## Solución: empujarla con la tecla de su lado (o clic) cuando está cerca, o congelar el tiempo.
+## Amenaza que viene por la vereda desde la izquierda o la derecha.
+## kind (dibujo provisorio y sonido): "bici", "skate", "carrito", "perrero" (con red), "perro_bravo".
+## Solución: empujarla con A (izquierda) o D (derecha) cuando entra al círculo, o congelar el tiempo.
+## El perro bravo es duro: hay que empujarlo DOS veces (la primera solo lo hace retroceder).
 
 @export var from_right := false
 @export var speed := 140.0
-## Qué dibujo provisorio usar: "bici" o "carrito".
 @export var kind := "bici"
 @export var color := Color("3f7fd9")
 ## A qué distancia del perrito aparece (fuera de la pantalla).
-@export var spawn_distance := 420.0
+@export var spawn_distance := 320.0
+
+const SOUNDS := {"bici": "bike_bell", "skate": "skate_roll", "carrito": "cart_rattle", "perrero": "dogcatcher", "perro_bravo": "big_bark"}
 
 var _velocity := Vector2.ZERO
 var _spin := 0.0
 var _life := 0.0
+var _hits_left := 1
+var _knockback := 0.0  # segundos que le quedan retrocediendo
 
 
 func _ready() -> void:
 	super()
 	side = "right" if from_right else "left"
+	if kind == "perro_bravo":
+		_hits_left = 2
 
 
 func _on_activate(dog: Node2D) -> void:
@@ -25,7 +32,7 @@ func _on_activate(dog: Node2D) -> void:
 	global_position.x = dog.global_position.x - dir * spawn_distance
 	global_position.y = dog.global_position.y
 	_velocity = Vector2(dir * speed, 0)
-	GameManager.play_sound("bike_bell" if kind == "bici" else "cart_rattle")
+	GameManager.play_sound(SOUNDS.get(kind, "bike_bell"))
 
 
 func _update(delta: float) -> void:
@@ -33,15 +40,37 @@ func _update(delta: float) -> void:
 	if pushed:
 		_velocity.y += 500.0 * delta
 		rotation += _spin * delta
+	if _knockback > 0.0:
+		_knockback -= delta
+		position.x -= signf(_velocity.x) * 220.0 * delta
+		return
 	position += _velocity * delta
-	if _life > 12.0:
+	if _life > 14.0:
 		queue_free()
 
 
+func about_to_hit(dog_position: Vector2) -> bool:
+	var dx := dog_position.x - global_position.x
+	return absf(dx) < 48.0 and signf(dx) == signf(_velocity.x)
+
+
+func push() -> void:
+	if _hits_left > 1:
+		_hits_left -= 1
+		_knockback = 0.5
+		GameManager.play_sound("big_bark")
+		return
+	super()
+
+
+func _dangerous_now() -> bool:
+	return _knockback <= 0.0
+
+
 func _on_pushed() -> void:
-	# Sale volando para atrás
-	_velocity = Vector2(-_velocity.x * 1.2, -260)
-	_spin = 8.0 if _velocity.x > 0 else -8.0
+	# Sale volando para atrás (el dios se la agarra con los humanos)
+	_velocity = Vector2(-_velocity.x * 1.3, -280)
+	_spin = 9.0 if _velocity.x > 0 else -9.0
 	GameManager.play_sound("hand_push")
 
 
@@ -51,21 +80,51 @@ func _draw() -> void:
 	if has_art():
 		return
 	var flip := -1.0 if from_right else 1.0
-	if kind == "bici":
-		var wheel := Color("222222")
-		draw_arc(Vector2(-14, -9), 9.0, 0, TAU, 20, wheel, 2.5)
-		draw_arc(Vector2(14, -9), 9.0, 0, TAU, 20, wheel, 2.5)
-		draw_line(Vector2(-14, -9), Vector2(0, -20), color, 3.0)
-		draw_line(Vector2(0, -20), Vector2(14, -9), color, 3.0)
-		draw_line(Vector2(0, -20), Vector2(10 * flip, -24), color, 3.0)
-		# ciclista distraído
-		draw_line(Vector2(-2, -22), Vector2(2 * flip, -40), Color("6b4b3a"), 4.0)
-		draw_circle(Vector2(3 * flip, -46), 6.0, Color("f1c27d"))
-		draw_line(Vector2(2 * flip, -36), Vector2(10 * flip, -26), Color("6b4b3a"), 3.0)
-	else:
-		var metal := Color("9aa3ad")
-		draw_rect(Rect2(-16, -34, 32, 20), color)
-		draw_rect(Rect2(-16, -34, 32, 20), metal, false, 2.0)
-		draw_line(Vector2(16 * -flip, -34), Vector2(24 * -flip, -42), metal, 2.0)
-		draw_circle(Vector2(-11, -5), 4.0, Color("222222"))
-		draw_circle(Vector2(11, -5), 4.0, Color("222222"))
+	var skin := Color("f1c27d")
+	var wheel := Color("222222")
+	match kind:
+		"bici":
+			draw_arc(Vector2(-14, -9), 9.0, 0, TAU, 20, wheel, 2.5)
+			draw_arc(Vector2(14, -9), 9.0, 0, TAU, 20, wheel, 2.5)
+			draw_line(Vector2(-14, -9), Vector2(0, -20), color, 3.0)
+			draw_line(Vector2(0, -20), Vector2(14, -9), color, 3.0)
+			draw_line(Vector2(0, -20), Vector2(10 * flip, -24), color, 3.0)
+			draw_line(Vector2(-2, -22), Vector2(2 * flip, -40), Color("6b4b3a"), 4.0)
+			draw_circle(Vector2(3 * flip, -46), 6.0, skin)
+			draw_rect(Rect2(Vector2(7 * flip - 2, -50), Vector2(4, 6)), Color("333333"))  # celular
+		"skate":
+			draw_rect(Rect2(-14, -6, 28, 3), color)
+			draw_circle(Vector2(-9, -2), 2.5, wheel)
+			draw_circle(Vector2(9, -2), 2.5, wheel)
+			draw_line(Vector2(-4, -6), Vector2(0, -30), Color("2b5d8a"), 4.0)
+			draw_line(Vector2(4, -6), Vector2(0, -30), Color("2b5d8a"), 4.0)
+			draw_line(Vector2(0, -30), Vector2(0, -46), color, 5.0)
+			draw_circle(Vector2(0, -52), 6.0, skin)
+		"carrito":
+			var metal := Color("9aa3ad")
+			draw_rect(Rect2(-16, -34, 32, 20), color)
+			draw_rect(Rect2(-16, -34, 32, 20), metal, false, 2.0)
+			draw_line(Vector2(16 * -flip, -34), Vector2(24 * -flip, -42), metal, 2.0)
+			draw_circle(Vector2(-11, -5), 4.0, wheel)
+			draw_circle(Vector2(11, -5), 4.0, wheel)
+		"perrero":
+			draw_line(Vector2(-5, 0), Vector2(-2, -24), Color("2f3b4c"), 4.0)
+			draw_line(Vector2(5, 0), Vector2(2, -24), Color("2f3b4c"), 4.0)
+			draw_rect(Rect2(-8, -46, 16, 24), color)
+			draw_circle(Vector2(0, -52), 6.0, skin)
+			draw_rect(Rect2(-7, -60, 14, 4), Color("2f3b4c"))  # gorra
+			# red
+			var tip := Vector2(26 * flip, -40)
+			draw_line(Vector2(6 * flip, -38), tip, Color("6b4b3a"), 2.0)
+			draw_arc(tip + Vector2(6 * flip, 6), 9.0, 0, TAU, 16, Color(0.9, 0.9, 0.9), 1.5)
+		"perro_bravo":
+			var fur := color
+			draw_rect(Rect2(-22, -30, 44, 18), fur)
+			draw_circle(Vector2(24 * flip, -32), 10.0, fur)
+			for leg in [-16, -8, 8, 16]:
+				draw_line(Vector2(leg, -12), Vector2(leg, 0), fur.darkened(0.2), 4.0)
+			draw_line(Vector2(-22 * flip, -26), Vector2(-32 * flip, -38), fur, 3.0)
+			draw_line(Vector2(26 * flip, -26), Vector2(34 * flip, -24), Color(1, 1, 1), 2.0)  # dientes
+			draw_circle(Vector2(27 * flip, -36), 2.0, Color(1, 0.2, 0.2))
+			if not frozen:
+				draw_string(ThemeDB.fallback_font, Vector2(-10, -50), "GRR", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1, 0.3, 0.3))

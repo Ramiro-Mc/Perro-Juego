@@ -6,12 +6,19 @@ signal card_closed
 
 ## Cada poder: [id, teclas, nombre corto, explicación para la tarjeta de controles]
 const POWERS := [
-	["left", ["A", "LEFT", "CLIC"], "Mano", "Empujá lo que viene de atrás (izquierda). También con clic sobre la amenaza."],
-	["right", ["D", "RIGHT", "CLIC"], "Mano", "Empujá lo que viene de adelante (derecha). También con clic sobre la amenaza."],
-	["back", ["W", "UP", "CLIC"], "Al fondo", "Mandá de vuelta al fondo lo que sale de atrás (autos). También con clic."],
-	["sit", ["S", "DOWN", "CLIC"], "Sentarse", "El perrito se sienta un momento. Clic sobre el perrito también sirve."],
+	["left", ["A", "LEFT"], "Mano", "Empujá lo que viene de atrás (izquierda) cuando entra en el círculo."],
+	["right", ["D", "RIGHT"], "Mano", "Empujá lo que viene de adelante (derecha) cuando entra en el círculo."],
+	["back", ["W", "UP"], "Al fondo", "Mandá de vuelta al fondo lo que sale de atrás."],
+	["sit", ["S", "DOWN"], "Sentarse", "El perrito se sienta un momento: dejá pasar lo que cruza adelante."],
 	["freeze", ["ESPACIO"], "Congelar", "Congela las amenazas unos segundos. El perrito sigue caminando."],
+	["catch", ["CLIC"], "", "Mouse: agarrá en el aire lo que cae (clic sostenido) y soltalo lejos del perrito."],
+	["bridge", ["CLIC"], "", "Mouse: arrastrá de un borde del pozo al otro para tender un puente."],
+	["light", ["CLIC"], "", "Mouse: está oscuro. El cursor es una linterna: iluminá las amenazas para verlas."],
+	["pet", ["CLIC"], "", "Mouse: si el perrito se asusta, tiembla y corre. Calmalo moviendo el mouse encima de él."],
+	["cloud", ["CLIC"], "", "Mouse: con granizo, el cursor es una nube. Mantenela arriba del perrito."],
 ]
+## Poderes de teclado que se muestran arriba con su recarga.
+const KEYBOARD_POWERS := ["left", "right", "back", "sit", "freeze"]
 
 @onready var powers_box: HBoxContainer = $Powers
 @onready var level_label: Label = $LevelLabel
@@ -21,6 +28,8 @@ const POWERS := [
 @onready var card: PanelContainer = $Card
 @onready var card_rows: VBoxContainer = $Card/VBox/Rows
 @onready var rewind_overlay: Control = $RewindOverlay
+@onready var darkness: ColorRect = $Darkness
+@onready var bones_box: Control = $Bones
 
 var _message_timer := 0.0
 var _power_labels := {}
@@ -32,6 +41,7 @@ func _ready() -> void:
 	freeze_button.pressed.connect(func(): freeze_pressed.emit())
 	card.visible = false
 	rewind_overlay.visible = false
+	darkness.visible = false
 
 
 ## Muestra en la barra de arriba solo los poderes de este nivel.
@@ -40,7 +50,7 @@ func setup_powers(unlocked: Array) -> void:
 		child.queue_free()
 	_power_labels.clear()
 	for power in POWERS:
-		if not power[0] in unlocked:
+		if not power[0] in unlocked or not power[0] in KEYBOARD_POWERS:
 			continue
 		var box := HBoxContainer.new()
 		box.add_theme_constant_override("separation", 2)
@@ -56,7 +66,7 @@ func setup_powers(unlocked: Array) -> void:
 		box.add_child(label)
 		powers_box.add_child(box)
 		_power_labels[power[0]] = box
-	freeze_button.visible = "freeze" in unlocked
+	freeze_button.visible = false  # solo PC: congelar es con Espacio
 
 
 ## Tarjeta de controles: muestra los poderes nuevos con sus teclas. El juego queda en pausa
@@ -143,3 +153,19 @@ func show_message(text: String, seconds: float) -> void:
 
 func set_frozen(active: bool) -> void:
 	freeze_overlay.visible = active
+
+
+## Oscuridad con linterna (nivel de la perrera). Posiciones en coordenadas de pantalla (640x360).
+func set_darkness(active: bool, light_pos := Vector2.ZERO, dog_pos := Vector2.ZERO) -> void:
+	darkness.visible = active
+	if active:
+		var material := darkness.material as ShaderMaterial
+		material.set_shader_parameter("light_pos", light_pos)
+		material.set_shader_parameter("dog_pos", dog_pos)
+
+
+## Huesitos de este intento: [en el aire, al límite, sin milagros]. clean_pending = el tercero todavía en juego.
+func set_bones(earned: Array, clean_pending: bool) -> void:
+	bones_box.earned = earned
+	bones_box.clean_pending = clean_pending
+	bones_box.queue_redraw()

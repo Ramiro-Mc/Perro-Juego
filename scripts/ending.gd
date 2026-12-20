@@ -3,5 +3,5 @@ extends Control
 
 
 func _ready() -> void:
-	$Center/VBox/Stats.text = "Sustos en el camino: %d" % GameManager.deaths
+	$Center/VBox/Stats.text = "Sustos en el camino: %d   ·   Huesitos: %d de %d" % [GameManager.deaths, GameManager.total_bones(), GameManager.LEVELS.size() * GameManager.BONES_PER_LEVEL]
 	$Center/VBox/MenuButton.pressed.connect(GameManager.go_to_menu)

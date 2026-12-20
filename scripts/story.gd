@@ -3,30 +3,41 @@ class_name Story
 ## Cada slide tiene: "text" (lo que se lee) y "art" (descripción de la ilustración para el equipo de arte).
 ## Si existe res://art/slides/<grupo>_<número>.png (por ejemplo intro_1.png), se muestra esa imagen.
 ## Si no existe, se ve un recuadro con la descripción, para saber qué dibujar.
+## Grupos: intro, after_level_1, after_level_2, after_level_3, ending, secret (solo con los 12 huesitos).
 
 const SLIDES := {
 	"intro": [
-		{"text": "Había una vez un perrito que no podía ver. Pero olía todo, escuchaba todo y quería a todos.",
-		 "art": "El perrito con los ojitos cerrados, oliendo una flor, con su familia atrás."},
-		{"text": "Una noche hubo una tormenta. Un trueno lo asustó tanto que salió corriendo sin mirar... bueno, sin poder mirar.",
-		 "art": "Rayo en el cielo, el perrito corriendo asustado por la calle mojada."},
-		{"text": "Cuando por fin paró, estaba solo. Su familia se había quedado muy, muy lejos.",
-		 "art": "El perrito chiquito en una esquina enorme y vacía, de noche."},
-		{"text": "Pero alguien lo estaba mirando desde arriba. Alguien con mucho poder. Vos.",
-		 "art": "Vista desde las nubes: una mano gigante y luminosa sobre la ciudad."},
+		{"text": "Desde allá arriba, un dios miraba la ciudad. Casi nunca intervenía. Casi.",
+		 "art": "Nubes enormes; entre ellas, una mano gigante y luminosa apoyada como quien mira por una ventana."},
+		{"text": "Ese día vio a un perrito ciego paseando con su familia por la vereda.",
+		 "art": "La familia caminando; el perrito con los ojitos cerrados, la nariz para arriba, moviendo la cola."},
+		{"text": "Un señor apurado, mirando el celular, no lo vio. La patada fue sin querer. Pero fue.",
+		 "art": "Primer plano: el zapato, el perrito volando un poquito, el señor ni se da vuelta."},
+		{"text": "El perrito salió corriendo, asustado, y se perdió. El dios se enojó con todos los humanos. Desde ahora, el perrito era asunto suyo.",
+		 "art": "La mano luminosa se cierra en un puño; abajo, el perrito chiquito corriendo solo entre la gente."},
 	],
 	"after_level_1": [
-		{"text": "Con su hermanito al lado, durmió tranquilo por primera vez desde la tormenta.",
-		 "art": "Los dos perritos durmiendo acurrucados en la vereda, con un rayito de sol."},
-		{"text": "A la mañana, el viento trajo un olor conocido: mamá estaba en el parque.",
-		 "art": "El perrito con la nariz para arriba, olfateando; al fondo, los árboles del parque."},
+		{"text": "Durmió bajo el banco hasta que la ciudad lo despertó con bocinazos. Su casa quedaba del otro lado.",
+		 "art": "El perrito saliendo del parque; al fondo, edificios altos y autos."},
+	],
+	"after_level_2": [
+		{"text": "Mientras dormía en una caja, una red lo levantó. Lo llevaron a la perrera.",
+		 "art": "El perrero cargando la caja con una red; el perrito asomando la nariz, confundido."},
+	],
+	"after_level_3": [
+		{"text": "Encontró un agujero en el alambrado y salió a la noche. El viento trajo un olor conocido: su casa.",
+		 "art": "El perrito pasando por debajo del alambrado; olitas de olor que vienen desde un barrio lejano."},
 	],
 	"ending": [
-		{"text": "Mamá lo encontró dormido, como si nada hubiera pasado.",
-		 "art": "Mamá lamiéndole la cabeza al perrito dormido."},
-		{"text": "El perrito nunca supo quién lo cuidó en el camino.",
-		 "art": "Toda la familia caminando junta, de espaldas, hacia casa."},
-		{"text": "Pero cada tanto, cuando algo casi le pasa, mueve la cola mirando al cielo.",
-		 "art": "El perrito mirando para arriba, moviendo la cola; en las nubes, la mano luminosa saluda."},
+		{"text": "La puerta se abrió. Era su familia.",
+		 "art": "La familia en la puerta de la casa, el nene corriendo con los brazos abiertos."},
+		{"text": "Lo abrazaron, lo bañaron y le dieron doble comida. Se durmió en su almohadón de siempre.",
+		 "art": "El perrito dormido en su almohadón, panza llena, con la familia mirando de cerca."},
+		{"text": "El perrito nunca supo quién lo cuidó en el camino. Pero cada tanto mueve la cola mirando al cielo.",
+		 "art": "El perrito en el patio mirando para arriba; en las nubes, la mano luminosa saluda."},
+	],
+	"secret": [
+		{"text": "Esa noche, el dios bajó un ratito. Le dejó los doce huesitos en el patio y le rascó la panza. El perrito no lo vio. Pero lo supo.",
+		 "art": "Patio de noche: la mano luminosa, chiquita, rascándole la panza al perrito panza arriba; doce huesitos alrededor."},
 	],
 }

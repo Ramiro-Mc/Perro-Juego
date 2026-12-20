@@ -16,7 +16,7 @@ signal died
 signal woke_up
 signal fell_asleep
 
-enum State { SLEEPING, WAKING, WALKING, STOPPED, DEAD, GOING_TO_SLEEP, ASLEEP_AT_GOAL, REWIND }
+enum State { SLEEPING, WAKING, WALKING, STOPPED, SNIFFING, DEAD, GOING_TO_SLEEP, ASLEEP_AT_GOAL, REWIND }
 
 @export var walk_speed := 45.0
 ## Segundos que duerme al empezar el nivel antes de despertarse.
@@ -24,6 +24,16 @@ enum State { SLEEPING, WAKING, WALKING, STOPPED, DEAD, GOING_TO_SLEEP, ASLEEP_AT
 ## Duración de la animación de despertarse / dormirse (si no hay frames dibujados).
 @export var wake_duration := 1.6
 @export var art_scale := 0.13
+## Olfato al azar: cada cuántos segundos (entre min y max) se frena a oler algo.
+@export var sniff_every_min := 7.0
+@export var sniff_every_max := 14.0
+@export var sniff_duration := 1.4
+## Aviso antes de frenarse a oler ("snif").
+@export var sniff_warning := 0.5
+## Asustado: cuánto más rápido camina.
+@export var scared_speed_multiplier := 1.6
+## Si nadie lo calma, se le pasa solo después de estos segundos.
+@export var scared_max_time := 12.0
 @export var animation_fps := 10.0
 
 var state := State.SLEEPING
@@ -33,6 +43,11 @@ var _timer := 0.0
 var _anim_time := 0.0
 var _sprite_base_y := 0.0
 var _frames_info := {}  # animación -> cantidad de frames dibujados (0 = usa quieto)
+var sniff_enabled := true
+var _sniff_timer := 0.0
+var _sniff_warn := 0.0
+var _scared := 0.0  # segundos que le quedan asustado (0 = tranquilo)
+var _hearts := 0.0
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 
@@ -45,6 +60,7 @@ func _ready() -> void:
 ## start_x: dónde arranca (inicio o punto de control). sleeping: si arranca durmiendo.
 func setup(start_x: float, sleeping: bool) -> void:
 	position.x = start_x
+	_sniff_timer = randf_range(sniff_every_min, sniff_every_max)
 	if sleeping:
 		state = State.SLEEPING
 		_timer = sleep_time_at_start
@@ -60,9 +76,32 @@ func is_walking() -> bool:
 	return state == State.WALKING
 
 
+func is_scared() -> bool:
+	return _scared > 0.0 and is_alive()
+
+
+## Se asusta: tiembla y camina más rápido hasta que lo acaricien.
+func scare() -> void:
+	if not is_alive() or state == State.GOING_TO_SLEEP or state == State.ASLEEP_AT_GOAL:
+		return
+	if _scared <= 0.0:
+		GameManager.play_sound("dog_whimper")
+	_scared = scared_max_time
+
+
+func calm() -> void:
+	_scared = 0.0
+	_hearts = 1.2
+	GameManager.play_sound("dog_calm")
+
+
+func current_speed() -> float:
+	return walk_speed * (scared_speed_multiplier if is_scared() else 1.0)
+
+
 ## Frena al perrito un rato (por ejemplo, si el dios silba). Después sigue solo.
 func stop_for(seconds: float) -> void:
-	if state == State.WALKING or state == State.STOPPED:
+	if state == State.WALKING or state == State.STOPPED or state == State.SNIFFING:
 		state = State.STOPPED
 		_timer = seconds
 
@@ -99,12 +138,23 @@ func _physics_process(delta: float) -> void:
 				state = State.WALKING
 				woke_up.emit()
 		State.WALKING:
-			position.x += walk_speed * delta
+			position.x += current_speed() * delta
+			if sniff_enabled:
+				_sniff_timer -= delta
+				if _sniff_timer <= 0.0 and _sniff_warn <= 0.0:
+					_sniff_warn = sniff_warning
+				if _sniff_warn > 0.0:
+					_sniff_warn -= delta
+					if _sniff_warn <= 0.0:
+						state = State.SNIFFING
+						_timer = sniff_duration
+						_sniff_timer = randf_range(sniff_every_min, sniff_every_max)
+						GameManager.play_sound("dog_sniff")
 			if position.x >= goal_x:
 				position.x = goal_x
 				_start_timed(State.GOING_TO_SLEEP, "dormirse")
 				GameManager.play_sound("dog_happy")
-		State.STOPPED:
+		State.STOPPED, State.SNIFFING:
 			_timer -= delta
 			if _timer <= 0.0:
 				state = State.WALKING
@@ -114,7 +164,10 @@ func _physics_process(delta: float) -> void:
 				state = State.ASLEEP_AT_GOAL
 				fell_asleep.emit()
 
-	if state == State.WALKING or state == State.STOPPED:
+	if _scared > 0.0:
+		_scared = maxf(0.0, _scared - delta)
+	_hearts = maxf(0.0, _hearts - delta)
+	if state == State.WALKING or state == State.STOPPED or state == State.SNIFFING:
 		_check_danger()
 	_update_animation()
 	queue_redraw()
@@ -142,8 +195,9 @@ func _update_animation() -> void:
 		State.SLEEPING, State.ASLEEP_AT_GOAL: anim = "dormido"
 		State.WAKING: anim = "despertar"
 		State.GOING_TO_SLEEP: anim = "dormirse"
-		State.WALKING: anim = "walk"
+		State.WALKING: anim = "asustado" if is_scared() and _frames_info.get("asustado", 0) > 0 else "walk"
 		State.STOPPED: anim = "sentado"
+		State.SNIFFING: anim = "olfatear"
 		State.DEAD: anim = "uy"
 		State.REWIND: return
 	if sprite.animation != anim:
@@ -171,8 +225,16 @@ func _update_animation() -> void:
 		State.GOING_TO_SLEEP:
 			if _frames_info.get("dormirse", 0) == 0:
 				squash = lerpf(1.0, 0.75, progress)
+	if state == State.SNIFFING and _frames_info.get("olfatear", 0) == 0:
+		offset_y = absf(sin(_anim_time * 14.0)) * 2.0  # cabeceo provisorio
 	sprite.scale = Vector2(art_scale, art_scale * squash)
 	sprite.position.y = _sprite_base_y * squash + offset_y
+	if is_scared():
+		sprite.position.x = sin(_anim_time * 60.0) * 1.5  # tiembla
+		sprite.modulate = Color(0.85, 0.9, 1.15)
+	else:
+		sprite.position.x = 0.0
+		sprite.modulate = Color.WHITE
 
 
 func _build_animations() -> void:
@@ -186,6 +248,8 @@ func _build_animations() -> void:
 		"despertar": ["perro_despertar", false],
 		"dormirse": ["perro_dormirse", false],
 		"sentado": ["perro_sentado", true],
+		"olfatear": ["perro_olfatear", true],
+		"asustado": ["perro_asustado", true],
 		"uy": ["perro_uy", true],
 	}
 	for anim in sources:
@@ -227,6 +291,12 @@ func _load_frames(prefix: String) -> Array[Texture2D]:
 func _draw() -> void:
 	var font := ThemeDB.fallback_font
 	var head := Vector2(18, _sprite_base_y * 2.0)
+	if is_scared():
+		# gotitas de susto
+		draw_circle(head + Vector2(-30, 6 + fmod(_anim_time * 20.0, 8.0)), 2.0, Color(0.6, 0.85, 1.0))
+		draw_circle(head + Vector2(-38, 2 + fmod(_anim_time * 20.0 + 4.0, 8.0)), 2.0, Color(0.6, 0.85, 1.0))
+	if _hearts > 0.0:
+		_draw_heart(head + Vector2(-10, -10 - (1.2 - _hearts) * 20.0))
 	match state:
 		State.SLEEPING, State.ASLEEP_AT_GOAL, State.GOING_TO_SLEEP:
 			# "zzz" que suben
@@ -238,8 +308,20 @@ func _draw() -> void:
 			draw_string(font, head + Vector2(4, -4), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
 		State.STOPPED:
 			draw_string(font, head + Vector2(4, -4), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)
+		State.SNIFFING:
+			draw_string(font, head + Vector2(2, -4), "snif snif", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color.WHITE)
+		State.WALKING:
+			if _sniff_warn > 0.0:
+				draw_string(font, head + Vector2(2, -4), "snif?", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(1, 1, 0.6))
 		State.DEAD:
 			var cloud := Color(0.9, 0.9, 0.95, 0.9)
 			for p in [Vector2(-10, -12), Vector2(0, -18), Vector2(10, -12), Vector2(0, -8)]:
 				draw_circle(p, 10.0, cloud)
 			draw_string(font, Vector2(-14, -10), "¡uy!", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.3, 0.2, 0.2))
+
+
+func _draw_heart(center: Vector2) -> void:
+	var c := Color(1.0, 0.35, 0.5)
+	draw_circle(center + Vector2(-3, 0), 3.5, c)
+	draw_circle(center + Vector2(3, 0), 3.5, c)
+	draw_colored_polygon(PackedVector2Array([center + Vector2(-6.5, 1), center + Vector2(6.5, 1), center + Vector2(0, 8)]), c)

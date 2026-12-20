@@ -1,4 +1,4 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/hud.gd" id="1_hud"]
 
@@ -29,9 +29,54 @@ func _draw():
 	draw_colored_polygon(PackedVector2Array([p + Vector2(20, 0), p + Vector2(40, -14), p + Vector2(40, 14)]), c)
 "
 
+[sub_resource type="Shader" id="Shader_dark"]
+code = "shader_type canvas_item;
+// Oscuridad con un círculo de luz en el cursor (linterna) y uno chiquito en el perrito.
+uniform vec2 light_pos = vec2(320.0, 180.0);
+uniform vec2 dog_pos = vec2(300.0, 300.0);
+uniform vec2 screen_size = vec2(640.0, 360.0);
+uniform float light_radius = 75.0;
+uniform float dog_radius = 38.0;
+uniform float darkness = 0.93;
+void fragment() {
+	vec2 p = SCREEN_UV * screen_size;
+	float l1 = smoothstep(light_radius, light_radius * 0.55, distance(p, light_pos));
+	float l2 = smoothstep(dog_radius, dog_radius * 0.4, distance(p, dog_pos)) * 0.6;
+	float light = max(l1, l2);
+	COLOR = vec4(0.02, 0.02, 0.06, darkness * (1.0 - light));
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dark"]
+shader = SubResource("Shader_dark")
+
+[sub_resource type="GDScript" id="GDScript_bones"]
+script/source = "extends Control
+## Los 3 huesitos del nivel: en el aire, al límite, sin milagros grandes.
+var earned := [false, false, false]
+var clean_pending := true
+func _draw():
+	for i in 3:
+		var c := Vector2(12 + i * 26, 10)
+		var col := Color(1, 0.85, 0.35) if earned[i] else Color(1, 1, 1, 0.25)
+		if i == 2 and not earned[i] and clean_pending:
+			col = Color(1, 0.85, 0.35, 0.45)
+		draw_rect(Rect2(c + Vector2(-7, -2), Vector2(14, 4)), col)
+		for p in [Vector2(-8, -3), Vector2(-8, 3), Vector2(8, -3), Vector2(8, 3)]:
+			draw_circle(c + p, 3.0, col)
+"
+
 [node name="HUD" type="CanvasLayer"]
 process_mode = 3
 script = ExtResource("1_hud")
+
+[node name="Darkness" type="ColorRect" parent="."]
+visible = false
+material = SubResource("ShaderMaterial_dark")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
 
 [node name="FreezeOverlay" type="ColorRect" parent="."]
 anchors_preset = 15
@@ -152,3 +197,14 @@ theme_override_colors/font_color = Color(0.7, 0.7, 0.8, 1)
 theme_override_font_sizes/font_size = 9
 text = "Apretá cualquier tecla o hacé clic para empezar"
 horizontal_alignment = 1
+
+[node name="Bones" type="Control" parent="."]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -90.0
+offset_top = 24.0
+offset_right = -8.0
+offset_bottom = 44.0
+mouse_filter = 2
+script = SubResource("GDScript_bones")

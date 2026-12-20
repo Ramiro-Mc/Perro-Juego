@@ -25,7 +25,8 @@ static func key_width(key_name: String) -> float:
 
 
 ## Dibuja una tecla centrada en center, de alto height, sobre cualquier CanvasItem.
-static func draw_key(ci: CanvasItem, center: Vector2, key_name: String, height: float, alpha := 1.0) -> void:
+## gold = true pinta la tecla dorada (momento "al límite").
+static func draw_key(ci: CanvasItem, center: Vector2, key_name: String, height: float, alpha := 1.0, gold := false) -> void:
 	var s := height / 26.0
 	if key_name == "CLIC":
 		_draw_mouse(ci, center, s, alpha)
@@ -33,7 +34,7 @@ static func draw_key(ci: CanvasItem, center: Vector2, key_name: String, height: 
 	var w := key_width(key_name) * s
 	var rect := Rect2(center - Vector2(w, height) / 2.0, Vector2(w, height))
 	var base := Color(0.18, 0.18, 0.22, alpha)
-	var top := Color(0.97, 0.95, 0.9, alpha)
+	var top := Color(1.0, 0.8, 0.25, alpha) if gold else Color(0.97, 0.95, 0.9, alpha)
 	ci.draw_rect(Rect2(rect.position + Vector2(0, 3 * s), rect.size), base)  # sombra de la tecla
 	ci.draw_rect(rect, top)
 	ci.draw_rect(rect, base, false, maxf(1.0, 1.5 * s))

@@ -1,0 +1,142 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/level.gd" id="level"]
+[ext_resource type="Script" path="res://scripts/background.gd" id="bg"]
+[ext_resource type="Script" path="res://scripts/god.gd" id="god"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="hud"]
+[ext_resource type="PackedScene" path="res://scenes/dog.tscn" id="dog"]
+[ext_resource type="PackedScene" path="res://scenes/objects/goal.tscn" id="goal"]
+[ext_resource type="PackedScene" path="res://scenes/objects/side_runner.tscn" id="runner"]
+[ext_resource type="PackedScene" path="res://scenes/objects/back_car.tscn" id="backcar"]
+[ext_resource type="PackedScene" path="res://scenes/objects/faller.tscn" id="faller"]
+[ext_resource type="PackedScene" path="res://scenes/objects/pit.tscn" id="pit"]
+[ext_resource type="PackedScene" path="res://scenes/objects/hail_zone.tscn" id="hail"]
+[ext_resource type="PackedScene" path="res://scenes/objects/bone.tscn" id="bone"]
+
+[node name="Level_3" type="Node2D"]
+script = ExtResource("level")
+level_name = "La perrera"
+intro_text = "Está oscuro. Iluminale el camino hasta el agujero del alambrado."
+powers = Array[String](["left", "right", "back", "sit", "freeze", "catch", "bridge", "light", "pet"])
+new_powers = Array[String](["light", "pet"])
+dark = true
+
+[node name="Background" type="Node2D" parent="."]
+script = ExtResource("bg")
+length = 3400.0
+scenery = "perrera"
+
+[node name="World" type="Node2D" parent="."]
+
+[node name="Start" type="Marker2D" parent="World"]
+position = Vector2(300, 300)
+
+[node name="Left1" parent="World" instance=ExtResource("runner")]
+position = Vector2(-500, 300)
+trigger_x = 500.0
+kind = "perrero"
+speed = 110.0
+color = Color(0.35, 0.45, 0.35, 1)
+
+[node name="Right1" parent="World" instance=ExtResource("runner")]
+position = Vector2(-500, 300)
+trigger_x = 800.0
+from_right = true
+kind = "perro_bravo"
+speed = 110.0
+color = Color(0.4, 0.3, 0.25, 1)
+
+[node name="Back1" parent="World" instance=ExtResource("backcar")]
+position = Vector2(1100, 300)
+trigger_x = 1010.0
+kind = "carro"
+color = Color(0.5, 0.5, 0.55, 1)
+
+[node name="Fall1" parent="World" instance=ExtResource("faller")]
+position = Vector2(-500, 300)
+trigger_x = 1300.0
+kind = "balde"
+
+[node name="Right2" parent="World" instance=ExtResource("runner")]
+position = Vector2(-500, 300)
+trigger_x = 1450.0
+from_right = true
+kind = "perrero"
+speed = 110.0
+color = Color(0.35, 0.45, 0.35, 1)
+
+[node name="Left2" parent="World" instance=ExtResource("runner")]
+position = Vector2(-500, 300)
+trigger_x = 1500.0
+kind = "perrero"
+speed = 110.0
+color = Color(0.35, 0.45, 0.35, 1)
+
+[node name="Bone1" parent="World" instance=ExtResource("bone")]
+trigger_x = 1700.0
+
+[node name="Pit1" parent="World" instance=ExtResource("pit")]
+position = Vector2(2000, 300)
+trigger_x = 1670.0
+
+[node name="Left3" parent="World" instance=ExtResource("runner")]
+position = Vector2(-500, 300)
+trigger_x = 2150.0
+kind = "perro_bravo"
+speed = 110.0
+color = Color(0.4, 0.3, 0.25, 1)
+
+[node name="Back2" parent="World" instance=ExtResource("backcar")]
+position = Vector2(2400, 300)
+trigger_x = 2310.0
+kind = "carro"
+color = Color(0.5, 0.5, 0.55, 1)
+
+[node name="Right3" parent="World" instance=ExtResource("runner")]
+position = Vector2(-500, 300)
+trigger_x = 2380.0
+from_right = true
+kind = "perrero"
+speed = 110.0
+color = Color(0.35, 0.45, 0.35, 1)
+
+[node name="Fall2" parent="World" instance=ExtResource("faller")]
+position = Vector2(-500, 300)
+trigger_x = 2650.0
+kind = "balde"
+
+[node name="Left4" parent="World" instance=ExtResource("runner")]
+position = Vector2(-500, 300)
+trigger_x = 2800.0
+kind = "perrero"
+speed = 110.0
+color = Color(0.35, 0.45, 0.35, 1)
+
+[node name="Right4" parent="World" instance=ExtResource("runner")]
+position = Vector2(-500, 300)
+trigger_x = 2850.0
+from_right = true
+kind = "perro_bravo"
+speed = 110.0
+color = Color(0.4, 0.3, 0.25, 1)
+
+[node name="Goal" parent="World" instance=ExtResource("goal")]
+position = Vector2(3200, 300)
+style = "agujero"
+sleep_offset = -8.0
+member_name = ""
+end_text = "Salió por el agujero y se durmió del otro lado."
+
+[node name="Dog" parent="World" instance=ExtResource("dog")]
+position = Vector2(300, 300)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(320, 235)
+zoom = Vector2(1.6, 1.6)
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0
+
+[node name="God" type="Node2D" parent="."]
+script = ExtResource("god")
+
+[node name="HUD" parent="." instance=ExtResource("hud")]

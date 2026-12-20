@@ -1,43 +1,121 @@
 extends Node2D
-## Fondo provisorio de ciudad dibujado por código (cielo, casas, vereda y calle).
+## Fondo provisorio dibujado por código. scenery: "parque", "ciudad", "perrera" o "barrio".
 ## Cuando estén los dibujos: borrá este nodo y poné Sprite2D dentro de nodos Parallax2D.
 
 @export var length := 3000.0
 @export var ground_y := 300.0
-@export var sky_color := Color("9fd3f0")
-@export var far_color := Color("b8c7d9")
-@export var near_colors: Array[Color] = [Color("e8b98a"), Color("d98f7a"), Color("c9d6a3"), Color("f0d58c")]
-@export var sidewalk_color := Color("d8cdb0")
-@export var street_color := Color("4a4a55")
+@export var scenery := "barrio"
 
 
 func _draw() -> void:
+	match scenery:
+		"parque":
+			_draw_park()
+		"ciudad":
+			_draw_city()
+		"perrera":
+			_draw_pound()
+		_:
+			_draw_neighborhood()
+
+
+func _sky(color: Color) -> void:
+	draw_rect(Rect2(-400, -200, length + 800, ground_y + 200), color)
+
+
+func _ground(top: Color, bottom: Color, top_h := 22.0) -> void:
+	draw_rect(Rect2(-400, ground_y - top_h, length + 800, top_h), top)
+	draw_rect(Rect2(-400, ground_y, length + 800, 80), bottom)
+
+
+func _draw_park() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	_sky(Color("a8dcf5"))
+	var x := -400.0
+	while x < length + 400:  # lomas
+		var r := rng.randf_range(120, 220)
+		draw_circle(Vector2(x, ground_y - 30 + r * 0.6), r, Color("9cc97a"))
+		x += r * 1.2
+	x = -400.0
+	while x < length + 400:  # árboles
+		var h := rng.randf_range(70, 110)
+		draw_rect(Rect2(x - 5, ground_y - 22 - h, 10, h), Color("7a5232"))
+		draw_circle(Vector2(x, ground_y - 22 - h), rng.randf_range(26, 38), Color("4f9a4a"))
+		draw_circle(Vector2(x - 18, ground_y - 12 - h), 20, Color("5aa852"))
+		x += rng.randf_range(110, 200)
+	_ground(Color("d9c38f"), Color("6fae55"))
+
+
+func _draw_city() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
-	draw_rect(Rect2(-400, -200, length + 800, ground_y + 200), sky_color)
-	# edificios lejanos
+	_sky(Color("b9cfe0"))
 	var x := -400.0
 	while x < length + 400:
 		var w := rng.randf_range(50, 90)
-		var h := rng.randf_range(80, 170)
-		draw_rect(Rect2(x, ground_y - 40 - h, w, h), far_color)
-		x += w + rng.randf_range(0, 20)
-	# casas cercanas
+		var h := rng.randf_range(120, 220)
+		draw_rect(Rect2(x, ground_y - 40 - h, w, h), Color("98a8ba"))
+		x += w + rng.randf_range(0, 12)
 	x = -400.0
 	while x < length + 400:
+		var w := rng.randf_range(80, 130)
+		var h := rng.randf_range(140, 200)
+		var base := ground_y - 22
+		draw_rect(Rect2(x, base - h, w, h), Color("c7b8a3").darkened(rng.randf_range(0, 0.25)))
+		var wy := base - h + 14
+		while wy < base - 40:  # ventanas
+			var wx := x + 10
+			while wx < x + w - 18:
+				draw_rect(Rect2(wx, wy, 12, 14), Color("e9f2f7"))
+				wx += 22
+			wy += 26
+		draw_rect(Rect2(x + w / 2 - 12, base - 36, 24, 36), Color("5a4a3a"))
+		x += w + rng.randf_range(6, 30)
+	_ground(Color("bdb7ab"), Color("45454f"))
+	var dash := -400.0
+	while dash < length + 400:
+		draw_rect(Rect2(dash, ground_y + 30, 30, 4), Color("f2e69a"))
+		dash += 60.0
+
+
+func _draw_pound() -> void:
+	_sky(Color("2a2a35"))
+	var x := -400.0
+	while x < length + 400:  # jaulas
+		draw_rect(Rect2(x, ground_y - 140, 110, 118), Color("3a3a46"))
+		var bx := x + 6
+		while bx < x + 106:
+			draw_rect(Rect2(bx, ground_y - 136, 3, 112), Color("6a6a78"))
+			bx += 12
+		draw_rect(Rect2(x, ground_y - 142, 110, 5), Color("6a6a78"))
+		x += 140
+	x = -300.0
+	while x < length + 400:  # lamparitas
+		draw_line(Vector2(x, -200), Vector2(x, ground_y - 190), Color("555"), 1.0)
+		draw_circle(Vector2(x, ground_y - 186), 5, Color("f5e6a0"))
+		x += 420
+	_ground(Color("5b5b66"), Color("3b3b44"))
+
+
+func _draw_neighborhood() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	_sky(Color("ffd6a0"))  # atardecer
+	var x := -400.0
+	while x < length + 400:
 		var w := rng.randf_range(90, 140)
-		var h := rng.randf_range(70, 120)
-		var c: Color = near_colors[rng.randi() % near_colors.size()]
+		var h := rng.randf_range(70, 110)
+		var c: Color = [Color("e8b98a"), Color("d98f7a"), Color("c9d6a3"), Color("f0d58c")][rng.randi() % 4]
 		var base := ground_y - 22
 		draw_rect(Rect2(x, base - h, w, h), c)
 		draw_colored_polygon(PackedVector2Array([Vector2(x - 6, base - h), Vector2(x + w / 2, base - h - 30), Vector2(x + w + 6, base - h)]), c.darkened(0.35))
-		draw_rect(Rect2(x + w / 2 - 10, base - 34, 20, 34), c.darkened(0.45))  # puerta
-		draw_rect(Rect2(x + 12, base - h + 18, 22, 18), Color("cfe8f5"))  # ventana
-		draw_rect(Rect2(x + w - 34, base - h + 18, 22, 18), Color("cfe8f5"))
-		x += w + rng.randf_range(30, 80)
-	# vereda y calle
-	draw_rect(Rect2(-400, ground_y - 22, length + 800, 22), sidewalk_color)
-	draw_rect(Rect2(-400, ground_y, length + 800, 80), street_color)
+		draw_rect(Rect2(x + w / 2 - 10, base - 34, 20, 34), c.darkened(0.45))
+		draw_rect(Rect2(x + 12, base - h + 18, 22, 18), Color("fff1c0"))
+		draw_rect(Rect2(x + w - 34, base - h + 18, 22, 18), Color("fff1c0"))
+		draw_rect(Rect2(x + w + 4, base - 16, rng.randf_range(30, 60), 16), Color("5f9a4a"))  # cerco/arbusto
+		x += w + rng.randf_range(40, 90)
+	_ground(Color("d8cdb0"), Color("4a4a55"))
 	var dash := -400.0
 	while dash < length + 400:
 		draw_rect(Rect2(dash, ground_y + 30, 30, 4), Color("f2e69a"))

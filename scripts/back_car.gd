@@ -1,5 +1,6 @@
 extends Threat
-## Auto que sale del fondo (un garaje o una calle de atrás) y cruza la vereda hacia la pantalla.
+## Amenaza que sale del fondo y cruza la vereda hacia la pantalla.
+## kind (dibujo provisorio): "auto", "pelota" o "carro" (carro de limpieza de la perrera).
 ## Aviso: se ve chiquito al fondo con un "!" y va creciendo.
 ## Soluciones: empujarlo de vuelta al fondo (flecha arriba / W o clic) cuando está cerca,
 ## hacer que el perrito se siente (flecha abajo / S o clic en el perrito) para que pase adelante,
@@ -8,6 +9,7 @@ extends Threat
 ## Segundos que tarda desde que aparece al fondo hasta cruzar la vereda.
 @export var approach_time := 2.2
 @export var color := Color("d94f4f")
+@export var kind := "auto"
 
 ## 0 = al fondo, 1 = sobre la vereda, 1.5 = ya pasó (fuera de pantalla).
 var depth := 0.0
@@ -20,7 +22,15 @@ func _ready() -> void:
 
 func _on_activate(_dog: Node2D) -> void:
 	depth = 0.0
-	GameManager.play_sound("car_horn", -4.0)
+	GameManager.play_sound({"auto": "car_horn", "pelota": "ball_bounce", "carro": "cart_rattle"}.get(kind, "car_horn"), -4.0)
+
+
+func about_to_hit(dog_position: Vector2) -> bool:
+	return depth >= 0.72 and depth < 0.9 and absf(global_position.x - dog_position.x) < 36.0
+
+
+func in_close_zone(dog_position: Vector2) -> bool:
+	return depth >= 0.75 and absf(global_position.x - dog_position.x) < 50.0
 
 
 func _update(delta: float) -> void:
@@ -77,6 +87,21 @@ func _draw() -> void:
 			if child is Node2D and not child is CollisionShape2D:
 				child.position = o
 				child.scale = Vector2.ONE * s
+		return
+	draw_set_transform(o, 0.0, Vector2.ONE)
+	if kind == "pelota":
+		var bounce := -absf(sin(depth * 14.0)) * 20.0 * s
+		draw_circle(Vector2(0, -10 * s + bounce), 10.0 * s, color)
+		draw_arc(Vector2(0, -10 * s + bounce), 10.0 * s, 0.3, 2.2, 12, Color.WHITE, 2.0 * s)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		return
+	if kind == "carro":
+		draw_rect(Rect2(-22 * s, -34 * s, 44 * s, 26 * s), color)
+		draw_rect(Rect2(-22 * s, -34 * s, 44 * s, 26 * s), Color("555555"), false, 2.0 * s)
+		draw_rect(Rect2(-14 * s, -44 * s, 6 * s, 12 * s), Color("888888"))  # escoba
+		draw_circle(Vector2(-14 * s, -4 * s), 4.0 * s, Color("222222"))
+		draw_circle(Vector2(14 * s, -4 * s), 4.0 * s, Color("222222"))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		return
 	# Auto de frente
 	var w := 64.0 * s

@@ -1,7 +1,7 @@
 # Perrito Ciego: prototipo (BOB Game Jam 2026)
 
-Prototipo jugable en **Godot 4.8** (GDScript, renderer Compatibility, listo para web).
-Juego de costado: slides de historia, 2 niveles (El barrio y El parque), menú y pantalla final. El perrito ya usa el dibujo del equipo; el resto son formas provisorias.
+Prototipo jugable en **Godot 4.8** (GDScript, renderer Compatibility, listo para web, solo PC).
+Versión 4: juego de costado a **dos manos** (teclado + mouse), 4 niveles (El parque, La ciudad, La perrera, El barrio), slides de historia, huesitos y final secreto. El perrito ya usa el dibujo del equipo; el resto son formas provisorias.
 
 ## Cómo abrirlo
 
@@ -14,18 +14,29 @@ La primera vez tarda unos segundos porque importa las imágenes.
 
 ## Cómo se juega
 
-- Vista de costado. El perrito es ciego: arranca durmiendo, se despierta y camina solo hacia la derecha. La cámara lo sigue.
-- Las amenazas vienen de la **izquierda**, de la **derecha** y del **fondo** (por ejemplo, un auto que sale de un garaje hacia la pantalla).
-- Alrededor del perrito hay un **círculo**: la Mano divina solo alcanza lo que está adentro. Cuando hay algo al alcance, el círculo se ilumina.
-- **← / A**: empujar lo que viene de la izquierda. **→ / D**: lo de la derecha. **↑ / W**: mandar al fondo lo que sale de atrás. También se puede hacer **clic sobre la amenaza**.
-- **↓ / S o clic sobre el perrito**: el perrito se sienta un momento (sirve para dejar pasar un auto por adelante).
-- **Espacio o botón Congelar**: se congelan las amenazas 2,5 segundos (el perrito no).
-- No hay barra de Fe: cada poder tiene un **tiempo de recarga** (arriba a la izquierda se ve en gris mientras se recarga). Si lo usás cuando no hay nada al alcance, se gasta igual, así que no sirve apretar todo el tiempo: hay que acertar el momento.
-- Cuando hay que reaccionar, aparece la **tecla en pantalla** sobre la amenaza.
-- Cada nivel empieza con una **tarjeta de controles** con los poderes nuevos (nivel 1: Mano; nivel 2: Sentarse y Congelar). Solo se pueden usar los poderes ya presentados.
-- Si una amenaza lo alcanza, el tiempo se pone en **cámara lenta** y después **rebobina** hasta el principio del nivel. Al llegar con su familia, el perrito se vuelve a dormir.
-- Antes del nivel 1, entre niveles y al final hay **slides de historia**.
-- **R** reinicia, **Esc** vuelve al menú.
+- Vista de costado. El perrito es ciego: arranca durmiendo, se despierta y camina solo hacia la derecha. La cámara lo sigue. Al llegar al lugar seguro del nivel se vuelve a dormir.
+- **Mano izquierda (teclado):**
+  - **A / ←**: empujar lo que viene de la izquierda. **D / →**: lo de la derecha. **W / ↑**: mandar al fondo lo que sale de atrás. Solo alcanza lo que está dentro del **círculo** alrededor del perrito.
+  - **S / ↓**: el perrito se sienta un momento (desde el nivel 2).
+  - **Espacio**: congela las amenazas 2,5 segundos (desde el nivel 2).
+  - Cada poder tiene **recarga** (arriba a la izquierda). Si lo usás sin nada al alcance, se gasta igual.
+- **Mano derecha (mouse):**
+  - **Atrapar** (nivel 1): las piñas, ramas, macetas y baldes avisan con una sombra que crece. Clic sostenido sobre el objeto, arrastralo lejos del perrito y soltalo. Si lo soltás cerca del perrito, vuelve a caer.
+  - **Puentes** (nivel 2): en los pozos de obra, arrastrá de un borde al otro para tender una tabla.
+  - **Linterna** (nivel 3): la perrera está a oscuras; el cursor ilumina.
+  - **Acariciar** (nivel 3): si le pasa algo muy cerca o usás muchos poderes seguidos, el perrito se asusta y corre más rápido. Pasale el mouse por encima de un lado al otro para calmarlo.
+  - **Nube** (nivel 4): cuando graniza, el cursor es una nube; mantenela arriba del perrito.
+- **Olfateo al azar:** cada tanto el perrito se frena a oler algo ("snif?" avisa medio segundo antes). Cambia los tiempos y hay que adaptarse.
+- **Cámara lenta salvadora:** una vez por nivel, si algo está por lastimarlo y todavía se puede evitar, el tiempo se frena un instante y la tecla se ve más grande.
+- Cuando hay que reaccionar, aparece la **tecla (o el mouse) en pantalla** sobre la amenaza. La tecla se pone **dorada** en el último instante.
+- Cada nivel empieza con una **tarjeta de controles** con los poderes nuevos. Solo se pueden usar los poderes ya presentados.
+- Si algo lo alcanza: **cámara lenta** y **rebobinado** hasta el principio del nivel.
+- **Huesitos (3 por nivel, 12 en total)**, arriba a la derecha:
+  1. **En el aire:** en cada nivel aparece un huesito flotando unos segundos; arrastralo con el mouse hasta el perrito antes de que se vaya.
+  2. **Al límite:** empujá 3 amenazas en el último instante (cuando la tecla está dorada).
+  3. **Sin milagros grandes:** terminá el nivel sin sentarlo, sin congelar y sin que salte la cámara lenta salvadora.
+  Lo ganado queda ganado: no hace falta sacar los 3 en la misma pasada. Con los 12 se ve una **slide secreta** al final.
+- **R** reinicia el nivel, **Esc** vuelve al menú.
 
 ## Cómo está organizado
 
@@ -35,33 +46,28 @@ export_presets.cfg     preset "Web" ya configurado (sin hilos, para itch.io)
 art/                   dibujos (PNG). Ver ASSETS.md
 audio/                 sonidos y música. Ver audio/LEEME.txt
 scenes/
-  menu.tscn            menú principal
-  ending.tscn          pantalla final
-  slides.tscn          slides de historia
-  hud.tscn             poderes, mensajes, botón Congelar
-  dog.tscn             el perrito
-  objects/             side_runner (bici/carrito que vienen por los costados),
-                       back_car (auto que sale del fondo), goal (el familiar)
-  levels/              level_1.tscn (El barrio), level_2.tscn (El parque)
+  menu.tscn ending.tscn slides.tscn hud.tscn dog.tscn
+  objects/             side_runner (bici, skate, carrito, perrero, perro bravo por los costados)
+                       back_car (auto, pelota o carro que salen del fondo)
+                       faller (piña, rama, maceta, balde que caen), pit (pozo de obra)
+                       hail_zone (tramo con granizo), bone (huesito flotante), goal (meta)
+  levels/              level_1 (El parque) … level_4 (El barrio)
 scripts/
-  game_manager.gd      (autoload) orden de la partida (SEQUENCE), reintentos, sonidos, teclas
+  game_manager.gd      (autoload) orden de la partida (SEQUENCE), huesitos, reintentos, sonidos, teclas
   story.gd             TEXTOS DE LA HISTORIA (editalos acá)
-  slides.gd            muestra las slides
-  key_cap.gd           dibujo de teclas (tarjeta de controles y avisos)
-  level.gd             conecta perrito + dios + HUD + cámara en cada nivel
-  dog.gd               el perrito: dormir, despertarse, caminar, sentarse, lastimarse, dormirse
-  god.gd               el jugador: teclado, mouse, poderes y recargas
+  level.gd             conecta perrito + dios + HUD + cámara; huesitos y oscuridad del nivel
+  dog.gd               el perrito: dormir, caminar, sentarse, olfatear, asustarse, lastimarse
+  god.gd               el jugador: teclado, mouse, poderes, recargas, cámara lenta salvadora
   threat.gd            base de todas las amenazas (las demás hacen "extends Threat")
-  side_runner.gd       amenaza de los costados
-  back_car.gd          amenaza del fondo
-  background.gd        fondo provisorio de casas dibujado por código
-  goal.gd hud.gd menu.gd ending.gd
+  side_runner.gd back_car.gd faller.gd pit.gd hail_zone.gd bone.gd
+  background.gd        fondos provisorios dibujados por código (parque, ciudad, perrera, barrio)
+  hud.gd key_cap.gd slides.gd goal.gd menu.gd ending.gd
 ```
 
 ### La idea general (para el que codea)
 
 - **El perrito** (`dog.gd`) tiene estados: `SLEEPING`, `WAKING`, `WALKING`, `STOPPED` (sentado), `DEAD`, `GOING_TO_SLEEP`, `ASLEEP_AT_GOAL`. Mientras camina suma `walk_speed` a su x. Cuando llega a la meta se duerme y el nivel termina.
-- **Las amenazas** heredan de `Threat`. Cada una está "dormida" hasta que el perrito pasa por su `trigger_x`; ahí aparece. Tienen un `side` ("left", "right" o "back") que dice con qué tecla se empujan, y responden:
+- **Las amenazas** heredan de `Threat`. Cada una está "dormida" hasta que el perrito pasa por su `trigger_x`; ahí aparece. Tienen un `side` ("left", "right", "back", o "mouse" para las que se resuelven con el mouse) y responden:
   - `_dangerous_now()`: si en este momento lastima al perrito si lo toca.
   - `in_reach()`: si la Mano divina la alcanza.
   - `_on_pushed()`: qué pasa cuando el dios la empuja.
@@ -69,17 +75,23 @@ scripts/
 - **Congelar** llama a `set_frozen(true)` en todo lo que está en el grupo `hazards`. Mientras está congelada, una amenaza no se mueve ni lastima.
 - **Los números para balancear** son variables `@export`: seleccioná el nodo y cambialos en el Inspector, sin tocar código. Los de los poderes (alcance, recargas, cuánto dura sentarse o congelar) están en el nodo `God` de cada nivel. Los de cada amenaza (velocidad, en qué x aparece, cuánto tarda el auto del fondo) en cada amenaza.
 
-- **Orden de la partida:** `SEQUENCE` en `game_manager.gd` lista slides y niveles en orden. Para agregar slides entre el nivel 2 y el 3, sumá una entrada `{"slides": "after_level_2"}` y sus textos en `story.gd`.
+- **Orden de la partida:** `SEQUENCE` en `game_manager.gd` lista slides y niveles en orden. La entrada `secret` solo se muestra con los 12 huesitos.
+- **Huesitos:** `level.gd` los cuenta (`bones`) y al terminar los guarda en `GameManager.bones`. "Al límite" usa la señal `close_push` del dios; "Sin milagros" se pierde con la señal `big_miracle_used`.
+- **El perro bravo** hay que empujarlo dos veces (la primera solo retrocede).
 - **Rebobinado:** `level.gd` guarda la posición del perrito en cada frame. Al lastimarse pone `Engine.time_scale` en cámara lenta y después lo lleva para atrás por esas posiciones. Duraciones en el nodo raíz del nivel (`slowmo_time`, `rewind_time`).
-- **Poderes por nivel:** en el nodo raíz de cada nivel, `powers` dice cuáles se pueden usar y `new_powers` cuáles se presentan en la tarjeta.
+- **Poderes por nivel:** en el nodo raíz de cada nivel, `powers` dice cuáles se pueden usar y `new_powers` cuáles se presentan en la tarjeta. Nombres: `left right back sit freeze` (teclado) y `catch bridge light pet cloud` (mouse). `dark` = nivel a oscuras, `random_sniff` = olfateo al azar.
 
 ### Cómo armar o editar un nivel
 
 1. Duplicá `scenes/levels/level_1.tscn` (clic derecho > Duplicar) y agregalo a la lista `LEVELS` en `scripts/game_manager.gd`.
-2. Dentro de `World`: `Start` es donde duerme el perrito al empezar y `Goal` es la meta (el familiar). El largo del fondo se cambia en `Background > length`.
+2. Dentro de `World`: `Start` es donde duerme el perrito al empezar y `Goal` es la meta (`style`: banco, caja, agujero o familia; `end_text` es el mensaje al llegar). El fondo se elige en `Background > scenery` y el largo en `length`.
 3. Arrastrá amenazas de `scenes/objects/` adentro de `World`:
    - `side_runner.tscn`: elegí `from_right`, `speed` y `trigger_x` (dónde tiene que estar el perrito para que aparezca). Aparece fuera de la pantalla.
-   - `back_car.tscn`: ponelo en la x donde cruza la vereda; `trigger_x` unos 90 px antes y `approach_time` para la velocidad.
+   - `back_car.tscn`: ponelo en la x donde cruza la vereda; `trigger_x` unos 90 px antes y `approach_time` para la velocidad. `kind`: auto, pelota o carro.
+   - `faller.tscn`: solo `trigger_x`; cae donde va a estar el perrito. `kind`: pina, rama, maceta, balde.
+   - `pit.tscn`: ponelo en la x del pozo; `trigger_x` unos 330 px antes (para que se vea venir).
+   - `hail_zone.tscn`: `from_x` y `to_x` del tramo con granizo (posición y = 300).
+   - `bone.tscn`: `trigger_x` donde aparece el huesito flotante (uno por nivel).
 4. No hay carteles en el aire: lo que hay que explicar va en la tarjeta de controles (`new_powers`).
 
 ### Cómo poner los dibujos
@@ -88,8 +100,8 @@ scripts/
 - **Amenazas y familia:** abrí su escena en `scenes/objects/`, agregale un hijo `Sprite2D` con el PNG, y la forma provisoria deja de dibujarse sola. En el auto del fondo, el Sprite2D se agranda solo a medida que se acerca.
 - **Fondo:** hoy lo dibuja `background.gd`. Se reemplaza borrando ese script del nodo `Background` y poniendo adentro `Sprite2D` con los dibujos (idealmente dentro de nodos `Parallax2D`, así las casas de atrás se mueven más lento).
 
-- **Slides:** poné `art/slides/intro_1.png` … `intro_4.png`, `after_level_1_1.png`, `after_level_1_2.png`, `ending_1.png` … `ending_3.png`. Mientras falten, se ve un recuadro con la descripción de qué dibujar.
-- **Tarjeta de controles:** si existe `art/ui/controles_nivel_1.png` (o `_2`), se muestra esa imagen en lugar de la tarjeta armada por código.
+- **Slides:** poné `art/slides/intro_1.png` … `intro_4.png`, `after_level_1_1.png`, `after_level_2_1.png`, `after_level_3_1.png`, `ending_1.png` … `ending_3.png` y `secret_1.png`. Mientras falten, se ve un recuadro con la descripción de qué dibujar.
+- **Tarjeta de controles:** si existe `art/ui/controles_nivel_1.png` (hasta `_4`), se muestra esa imagen en lugar de la tarjeta armada por código.
 
 ### Cómo poner los sonidos
 
@@ -101,6 +113,6 @@ Copiá los archivos a `audio/` con los nombres de `audio/LEEME.txt` (por ejemplo
 2. **Proyecto > Exportar**, elegí el preset **Web** y **Exportar proyecto**, guardalo como `build/web/index.html`.
 3. Comprimí el contenido de `build/web/` en un zip y subilo a itch.io como juego HTML (marcá "This file will be played in the browser"). Tamaño de la ventana: 1280 x 720.
 
-El preset ya tiene **Thread Support desactivado**, que es lo que hace falta para que ande en itch.io, Safari y celulares sin configurar nada raro.
+El preset ya tiene **Thread Support desactivado**, que es lo que hace falta para que ande en itch.io y Safari sin configurar nada raro. El juego es solo para PC (teclado y mouse).
 
 Junto con este zip va también `perrito_web.zip`, una exportación ya hecha que se puede subir a itch.io (como página privada) para probar.

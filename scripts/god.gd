@@ -5,11 +5,11 @@ extends Node2D
 ##   A / flecha izquierda   empujar lo que viene de la izquierda
 ##   D / flecha derecha     empujar lo que viene de la derecha
 ##   W / flecha arriba      mandar al fondo lo que sale de atrás
-##   S / flecha abajo       el perrito frena de a poco mientras la mantenés
 ##   Espacio                congelar las amenazas (el perrito no)
 ##
 ## Mano derecha (mouse):
 ##   clic sostenido sobre lo que cae      agarrarlo y tirarlo lejos ("catch")
+##   clic sostenido sobre un juego de la plaza   frenarlo mientras lo tenés agarrado ("hold")
 ##   arrastrar de un borde de un pozo al otro   tender un puente ("bridge")
 ##   el cursor ilumina en la oscuridad    linterna ("light", lo maneja el nivel)
 ##   mover el mouse encima del perrito    acariciarlo cuando está asustado ("pet")
@@ -19,17 +19,15 @@ extends Node2D
 
 signal freeze_changed(active: bool)
 signal close_push  ## empujó algo "al límite" (para el huesito)
-signal big_miracle_used(kind: String)  ## usó sentarse ("sit"), congelar ("freeze") o la cámara lenta de "casi" ("near_miss")
+signal big_miracle_used(kind: String)  ## usó congelar ("freeze") o la cámara lenta de "casi" ("near_miss")
 
 const KEYS := {"left": "A", "right": "D", "back": "W"}
+const TUTORIAL_COLOR := Color(0.45, 0.85, 1.0)
+const ARROW_KEYS := {"left": "LEFT", "right": "RIGHT", "back": "UP"}
 
 ## Distancia al perrito dentro de la cual la Mano divina alcanza a una amenaza.
 @export var reach := 130.0
 @export var hand_cooldown := 1.0
-## Frenar (S): mientras la mantenés, el perrito frena de a poco y se queda quieto (hasta sit_duration segundos).
-@export var sit_duration := 4.0
-## La recarga empieza cuando soltás S.
-@export var sit_cooldown := 1.5
 @export var freeze_duration := 2.5
 @export var freeze_cooldown := 10.0
 ## Cámara lenta de "casi": cuánto dura (segundos reales) y qué tan lento.
@@ -44,12 +42,10 @@ var dog: Node2D
 var enabled := true
 ## Poderes de este nivel (los pone el nivel).
 var unlocked: Array = []
-var cooldowns := {"left": 0.0, "right": 0.0, "back": 0.0, "sit": 0.0, "freeze": 0.0}
+var cooldowns := {"left": 0.0, "right": 0.0, "back": 0.0, "freeze": 0.0}
 var freeze_left := 0.0
 var near_miss_used := false
 var _zap_cooldown := 0.0
-var sitting := false  # S apretada: el perrito está frenando
-var _sit_time := 0.0
 
 var pointer_screen := Vector2(320, 180)  # dónde está el mouse en la pantalla
 var _pointer_prev := Vector2.ZERO
@@ -61,6 +57,7 @@ var _pet_progress := 0.0
 var _recent_powers: Array = []  # tiempos de los últimos poderes (para asustar al perrito)
 var _near_miss_target: Node2D = null
 var _near_miss_end := 0
+var _ring_flash := 0.0  # > 0 mientras titila el círculo después de un empujón al vacío
 var _effects: Array = []  # {"pos": Vector2, "age": float, "ok": bool}
 
 
@@ -74,17 +71,13 @@ func pointer_world() -> Vector2:
 
 
 func cooldown_max() -> Dictionary:
-	return {"left": hand_cooldown, "right": hand_cooldown, "back": hand_cooldown, "sit": sit_cooldown, "freeze": freeze_cooldown}
+	return {"left": hand_cooldown, "right": hand_cooldown, "back": hand_cooldown, "freeze": freeze_cooldown}
 
 
 func _process(delta: float) -> void:
 	for key in cooldowns:
 		cooldowns[key] = maxf(0.0, cooldowns[key] - delta)
 	_zap_cooldown = maxf(0.0, _zap_cooldown - delta)
-	if sitting:
-		_sit_time += delta
-		if _sit_time >= sit_duration or not dog.is_alive():
-			release_sit()  # se le terminó el tiempo máximo
 	if freeze_left > 0.0:
 		freeze_left -= delta
 		if freeze_left <= 0.0:
@@ -100,6 +93,7 @@ func _process(delta: float) -> void:
 			_held.hold_at(world)
 	_update_near_miss()
 	_update_tutorial()
+	_ring_flash = maxf(_ring_flash - delta, 0.0)
 	for effect in _effects:
 		effect["age"] += delta
 	_effects = _effects.filter(func(e): return e["age"] < 0.5)
@@ -115,9 +109,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if mode == "mouse":
 		_mouse_mode_input(event)
 		return
-	if event.is_action_released("sit"):
-		release_sit()
-	elif mode == "combo" and event is InputEventKey and event.pressed and not event.echo and _combo_key(event):
+	if mode == "combo" and event is InputEventKey and event.pressed and not event.echo and _combo_key(event):
 		pass
 	elif mode == "normal" and event.is_action_pressed("hand_left"):
 		use_hand("left")
@@ -125,8 +117,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		use_hand("right")
 	elif mode == "normal" and event.is_action_pressed("hand_back"):
 		use_hand("back")
-	elif event.is_action_pressed("sit"):
-		sit()
 	elif event.is_action_pressed("freeze_time"):
 		activate_freeze()
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
@@ -140,7 +130,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # ------------------------------------------------------------------ modo "solo mouse"
 # Empujar = agarrar la amenaza con clic y arrastrar hacia donde tiene que salir
-# (izquierda, derecha o arriba para las del fondo). Clic derecho mantenido = sentarse. Rueda = congelar.
+# (izquierda, derecha o arriba para las del fondo). Rueda = congelar.
 
 const SWIPE_DIRECTIONS := {"left": Vector2.LEFT, "right": Vector2.RIGHT, "back": Vector2.UP}
 ## Cuánto hay que arrastrar (en píxeles del mundo) para que cuente el empujón.
@@ -158,11 +148,6 @@ func _mouse_mode_input(event: InputEvent) -> void:
 				else:
 					_swipe_target = null
 					_mouse_release(pointer_world())
-			MOUSE_BUTTON_RIGHT:
-				if event.pressed:
-					sit()
-				else:
-					release_sit()
 			MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN:
 				if event.pressed:
 					activate_freeze()
@@ -272,12 +257,7 @@ func _draw_threat_keys(threat: Threat, pos: Vector2, height: float, ready: bool,
 	match GameManager.control_mode:
 		"mouse":
 			KeyCap.draw_key(self, pos, "CLIC", height * 0.9, 1.0 if ready else 0.4)
-			var dir: Vector2 = SWIPE_DIRECTIONS[threat.side]
-			var start := pos + dir * 12.0
-			var end := start + dir * 16.0
-			var arrow_color := Color(1, 0.8, 0.25) if close else Color(1, 1, 1, 0.9 if ready else 0.4)
-			draw_line(start, end, arrow_color, 3.0)
-			draw_colored_polygon(PackedVector2Array([end + dir * 6.0, end + dir.orthogonal() * 5.0, end - dir.orthogonal() * 5.0]), arrow_color)
+			_draw_push_arrow(pos, threat.side, ready, close)
 		"combo":
 			var combo := combo_of(threat)
 			var keys: Array = combo["keys"]
@@ -287,7 +267,23 @@ func _draw_threat_keys(threat: Threat, pos: Vector2, height: float, ready: bool,
 				var done: bool = i < combo["done"]
 				KeyCap.draw_key(self, Vector2(x0 + gap * i, pos.y), keys[i], height * 0.85, 0.35 if done else 1.0, close and not done)
 		_:
-			KeyCap.draw_key(self, pos, KEYS[threat.side], height, 1.0 if ready else 0.4, close)
+			# La letra, la flecha del teclado que hace lo mismo y hacia dónde sale empujado.
+			var alpha := 1.0 if ready else 0.4
+			KeyCap.draw_key(self, pos, KEYS[threat.side], height, alpha, close)
+			KeyCap.draw_key(self, pos + Vector2(height * 0.95, height * 0.55), ARROW_KEYS[threat.side], height * 0.6, alpha * 0.8, close)
+			_draw_push_arrow(pos, threat.side, ready, close)
+
+
+## Flechita que sale de la tecla hacia donde la amenaza va a salir empujada.
+func _draw_push_arrow(pos: Vector2, side: String, ready: bool, close: bool) -> void:
+	var dir: Vector2 = SWIPE_DIRECTIONS[side]
+	var start := pos + dir * 14.0
+	if side == "right":
+		start = pos + Vector2(30, -4)  # del otro lado de la flecha del teclado
+	var end := start + dir * 14.0
+	var arrow_color := Color(1, 0.8, 0.25) if close else Color(1, 1, 1, 0.9 if ready else 0.4)
+	draw_line(start, end, arrow_color, 3.0)
+	draw_colored_polygon(PackedVector2Array([end + dir * 6.0, end + dir.orthogonal() * 5.0, end - dir.orthogonal() * 5.0]), arrow_color)
 
 
 # ------------------------------------------------------------------ teclado
@@ -295,12 +291,13 @@ func _draw_threat_keys(threat: Threat, pos: Vector2, height: float, ready: bool,
 func use_hand(side: String, target: Threat = null) -> void:
 	if not side in unlocked or cooldowns[side] > 0.0:
 		return
-	cooldowns[side] = hand_cooldown
-	_count_power()
-	_learn(side)
 	if target == null:
 		target = _closest_threat(side)
 	if target and target.can_be_pushed() and target.in_reach(dog.global_position, reach):
+		# Solo un empujón que pega gasta la recarga: apretar al vacío no castiga.
+		cooldowns[side] = hand_cooldown
+		_count_power()
+		_learn(side)
 		var close: bool = target.in_close_zone(dog.global_position)
 		_effects.append({"pos": target.visual_position(), "age": 0.0, "ok": true})
 		target.push()
@@ -311,28 +308,8 @@ func use_hand(side: String, target: Threat = null) -> void:
 	else:
 		var offsets := {"left": Vector2(-60, -20), "right": Vector2(60, -20), "back": Vector2(0, -50)}
 		_effects.append({"pos": dog.global_position + offsets[side], "age": 0.0, "ok": false})
+		_ring_flash = 0.5  # el círculo titila: "solo alcanzo lo que está acá adentro"
 		GameManager.play_sound("miss", -6.0)
-
-
-func sit() -> void:
-	if not enabled or not "sit" in unlocked or cooldowns["sit"] > 0.0 or not dog.is_walking():
-		return
-	sitting = true
-	_sit_time = 0.0
-	_learn("sit")
-	dog.set_braking(true)
-	big_miracle_used.emit("sit")
-	_count_power()
-	GameManager.play_sound("whistle")
-
-
-## Soltaste S: el perrito se levanta y empieza la recarga.
-func release_sit() -> void:
-	if not sitting:
-		return
-	sitting = false
-	cooldowns["sit"] = sit_cooldown
-	dog.set_braking(false)
 
 
 func activate_freeze() -> void:
@@ -372,6 +349,13 @@ func _closest_threat(side: String) -> Threat:
 	return best
 
 
+## Un juego de la plaza que está adelante, suelto, y le pegaría al perrito si sigue caminando.
+func _playground_blocks(threat: Threat) -> bool:
+	return threat.in_reach(dog.global_position, reach) and threat.global_position.x > dog.global_position.x \
+			and dog.is_walking() and not threat.is_held() \
+			and not threat.safe_to_cross(dog.global_position.x, dog.full_speed(), 0.0, dog.speed_factor)
+
+
 func _set_time_frozen(frozen: bool) -> void:
 	get_tree().call_group("hazards", "set_frozen", frozen)
 	freeze_changed.emit(frozen)
@@ -380,14 +364,15 @@ func _set_time_frozen(frozen: bool) -> void:
 # ------------------------------------------------------------------ mouse
 
 func _mouse_press(world: Vector2) -> void:
-	# 1) agarrar algo que cae (si ya se presentó "catch") o un huesito
+	# 1) agarrar algo que cae ("catch"), frenar un juego de la plaza ("hold") o un huesito
 	for node in get_tree().get_nodes_in_group("threats") + get_tree().get_nodes_in_group("bones"):
 		if node.has_method("can_grab") and node.can_grab(world):
-			if node is Threat and not "catch" in unlocked:
+			var power: String = node.grab_power() if node.has_method("grab_power") else ("catch" if node is Threat else "bone")
+			if power != "bone" and not power in unlocked:
 				continue
 			_held = node
 			node.grab()
-			_learn("catch" if node is Threat else "bone")
+			_learn(power)
 			return
 	# 2) deshacer una piedra de granizo
 	if "cloud" in unlocked and _zap_cooldown <= 0.0:
@@ -465,7 +450,7 @@ const TUTORIAL := {
 	"left": ["A", "A: empujá lo que viene de la izquierda"],
 	"right": ["D", "D: empujá lo que viene de la derecha"],
 	"back": ["W", "W: mandalo de vuelta al fondo"],
-	"sit": ["S", "Mantené S: el perrito frena. Soltá cuando haya un hueco"],
+	"hold": ["CLIC", "Mantené el clic sobre la hamaca: se queda quieta"],
 	"freeze": ["ESPACIO", "ESPACIO: congelá todo un momento"],
 	"catch": ["CLIC", "Agarralo en el aire y tiralo lejos del perrito"],
 	"bridge": ["CLIC", "Arrastrá de un borde del pozo al otro"],
@@ -480,7 +465,6 @@ const TUTORIAL_MOUSE := {
 	"left": ["CLIC", "Agarrá lo que viene y arrastralo hacia la izquierda"],
 	"right": ["CLIC", "Agarrá lo que viene y arrastralo hacia la derecha"],
 	"back": ["CLIC", "Agarralo y arrastralo hacia arriba"],
-	"sit": ["CLIC_DER", "Mantené el clic derecho: el perrito frena. Soltá en el hueco"],
 	"freeze": ["RUEDA", "Girá la rueda del mouse: congelá todo un momento"],
 }
 const TUTORIAL_COMBO := {
@@ -575,14 +559,12 @@ func _tutorial_candidate() -> Array:
 			keys_in_reach += 1
 			if _needs_tutorial(threat.side):
 				return [threat.side, threat]
-		elif threat.has_method("can_grab") and threat.state == 0 and threat.in_reach(dog.global_position, reach) and _needs_tutorial("catch"):
+		elif threat.side == "mouse" and threat.has_method("can_grab") and threat.state == 0 and threat.in_reach(dog.global_position, reach) and _needs_tutorial("catch"):
 			return ["catch", threat]
 		elif threat.has_method("try_bridge") and threat.in_reach(dog.global_position, reach) and _needs_tutorial("bridge"):
 			return ["bridge", threat]
-		elif threat.side == "rhythm" and _needs_tutorial("sit") and threat.in_reach(dog.global_position, reach) \
-				and threat.global_position.x > dog.global_position.x and dog.is_walking() \
-				and not threat.safe_to_cross(dog.global_position.x, dog.full_speed(), 0.0, dog.speed_factor):
-			return ["sit", threat]
+		elif threat.side == "rhythm" and _needs_tutorial("hold") and _playground_blocks(threat):
+			return ["hold", threat]
 	if keys_in_reach >= 2 and _needs_tutorial("freeze"):
 		return ["freeze", dog]
 	if _needs_tutorial("cover"):
@@ -610,6 +592,8 @@ func _tutorial_anchor() -> Vector2:
 			if stone != null:
 				return target.stone_position(stone)
 			return dog.global_position + Vector2(0, -60)
+		"hold":
+			return target.global_position + Vector2(0, -60)
 		"light", "pet", "freeze":
 			return dog.global_position + Vector2(0, -50)
 	if target.has_method("visual_position"):
@@ -627,19 +611,24 @@ func _draw_tutorial() -> void:
 	var screen := canvas * (_tutorial_anchor() + Vector2(0, -58))
 	var font := ThemeDB.fallback_font
 	var text: String = info[1]
-	var size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 9)
+	var size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11)
 	var half := (size.x / 2.0 + 12.0) * canvas.get_scale().x
 	screen.x = clampf(screen.x, half, get_viewport_rect().size.x - half)
 	screen.y = clampf(screen.y, 70.0, get_viewport_rect().size.y - 40.0)
 	var box_center := to_local(canvas.affine_inverse() * screen)
-	var rect := Rect2(box_center + Vector2(-size.x / 2.0 - 8, 6), Vector2(size.x + 16, 16))
-	draw_line(anchor, box_center + Vector2(0, 22), Color(1, 0.85, 0.3, 0.8), 1.5)
-	draw_circle(anchor, 4.0, Color(1, 0.85, 0.3))
+	var rect := Rect2(box_center + Vector2(-size.x / 2.0 - 8, 8), Vector2(size.x + 16, 18))
+	# celeste: el dorado queda solo para "al límite"
+	draw_line(anchor, box_center + Vector2(0, 26), Color(TUTORIAL_COLOR, 0.8), 1.5)
+	draw_circle(anchor, 4.0 + 1.5 * sin(Time.get_ticks_msec() / 120.0), TUTORIAL_COLOR)
 	draw_rect(rect, Color(0.08, 0.08, 0.12, 0.9))
-	draw_rect(rect, Color(1, 0.85, 0.3), false, 1.5)
-	draw_string(font, rect.position + Vector2(8, 12), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color.WHITE)
-	var pulse := 1.0 + 0.1 * sin(Time.get_ticks_msec() / 90.0)
-	KeyCap.draw_key(self, box_center + Vector2(0, -8), info[0], 18.0 * pulse, 1.0, true)
+	draw_rect(rect, TUTORIAL_COLOR, false, 1.5)
+	draw_string(font, rect.position + Vector2(8, 14), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color.WHITE)
+	# la tecla se "aprieta" sola, para que se entienda sin leer
+	var pressed := fmod(Time.get_ticks_msec() / 1000.0, 0.8) < 0.25
+	var key_pos := box_center + Vector2(0, -12 + (3 if pressed else 0))
+	KeyCap.draw_key(self, key_pos, info[0], 24.0 * (0.92 if pressed else 1.0), 1.0, false)
+	if SWIPE_DIRECTIONS.has(tutorial_power):
+		_draw_push_arrow(key_pos + SWIPE_DIRECTIONS[tutorial_power] * 8.0, tutorial_power, true, false)
 
 
 # ------------------------------------------------------------------ cámara lenta de "casi"
@@ -691,8 +680,11 @@ func _draw() -> void:
 	if enabled and dog.is_alive():
 		var center := to_local(dog.global_position + Vector2(0, -15))
 		var alpha := 0.45 if any_in_reach else 0.12
+		var ring_color := Color(1, 1, 0.8, alpha)
+		if _ring_flash > 0.0 and int(_ring_flash * 12.0) % 2 == 0:
+			ring_color = Color(1, 0.45, 0.35, 0.9)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.45))
-		draw_arc(Vector2(center.x, center.y / 0.45), reach, 0.0, TAU, 48, Color(1, 1, 0.8, alpha), 2.0)
+		draw_arc(Vector2(center.x, center.y / 0.45), reach, 0.0, TAU, 48, ring_color, 3.0 if _ring_flash > 0.0 else 2.0)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 	if enabled and dog.is_alive():
@@ -716,11 +708,9 @@ func _draw() -> void:
 						var t0 := i / 6.0
 						draw_line(a.lerp(b, t0), a.lerp(b, t0 + 0.08), Color(1, 1, 1, 0.8), 2.0)
 					KeyCap.draw_key(self, to_local(threat.visual_position() + Vector2(0, -30)), "CLIC", 14.0 * pulse * big)
-			# Juegos de la plaza: si no pasa, la S para sentarlo y esperar
-			elif threat.side == "rhythm" and "sit" in unlocked and threat.in_reach(dog.global_position, reach) and threat.global_position.x > dog.global_position.x:
-				var safe: bool = threat.safe_to_cross(dog.global_position.x, dog.full_speed(), 0.0, dog.speed_factor)
-				if not safe and dog.is_walking():
-					KeyCap.draw_key(self, to_local(threat.global_position + Vector2(0, -120)), "CLIC_DER" if GameManager.control_mode == "mouse" else "S", 16.0 * pulse, 1.0 if cooldowns["sit"] <= 0.0 else 0.4, true)
+			# Juegos de la plaza: si no pasa, CLIC encima para agarrarlo y frenarlo
+			elif threat.side == "rhythm" and "hold" in unlocked and _playground_blocks(threat):
+				KeyCap.draw_key(self, to_local(threat.global_position + Vector2(0, -122)), "CLIC", 15.0 * pulse * big)
 		# Reflectores: el mouse encima para taparlos
 		if "cover" in unlocked:
 			for light in get_tree().get_nodes_in_group("searchlights"):

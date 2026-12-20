@@ -167,7 +167,6 @@ func _setup_input() -> void:
 	_add_key_action("hand_left", [KEY_LEFT, KEY_A])
 	_add_key_action("hand_right", [KEY_RIGHT, KEY_D])
 	_add_key_action("hand_back", [KEY_UP, KEY_W])
-	_add_key_action("sit", [KEY_DOWN, KEY_S])
 	_add_key_action("freeze_time", [KEY_SPACE])
 	_add_key_action("restart", [KEY_R])
 	_add_key_action("back_to_menu", [KEY_ESCAPE])

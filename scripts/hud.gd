@@ -9,7 +9,7 @@ const POWERS := [
 	["left", ["A", "LEFT"], "Mano", "Empujá lo que viene de atrás (izquierda) cuando entra en el círculo."],
 	["right", ["D", "RIGHT"], "Mano", "Empujá lo que viene de adelante (derecha) cuando entra en el círculo."],
 	["back", ["W", "UP"], "Al fondo", "Mandá de vuelta al fondo lo que sale de atrás."],
-	["sit", ["S", "DOWN"], "Frenar", "Mantené apretado: el perrito frena de a poco. Soltá cuando haya un hueco entre las hamacas."],
+	["hold", ["CLIC"], "", "Mouse: mantené el clic sobre la hamaca, el subibaja o la calesita: se quedan quietos hasta que soltás."],
 	["freeze", ["ESPACIO"], "Congelar", "Congela las amenazas unos segundos. El perrito sigue caminando."],
 	["catch", ["CLIC"], "", "Mouse: agarrá en el aire lo que cae (clic sostenido) y soltalo lejos del perrito."],
 	["bridge", ["CLIC"], "", "Mouse: arrastrá de un borde del pozo al otro para tender un puente."],
@@ -19,7 +19,7 @@ const POWERS := [
 	["cloud", ["CLIC"], "", "Mouse: con granizo, el cursor es una nube. Mantenela arriba del perrito."],
 ]
 ## Poderes de teclado que se muestran arriba con su recarga.
-const KEYBOARD_POWERS := ["left", "right", "back", "sit", "freeze"]
+const KEYBOARD_POWERS := ["left", "right", "back", "freeze"]
 
 @onready var powers_box: HBoxContainer = $Powers
 @onready var level_label: Label = $LevelLabel
@@ -60,7 +60,7 @@ func setup_powers(unlocked: Array) -> void:
 		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var key_name: String = power[1][0]
 		if GameManager.control_mode == "mouse":
-			key_name = {"left": "CLIC", "right": "CLIC", "back": "CLIC", "sit": "CLIC_DER", "freeze": "RUEDA"}[power[0]]
+			key_name = {"left": "CLIC", "right": "CLIC", "back": "CLIC", "freeze": "RUEDA"}[power[0]]
 		var cap := KeyCap.new(key_name)
 		cap.custom_minimum_size *= 0.7
 		box.add_child(cap)

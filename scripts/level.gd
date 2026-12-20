@@ -10,8 +10,8 @@ extends Node2D
 @export var camera_lead := 35.0
 ## Altura a la que mira la cámara.
 @export var camera_y := 235.0
-## Poderes de este nivel. Teclado: "left", "right", "back", "sit", "freeze".
-## Mouse: "catch" (atrapar), "bridge" (puentes), "light" (linterna), "pet" (acariciar), "cloud" (nube).
+## Poderes de este nivel. Teclado: "left", "right", "back", "freeze".
+## Mouse: "hold" (frenar juegos de la plaza), "catch" (atrapar), "bridge" (puentes), "light" (linterna), "pet" (acariciar), "cloud" (nube).
 @export var powers: Array[String] = ["left", "right", "back"]
 ## Poderes que se presentan en este nivel (se muestran en la tarjeta de controles al empezar).
 @export var new_powers: Array[String] = []
@@ -30,8 +30,6 @@ extends Node2D
 @export var slowmo_scale := 0.2
 ## Cuánto tarda como máximo el rebobinado hasta el principio.
 @export var rewind_time := 2.5
-## Huesito "Sin milagros grandes": si sentar al perrito lo hace perder (en la plaza no, porque es la herramienta principal).
-@export var sit_counts_as_miracle := true
 ## Huesito "Al límite": cuántas amenazas hay que empujar en el último instante.
 @export var close_pushes_needed := 3
 

@@ -1,6 +1,6 @@
 extends Threat
 ## Juegos de la plaza que se mueven con un ritmo fijo: no se pueden empujar.
-## Solución: cruzar justo en el hueco, sentar al perrito (S) para esperar el momento, o congelar (Espacio).
+## Mientras se mueve, toda su zona golpea: hay que frenarlo con el mouse (clic sostenido) o congelar (Espacio) para cruzar.
 ## kind: "hamaca" (va y viene), "subeybaja" (un lado golpea el piso) o "calesita" (gira y barre el camino).
 
 @export var kind := "hamaca"
@@ -10,6 +10,7 @@ extends Threat
 @export var phase := 0.0
 
 var _clock := 0.0
+var _held := false  # el mouse lo tiene agarrado: queda quieto
 
 
 func _init() -> void:
@@ -31,28 +32,57 @@ func _on_activate(_dog: Node2D) -> void:
 
 
 func _update(delta: float) -> void:
-	_clock += delta
+	if not _held:
+		_clock += delta
 	var dog := get_dog()
 	if dog and dog.is_alive() and hits_at(dog.global_position.x, _clock):
 		dog.die()
 
 
-## true si en el tiempo t el juego golpea a un perrito parado en world_x.
-func hits_at(world_x: float, t: float, margin := 0.0) -> bool:
-	var dx := world_x - global_position.x
-	match kind:
-		"hamaca":
-			var seat := _swing_seat(t)
-			return seat.y > -18.0 - margin and absf(dx - seat.x) < 10.0 + margin
-		"subeybaja":
-			return _seesaw_down(t) > 0.75 - margin * 0.02 and absf(dx - 34.0) < 20.0 + margin
-		"calesita":
-			return (_carousel_sweep(t) or (margin > 0.0 and _carousel_sweep(t + 0.05))) and absf(dx) < 20.0 + margin
-	return false
+# --- frenarlo con el mouse (god.gd lo trata igual que agarrar lo que cae) --------
+
+## Poder que hace falta para agarrarlo.
+func grab_power() -> String:
+	return "hold"
+
+
+## Zona generosa: todo el juego, no solo la parte que se mueve.
+func can_grab(world: Vector2) -> bool:
+	return active and Rect2(-55, -120, 110, 128).has_point(world - global_position)
+
+
+func grab() -> void:
+	_held = true
+	GameManager.play_sound("whistle")
+
+
+func hold_at(_world: Vector2) -> void:
+	pass
+
+
+func release(_velocity: Vector2) -> void:
+	_held = false
+
+
+func is_held() -> bool:
+	return _held
+
+
+## Centro y ancho de la franja que golpea, según el juego.
+const ZONES := {"hamaca": [0.0, 56.0], "subeybaja": [34.0, 40.0], "calesita": [0.0, 40.0]}
+
+
+## true si el juego golpea a un perrito parado en world_x. No depende del momento:
+## si se mueve, no hay hueco para pasar; solo frenado (agarrado) es seguro.
+func hits_at(world_x: float, _t: float, margin := 0.0) -> bool:
+	if _held:
+		return false
+	var zone: Array = ZONES[kind]
+	return absf(world_x - global_position.x - zone[0]) < zone[1] / 2.0 + margin
 
 
 ## Para el que planea (y para el bot de prueba): ¿si el perrito sigue caminando, pasa sin que lo golpee?
-## delay: segundos que espera quieto antes de seguir (por ejemplo, si lo sentás).
+## delay: segundos que espera quieto antes de seguir.
 ## start_factor: qué tan rápido va ahora (0 = quieto, 1 = normal); arranca de a poco como el perrito.
 func safe_to_cross(dog_x: float, speed: float, delay := 0.0, start_factor := 1.0, rate := 2.5) -> bool:
 	var t := _clock + delay
@@ -104,18 +134,13 @@ func _carousel_angle(t: float) -> float:
 	return TAU * _cycle(t)
 
 
-func _carousel_sweep(t: float) -> bool:
-	# 2 brazos: barren el camino cuando uno apunta hacia la pantalla
-	var a := fmod(_carousel_angle(t) + 0.225, PI)
-	return a < 0.45
-
 
 # --- dibujo provisorio ------------------------------------------------------------
 
 func _draw() -> void:
 	if has_art():
 		return
-	var metal := Color("6f7d8c")
+	var metal := Color("9fc3e6") if _held else Color("6f7d8c")
 	var t := _clock
 	match kind:
 		"hamaca":
@@ -126,14 +151,14 @@ func _draw() -> void:
 			draw_line(Vector2(-3, -95), seat + Vector2(-8, 0), Color("444"), 1.5)
 			draw_line(Vector2(3, -95), seat + Vector2(8, 0), Color("444"), 1.5)
 			draw_rect(Rect2(seat + Vector2(-12, -2), Vector2(24, 6)), Color("d9534f"))
-			_draw_ground_hint(0.0, 56.0, seat.y > -18.0)
+			_draw_ground_hint()
 		"subeybaja":
 			var down := _seesaw_down(t)
 			var angle := lerpf(-0.32, 0.32, down)
 			draw_colored_polygon(PackedVector2Array([Vector2(-8, 0), Vector2(8, 0), Vector2(0, -22)]), metal)
 			var dir := Vector2(cos(angle), sin(angle))
 			draw_line(Vector2(0, -22) - dir * 46.0, Vector2(0, -22) + dir * 46.0, Color("e0a030"), 6.0)
-			_draw_ground_hint(34.0, 22.0, down > 0.75)
+			_draw_ground_hint()
 		"calesita":
 			var a := _carousel_angle(t)
 			draw_rect(Rect2(-36, -14, 72, 10), Color("d9534f"))
@@ -146,10 +171,11 @@ func _draw() -> void:
 				var col := Color("3b6ea5").lerp(Color("1b2e45"), 0.5 - depth * 0.5)
 				draw_line(Vector2(0, -40), Vector2(x, -40 + depth * 8.0), col, 3.0)
 				draw_rect(Rect2(Vector2(x - 7, -46 + depth * 8.0), Vector2(14, 12)), col)
-			_draw_ground_hint(0.0, 40.0, _carousel_sweep(t))
+			_draw_ground_hint()
 
 
-## Franja en el piso que marca dónde golpea (roja cuando golpea).
-func _draw_ground_hint(center: float, width: float, hitting: bool) -> void:
-	var c := Color(1, 0.2, 0.2, 0.45) if hitting else Color(1, 1, 1, 0.12)
-	draw_rect(Rect2(center - width / 2.0, -3, width, 5), c)
+## Franja en el piso que marca dónde golpea: roja mientras se mueve, clara si está frenado.
+func _draw_ground_hint() -> void:
+	var zone: Array = ZONES[kind]
+	var c := Color(1, 1, 1, 0.15) if _held else Color(1, 0.2, 0.2, 0.45)
+	draw_rect(Rect2(zone[0] - zone[1] / 2.0, -3, zone[1], 5), c)

@@ -20,7 +20,7 @@
 script = ExtResource("level")
 level_name = "La ciudad"
 intro_text = "Noche de tormenta. Hay una caja de cartón en la esquina: perfecta para dormir."
-powers = Array[String](["left", "right", "back", "sit", "freeze", "catch", "bridge", "light", "pet"])
+powers = Array[String](["left", "right", "back", "hold", "freeze", "catch", "bridge", "light", "pet"])
 new_powers = Array[String](["freeze", "bridge", "light", "pet"])
 dark = true
 storm = true

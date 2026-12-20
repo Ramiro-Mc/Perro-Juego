@@ -20,9 +20,8 @@
 script = ExtResource("level")
 level_name = "El parque"
 intro_text = "Que llegue al banco del fondo a dormir la siesta. Ojo con los juegos de la plaza."
-powers = Array[String](["left", "right", "back", "sit", "catch"])
-new_powers = Array[String](["left", "right", "back", "sit", "catch"])
-sit_counts_as_miracle = false
+powers = Array[String](["left", "right", "back", "hold", "catch"])
+new_powers = Array[String](["left", "right", "back", "hold", "catch"])
 
 [node name="Background" type="Node2D" parent="."]
 script = ExtResource("bg")
@@ -40,28 +39,28 @@ trigger_x = 500.0
 speed = 150.0
 
 [node name="Play1" parent="World" instance=ExtResource("play")]
-position = Vector2(800, 300)
-trigger_x = 400.0
+position = Vector2(1350, 300)
+trigger_x = 1100.0
 kind = "hamaca"
 period = 4.6
 
 [node name="Right1" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
-trigger_x = 1000.0
+trigger_x = 750.0
 from_right = true
 kind = "skate"
 speed = 120.0
 color = Color(0.9, 0.5, 0.2, 1)
 
 [node name="Back1" parent="World" instance=ExtResource("backcar")]
-position = Vector2(1250, 300)
-trigger_x = 1160.0
+position = Vector2(1050, 300)
+trigger_x = 960.0
 kind = "pelota"
 color = Color(0.95, 0.35, 0.35, 1)
 
 [node name="Play2" parent="World" instance=ExtResource("play")]
-position = Vector2(1450, 300)
-trigger_x = 1050.0
+position = Vector2(1850, 300)
+trigger_x = 1650.0
 kind = "subeybaja"
 period = 2.4
 
@@ -71,46 +70,46 @@ trigger_x = 1600.0
 kind = "pina"
 
 [node name="Play3" parent="World" instance=ExtResource("play")]
-position = Vector2(1950, 300)
-trigger_x = 1550.0
+position = Vector2(2100, 300)
+trigger_x = 1850.0
 kind = "calesita"
 period = 3.6
 
 [node name="Left2" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
-trigger_x = 2100.0
+trigger_x = 2250.0
 speed = 150.0
 
 [node name="Play4" parent="World" instance=ExtResource("play")]
-position = Vector2(2350, 300)
-trigger_x = 1950.0
+position = Vector2(2450, 300)
+trigger_x = 2200.0
 kind = "hamaca"
 period = 4.2
 phase = 0.4
 
 [node name="Right2" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
-trigger_x = 2550.0
+trigger_x = 2600.0
 from_right = true
 kind = "skate"
 speed = 120.0
 color = Color(0.9, 0.5, 0.2, 1)
 
 [node name="Back2" parent="World" instance=ExtResource("backcar")]
-position = Vector2(2700, 300)
-trigger_x = 2610.0
+position = Vector2(2800, 300)
+trigger_x = 2710.0
 kind = "pelota"
 color = Color(0.95, 0.35, 0.35, 1)
 
 [node name="Play5" parent="World" instance=ExtResource("play")]
-position = Vector2(2900, 300)
-trigger_x = 2500.0
+position = Vector2(2950, 300)
+trigger_x = 2650.0
 kind = "subeybaja"
 period = 2.0
 phase = 0.3
 
 [node name="Bone1" parent="World" instance=ExtResource("bone")]
-trigger_x = 900.0
+trigger_x = 1450.0
 index = 0
 life = 3.5
 spawn_offset = Vector2(150, -80)

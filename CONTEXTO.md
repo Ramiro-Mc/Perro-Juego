@@ -50,13 +50,13 @@ Los textos están en `scripts/story.gd` y se pueden editar libremente. Mientras 
   1. Cámara lenta.
   2. **Rebobinado de todo el nivel:** el perrito, las amenazas, lo que cayó y el granizo vuelven para atrás hasta el principio.
   3. Vuelve a arrancar el nivel.
-- **Recargas:** no hay barra de fe. Cada poder tiene su recarga, y si lo usás sin nada al alcance se gasta igual.
-- **Teclas en pantalla:** cuando hay que reaccionar, aparece la tecla (o el mouse) sobre la amenaza. La tecla se pone **dorada** en el último instante.
+- **Recargas:** no hay barra de fe. Cada poder tiene su recarga, y el empujón solo la gasta si pega (al vacío, el círculo titila en rojo).
+- **Teclas en pantalla:** cuando hay que reaccionar, aparece la tecla (o el mouse) sobre la amenaza. La tecla se pone **dorada** en el último instante. Al lado va una flechita con la dirección del empujón (y la flecha del teclado, que también sirve). La primera vez de cada poder, el tutorial (celeste) muestra la tecla apretándose sola. El nivel 1 presenta los poderes de a uno: izquierda, derecha, fondo, frenar juego, atrapar.
 - **Se juega a dos manos.** Con la mano del teclado:
   - Empujar (A / D / W).
-  - Frenar al perrito: S mantenida (frena de a poco y vuelve a arrancar de a poco).
   - Congelar: Espacio.
 - **Con la mano del mouse:**
+  - Frenar los juegos de la plaza: clic sostenido sobre la hamaca, el subibaja o la calesita.
   - Atrapar lo que cae y tirarlo lejos.
   - Tender puentes sobre pozos.
   - Linterna.
@@ -74,7 +74,6 @@ Están para probar cuál se siente mejor y después quedarnos con uno.
 1. **Teclado + mouse:** el de arriba.
 2. **Solo mouse (gestos):**
    - Empujar: agarrar la amenaza y arrastrarla hacia donde tiene que salir.
-   - Frenar al perrito: clic derecho mantenido.
    - Congelar: rueda del mouse.
 3. **Teclado con combinaciones:**
    - Cada amenaza pide una secuencia de 2 teclas: la de su lado y otra de Q, E, Z, X, C.
@@ -89,7 +88,7 @@ No hay pantalla de controles. La primera vez que aparece algo que se resuelve co
 
 | Nivel | Regla especial | Poder nuevo | Meta |
 |---|---|---|---|
-| 1. El parque | **La plaza:** hamacas, sube y baja y calesita a ritmo fijo, que no se pueden empujar. Una franja roja en el piso marca dónde golpean. Hay que esperar el hueco con S mantenida. | Mano (A/D/W), sentarse, atrapar | Bajo un banco |
+| 1. El parque | **La plaza:** hamacas, sube y baja y calesita a ritmo fijo, que no se pueden empujar. Una franja roja en el piso marca dónde golpean. Hay que agarrarlos con el mouse para frenarlos mientras pasa. | Mano (A/D/W), frenar juegos, atrapar | Bajo un banco |
 | 2. La ciudad | **Noche de tormenta:** todo oscuro con una linterna chiquita. Los rayos iluminan todo un instante y los truenos asustan al perrito. | Congelar, puentes, linterna, acariciar | Caja de cartón |
 | 3. La perrera | **Reflectores:** grupos de 3 y 4 seguidos que barren el piso. Si la luz toca al perrito, salen perreros de los dos lados. Se tapa uno por vez con el mouse, y aunque esté tapado se ve adónde apunta. | Tapar reflectores | Agujero en el alambrado |
 | 4. El barrio | **Persecución + granizo:** la camioneta de la perrera lo sigue y se acerca de a poco. Además cae granizo lento en toda la pantalla, y hay que deshacer con clic solo las piedras que le van a pegar. | Granizo | Casa con la familia |

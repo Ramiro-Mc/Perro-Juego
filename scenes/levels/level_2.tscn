@@ -73,9 +73,6 @@ position = Vector2(-500, 300)
 trigger_x = 1450.0
 kind = "maceta"
 
-[node name="Bone1" parent="World" instance=ExtResource("bone")]
-trigger_x = 1700.0
-
 [node name="Left2" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
 trigger_x = 1740.0
@@ -125,6 +122,26 @@ position = Vector2(3150, 300)
 trigger_x = 3060.0
 approach_time = 2.0
 color = Color(0.95, 0.75, 0.2, 1)
+
+[node name="Bone1" parent="World" instance=ExtResource("bone")]
+trigger_x = 900.0
+index = 0
+life = 3.5
+spawn_offset = Vector2(150, -80)
+
+[node name="Bone2" parent="World" instance=ExtResource("bone")]
+trigger_x = 1700.0
+index = 1
+life = 2.8
+spawn_offset = Vector2(190, -100)
+drift = Vector2(-25, 0)
+
+[node name="Bone3" parent="World" instance=ExtResource("bone")]
+trigger_x = 2600.0
+index = 2
+life = 2.3
+spawn_offset = Vector2(230, -115)
+drift = Vector2(-15, -12)
 
 [node name="Goal" parent="World" instance=ExtResource("goal")]
 position = Vector2(3400, 300)

@@ -70,9 +70,6 @@ position = Vector2(-500, 300)
 trigger_x = 1600.0
 kind = "pina"
 
-[node name="Bone1" parent="World" instance=ExtResource("bone")]
-trigger_x = 1700.0
-
 [node name="Play3" parent="World" instance=ExtResource("play")]
 position = Vector2(1950, 300)
 trigger_x = 1550.0
@@ -111,6 +108,26 @@ trigger_x = 2500.0
 kind = "subeybaja"
 period = 2.0
 phase = 0.3
+
+[node name="Bone1" parent="World" instance=ExtResource("bone")]
+trigger_x = 900.0
+index = 0
+life = 3.5
+spawn_offset = Vector2(150, -80)
+
+[node name="Bone2" parent="World" instance=ExtResource("bone")]
+trigger_x = 1700.0
+index = 1
+life = 2.8
+spawn_offset = Vector2(190, -100)
+drift = Vector2(-25, 0)
+
+[node name="Bone3" parent="World" instance=ExtResource("bone")]
+trigger_x = 2600.0
+index = 2
+life = 2.3
+spawn_offset = Vector2(230, -115)
+drift = Vector2(-15, -12)
 
 [node name="Goal" parent="World" instance=ExtResource("goal")]
 position = Vector2(3100, 300)

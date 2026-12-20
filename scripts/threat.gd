@@ -38,9 +38,17 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if retired:
 		return
+	var dog_now := get_dog()
+	if dog_now and dog_now.state in [dog_now.State.GOING_TO_SLEEP, dog_now.State.ASLEEP_AT_GOAL]:
+		# el perrito llegó: todo lo que quedaba se va (y no aparece nada nuevo detrás de la meta)
+		if active and visible:
+			var tween := create_tween()
+			tween.tween_property(self, "modulate:a", 0.0, 0.4)
+			tween.tween_callback(retire)
+		return
 	if not active:
 		var dog := get_dog()
-		if dog and dog.global_position.x >= trigger_x and dog.is_alive():
+		if dog and dog.global_position.x >= trigger_x and dog.is_alive() and dog.goal_x - dog.global_position.x > 180.0:
 			active = true
 			visible = true
 			_on_activate(dog)

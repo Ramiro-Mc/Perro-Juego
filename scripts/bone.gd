@@ -1,6 +1,7 @@
 extends Node2D
-## Huesito "En el aire": aparece flotando cuando el perrito llega a trigger_x.
-## Hay que arrastrarlo con el mouse hasta el perrito antes de que desaparezca.
+## Huesito: aparece flotando cuando el perrito llega a trigger_x.
+## Hay que agarrarlo con el mouse y arrastrarlo hasta el perrito antes de que desaparezca.
+## Hay 3 por nivel (index 0, 1 y 2), cada uno más difícil: dura menos y se mueve más.
 
 signal collected
 
@@ -9,6 +10,10 @@ signal collected
 @export var spawn_offset := Vector2(150, -80)
 ## Segundos que dura antes de desaparecer.
 @export var life := 3.5
+## Cuál de los 3 huesitos del nivel es (0, 1 o 2).
+@export var index := 0
+## Hacia dónde se va moviendo mientras flota (píxeles por segundo).
+@export var drift := Vector2.ZERO
 
 enum State { WAITING, FLOATING, HELD, COLLECTED, GONE }
 var rewind_props: Array[String] = ["state", "_left"]
@@ -39,6 +44,7 @@ func _physics_process(delta: float) -> void:
 				GameManager.play_sound("bone_appear")
 		State.FLOATING:
 			_left -= delta
+			global_position += drift * delta
 			global_position.y += sin(_time * 4.0) * 0.3
 			if _left <= 0.0:
 				state = State.GONE

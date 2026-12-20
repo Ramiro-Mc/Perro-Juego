@@ -73,7 +73,7 @@ func _physics_process(delta: float) -> void:
 	covered = god != null and god.covers_light(lamp_position())
 	if not frozen:
 		_clock += delta
-	if dog and dog.is_alive() and not covered and not alarmed and absf(dog.global_position.x - spot_x()) < 22.0:
+	if dog and dog.is_alive() and dog.goal_x - dog.global_position.x > 20.0 and not covered and not alarmed and absf(dog.global_position.x - spot_x()) < 22.0:
 		_seen += delta
 		if _seen >= notice_time:
 			_alarm(dog)

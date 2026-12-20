@@ -1,6 +1,6 @@
 # Lista de assets para el arte
 
-Todo en **PNG con fondo transparente**. La pantalla del juego es de 640 x 360, pero se ve a 1280 x 720 o más, así que conviene dibujar **al doble del tamaño en pantalla** (o más grande, se achica sin problema). Los tamaños de abajo son "tamaño en pantalla del juego aprox."; dibujen proporcional.
+Todo en **PNG con fondo transparente**. El juego se ve a **1920 x 1080** (por dentro usa una grilla de 640 x 360 agrandada 3 veces). Los tamaños de abajo son en esa grilla de 640 x 360: **multiplíquenlos por 3** para saber cuánto ocupan en pantalla a 1080p, y dibujen a ese tamaño o más grande (se achica sin problema). El perrito, por ejemplo, ocupa unos 320 x 257 px a 1080p.
 
 Perspectiva: todo de costado (como el perrito). El perrito camina sobre la vereda, a la altura y = 300 de la pantalla de 640 x 360.
 

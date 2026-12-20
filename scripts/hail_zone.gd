@@ -14,7 +14,7 @@ extends Node2D
 ## Desde qué altura caen.
 @export var height := 200.0
 ## Qué tan cerca de la piedra hay que hacer clic.
-@export var click_radius := 14.0
+@export var click_radius := 20.0
 
 var frozen := false
 var rewind_props: Array[String] = ["frozen", "_stones", "_splashes", "_spawn_timer", "_count"]

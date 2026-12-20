@@ -5,7 +5,7 @@ extends Node2D
 ##   A / flecha izquierda   empujar lo que viene de la izquierda
 ##   D / flecha derecha     empujar lo que viene de la derecha
 ##   W / flecha arriba      mandar al fondo lo que sale de atrás
-##   S / flecha abajo       el perrito se queda sentado mientras la mantenés
+##   S / flecha abajo       el perrito frena de a poco mientras la mantenés
 ##   Espacio                congelar las amenazas (el perrito no)
 ##
 ## Mano derecha (mouse):
@@ -26,10 +26,10 @@ const KEYS := {"left": "A", "right": "D", "back": "W"}
 ## Distancia al perrito dentro de la cual la Mano divina alcanza a una amenaza.
 @export var reach := 130.0
 @export var hand_cooldown := 1.0
-## Sentarse: el perrito se queda sentado MIENTRAS mantenés S (hasta sit_duration segundos).
-@export var sit_duration := 3.0
+## Frenar (S): mientras la mantenés, el perrito frena de a poco y se queda quieto (hasta sit_duration segundos).
+@export var sit_duration := 4.0
 ## La recarga empieza cuando soltás S.
-@export var sit_cooldown := 2.0
+@export var sit_cooldown := 1.5
 @export var freeze_duration := 2.5
 @export var freeze_cooldown := 10.0
 ## Cámara lenta de "casi": cuánto dura (segundos reales) y qué tan lento.
@@ -48,7 +48,8 @@ var cooldowns := {"left": 0.0, "right": 0.0, "back": 0.0, "sit": 0.0, "freeze": 
 var freeze_left := 0.0
 var near_miss_used := false
 var _zap_cooldown := 0.0
-var sitting := false  # S apretada y el perrito sentado
+var sitting := false  # S apretada: el perrito está frenando
+var _sit_time := 0.0
 
 var pointer_screen := Vector2(320, 180)  # dónde está el mouse en la pantalla
 var _pointer_prev := Vector2.ZERO
@@ -80,9 +81,10 @@ func _process(delta: float) -> void:
 	for key in cooldowns:
 		cooldowns[key] = maxf(0.0, cooldowns[key] - delta)
 	_zap_cooldown = maxf(0.0, _zap_cooldown - delta)
-	if sitting and dog and dog.state != dog.State.STOPPED:
-		sitting = false  # se le terminó el tiempo máximo
-		cooldowns["sit"] = sit_cooldown
+	if sitting:
+		_sit_time += delta
+		if _sit_time >= sit_duration or not dog.is_alive():
+			release_sit()  # se le terminó el tiempo máximo
 	if freeze_left > 0.0:
 		freeze_left -= delta
 		if freeze_left <= 0.0:
@@ -316,8 +318,9 @@ func sit() -> void:
 	if not enabled or not "sit" in unlocked or cooldowns["sit"] > 0.0 or not dog.is_walking():
 		return
 	sitting = true
+	_sit_time = 0.0
 	_learn("sit")
-	dog.stop_for(sit_duration)
+	dog.set_braking(true)
 	big_miracle_used.emit("sit")
 	_count_power()
 	GameManager.play_sound("whistle")
@@ -329,8 +332,7 @@ func release_sit() -> void:
 		return
 	sitting = false
 	cooldowns["sit"] = sit_cooldown
-	if dog.state == dog.State.STOPPED:
-		dog.stop_for(0.0)
+	dog.set_braking(false)
 
 
 func activate_freeze() -> void:
@@ -463,7 +465,7 @@ const TUTORIAL := {
 	"left": ["A", "A: empujá lo que viene de la izquierda"],
 	"right": ["D", "D: empujá lo que viene de la derecha"],
 	"back": ["W", "W: mandalo de vuelta al fondo"],
-	"sit": ["S", "Mantené S: el perrito se sienta. Soltá cuando haya un hueco"],
+	"sit": ["S", "Mantené S: el perrito frena. Soltá cuando haya un hueco"],
 	"freeze": ["ESPACIO", "ESPACIO: congelá todo un momento"],
 	"catch": ["CLIC", "Agarralo en el aire y tiralo lejos del perrito"],
 	"bridge": ["CLIC", "Arrastrá de un borde del pozo al otro"],
@@ -478,7 +480,7 @@ const TUTORIAL_MOUSE := {
 	"left": ["CLIC", "Agarrá lo que viene y arrastralo hacia la izquierda"],
 	"right": ["CLIC", "Agarrá lo que viene y arrastralo hacia la derecha"],
 	"back": ["CLIC", "Agarralo y arrastralo hacia arriba"],
-	"sit": ["CLIC_DER", "Mantené el clic derecho: se sienta. Soltá en el hueco"],
+	"sit": ["CLIC_DER", "Mantené el clic derecho: el perrito frena. Soltá en el hueco"],
 	"freeze": ["RUEDA", "Girá la rueda del mouse: congelá todo un momento"],
 }
 const TUTORIAL_COMBO := {
@@ -573,16 +575,13 @@ func _tutorial_candidate() -> Array:
 			keys_in_reach += 1
 			if _needs_tutorial(threat.side):
 				return [threat.side, threat]
-			if threat.side in unlocked and not GameManager.learned.has("limit") and threat.in_close_zone(dog.global_position) and cooldowns[threat.side] <= 0.0:
-				GameManager.learned["limit"] = true  # se muestra una sola vez
-				return ["limit", threat]
 		elif threat.has_method("can_grab") and threat.state == 0 and threat.in_reach(dog.global_position, reach) and _needs_tutorial("catch"):
 			return ["catch", threat]
 		elif threat.has_method("try_bridge") and threat.in_reach(dog.global_position, reach) and _needs_tutorial("bridge"):
 			return ["bridge", threat]
 		elif threat.side == "rhythm" and _needs_tutorial("sit") and threat.in_reach(dog.global_position, reach) \
 				and threat.global_position.x > dog.global_position.x and dog.is_walking() \
-				and not threat.safe_to_cross(dog.global_position.x, dog.current_speed()):
+				and not threat.safe_to_cross(dog.global_position.x, dog.full_speed(), 0.0, dog.speed_factor):
 			return ["sit", threat]
 	if keys_in_reach >= 2 and _needs_tutorial("freeze"):
 		return ["freeze", dog]
@@ -719,7 +718,7 @@ func _draw() -> void:
 					KeyCap.draw_key(self, to_local(threat.visual_position() + Vector2(0, -30)), "CLIC", 14.0 * pulse * big)
 			# Juegos de la plaza: si no pasa, la S para sentarlo y esperar
 			elif threat.side == "rhythm" and "sit" in unlocked and threat.in_reach(dog.global_position, reach) and threat.global_position.x > dog.global_position.x:
-				var safe: bool = threat.safe_to_cross(dog.global_position.x, dog.current_speed())
+				var safe: bool = threat.safe_to_cross(dog.global_position.x, dog.full_speed(), 0.0, dog.speed_factor)
 				if not safe and dog.is_walking():
 					KeyCap.draw_key(self, to_local(threat.global_position + Vector2(0, -120)), "CLIC_DER" if GameManager.control_mode == "mouse" else "S", 16.0 * pulse, 1.0 if cooldowns["sit"] <= 0.0 else 0.4, true)
 		# Reflectores: el mouse encima para taparlos
@@ -744,8 +743,8 @@ func _draw() -> void:
 	# Nube divina en el cursor
 	if cloud_active():
 		var c := to_local(pointer_world())
-		for p in [Vector2(-7, 1), Vector2(-2, -3), Vector2(4, -2), Vector2(8, 1), Vector2(0, 2)]:
-			draw_circle(c + p, 5.0, Color(1, 1, 1, 0.9))
+		for p in [Vector2(-11, 2), Vector2(-4, -5), Vector2(6, -4), Vector2(13, 2), Vector2(0, 4)]:
+			draw_circle(c + p, 8.0, Color(1, 1, 1, 0.9))
 	_draw_tutorial()
 	# Efectos de la mano
 	for effect in _effects:

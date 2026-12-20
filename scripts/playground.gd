@@ -53,15 +53,18 @@ func hits_at(world_x: float, t: float, margin := 0.0) -> bool:
 
 ## Para el que planea (y para el bot de prueba): ¿si el perrito sigue caminando, pasa sin que lo golpee?
 ## delay: segundos que espera quieto antes de seguir (por ejemplo, si lo sentás).
-func safe_to_cross(dog_x: float, speed: float, delay := 0.0) -> bool:
+## start_factor: qué tan rápido va ahora (0 = quieto, 1 = normal); arranca de a poco como el perrito.
+func safe_to_cross(dog_x: float, speed: float, delay := 0.0, start_factor := 1.0, rate := 2.5) -> bool:
 	var t := _clock + delay
 	var x := dog_x
+	var factor := start_factor
 	for i in 360:
 		if hits_at(x, t, 2.0):
 			return false
 		if x - global_position.x > 70.0:
 			return true
-		x += speed / 60.0
+		factor = minf(1.0, factor + rate / 60.0)
+		x += speed * factor / 60.0
 		t += 1.0 / 60.0
 	return true
 

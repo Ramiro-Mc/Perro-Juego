@@ -74,7 +74,8 @@ func _ready() -> void:
 	god.big_miracle_used.connect(_on_big_miracle)
 	hud.setup_powers(powers)
 	for bone in get_tree().get_nodes_in_group("bones"):
-		bone.collected.connect(func(): bones[0] = true; _update_bones(); hud.show_message("¡Huesito! En el aire", 1.5))
+		var i: int = bone.index
+		bone.collected.connect(func(): bones[i] = true; _update_bones(); hud.show_message("¡Huesito %d de 3!" % (i + 1), 1.2))
 	_update_bones()
 	_update_camera()
 	camera.reset_smoothing()
@@ -132,7 +133,7 @@ func _process(_delta: float) -> void:
 		var canvas := get_viewport().get_canvas_transform()
 		# Después del rayo se ve todo un instante y la oscuridad vuelve de a poco.
 		var lit := clampf(_lightning * 1.6, 0.0, 1.0)
-		hud.set_darkness(not _finished or _rewinding, god.pointer_screen, canvas * (dog.global_position + Vector2(0, -25)), 0.93 * (1.0 - lit), light_radius)
+		hud.set_darkness(not _finished or _rewinding, god.pointer_screen, canvas * (dog.global_position + Vector2(0, -25)), 0.86 * (1.0 - lit), light_radius)
 
 
 func _update_storm(delta: float) -> void:
@@ -167,20 +168,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _on_close_push() -> void:
 	_close_pushes += 1
-	if _close_pushes >= close_pushes_needed and not bones[1]:
-		bones[1] = true
-		GameManager.play_sound("bone_get")
-		hud.show_message("¡Huesito! Al límite", 1.5)
 	_update_bones()
 
 
-func _on_big_miracle(kind: String) -> void:
-	if kind == "sit" and not sit_counts_as_miracle:
-		return
-	if _clean:
-		hud.show_message("Huesito 3 perdido en este intento\n(usaste un milagro grande)", 2.0)
-	_clean = false
-	_update_bones()
+func _on_big_miracle(_kind: String) -> void:
+	pass  # (antes hacía perder un huesito; ahora los 3 huesitos son para agarrar en el aire)
 
 
 func _update_bones() -> void:
@@ -188,8 +180,8 @@ func _update_bones() -> void:
 	var shown := GameManager.bones_of(GameManager.current_level)
 	for i in shown.size():
 		shown[i] = shown[i] or bones[i]
-	hud.set_bones(shown, _clean)
-	hud.set_bone_goals(shown, _clean, _close_pushes, close_pushes_needed, sit_counts_as_miracle)
+	hud.set_bones(shown, false)
+	hud.set_bone_goals(shown)
 
 
 ## Cuando el perrito se lastima: cámara lenta, y después el tiempo vuelve para atrás hasta el principio.
@@ -235,18 +227,10 @@ func _on_dog_asleep() -> void:
 		return
 	_finished = true
 	god.enabled = false
-	if _clean:
-		bones[2] = true
 	_update_bones()
 	GameManager.save_bones(GameManager.current_level, bones)
 	var count: int = GameManager.bones_of(GameManager.current_level).count(true)
-	var names := ["En el aire", "Al límite", "Sin milagros"]
-	var got := []
-	for i in 3:
-		if bones[i]:
-			got.append(names[i])
-	var detail := ("\nEsta vez: " + ", ".join(got)) if not got.is_empty() else ""
-	hud.show_message("%s\nHuesitos del nivel: %d de 3%s" % [goal.end_text, count, detail], 3.5)
+	hud.show_message("%s\nHuesitos del nivel: %d de 3" % [goal.end_text, count], 3.5)
 	await get_tree().create_timer(3.5).timeout
 	GameManager.level_completed()
 

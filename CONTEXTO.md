@@ -1,6 +1,6 @@
 # Perrito Ciego: contexto del proyecto
 
-Todo lo que hay que saber para retomar el proyecto o sumarse al equipo. Actualizado a la **versión 6** (20/12/2026).
+Todo lo que hay que saber para retomar el proyecto o sumarse al equipo. Actualizado a la **versión 7** (20/12/2026).
 
 ---
 
@@ -54,7 +54,7 @@ Los textos están en `scripts/story.gd` y se pueden editar libremente. Mientras 
 - **Teclas en pantalla:** cuando hay que reaccionar, aparece la tecla (o el mouse) sobre la amenaza. La tecla se pone **dorada** en el último instante.
 - **Se juega a dos manos.** Con la mano del teclado:
   - Empujar (A / D / W).
-  - Sentar al perrito: S mantenida.
+  - Frenar al perrito: S mantenida (frena de a poco y vuelve a arrancar de a poco).
   - Congelar: Espacio.
 - **Con la mano del mouse:**
   - Atrapar lo que cae y tirarlo lejos.
@@ -74,7 +74,7 @@ Están para probar cuál se siente mejor y después quedarnos con uno.
 1. **Teclado + mouse:** el de arriba.
 2. **Solo mouse (gestos):**
    - Empujar: agarrar la amenaza y arrastrarla hacia donde tiene que salir.
-   - Sentar al perrito: clic derecho mantenido.
+   - Frenar al perrito: clic derecho mantenido.
    - Congelar: rueda del mouse.
 3. **Teclado con combinaciones:**
    - Cada amenaza pide una secuencia de 2 teclas: la de su lado y otra de Q, E, Z, X, C.
@@ -103,11 +103,7 @@ No hay pantalla de controles. La primera vez que aparece algo que se resuelve co
 
 ### Huesitos (3 por nivel, 12 en total)
 
-1. **En el aire:** en cada nivel aparece un huesito flotando unos segundos. Hay que arrastrarlo con el mouse hasta el perrito.
-2. **Al límite:** empujar 3 amenazas con la tecla dorada (el último instante).
-3. **Sin milagros grandes:** terminar el nivel sin sentarlo, sin congelar y sin la cámara lenta salvadora. En el parque, sentarlo no cuenta, porque es la herramienta principal del nivel.
-
-Lo que ganás queda ganado: no hace falta sacar los 3 en la misma pasada. Arriba a la derecha está la lista de cómo se gana cada uno, con el progreso. Con los 12 se desbloquea la slide secreta.
+En cada nivel aparecen 3 huesitos flotando. Hay que agarrarlos con el mouse y arrastrarlos hasta el perrito antes de que desaparezcan. Cada uno es más difícil que el anterior: dura menos y se mueve. Lo que ganás queda ganado. Con los 12 se desbloquea la slide secreta.
 
 ## 5. Lo pendiente
 
@@ -131,7 +127,7 @@ Lo que ganás queda ganado: no hace falta sacar los 3 en la misma pasada. Arriba
 ## 6. El código
 
 - **Motor y lenguaje:** Godot 4.8 (versión estándar, no .NET), GDScript.
-- **Pantalla:** renderer Compatibility. Pantalla de 640×360 que se ve a 1280×720.
+- **Pantalla:** renderer Compatibility. Ventana de 1920×1080 (por dentro, una grilla de 640×360 agrandada 3 veces, dibujada a resolución completa).
 - **Exportación web:** preset "Web" ya configurado, sin hilos, listo para itch.io.
 - **Cómo abrirlo:** Godot, después Importar, elegir `project.godot` y apretar F5.
 
@@ -170,7 +166,8 @@ El detalle completo está en `LEEME.md`, dentro del zip.
   - `v3_costado_historia`: suma slides, rebobinado y teclas en pantalla.
   - `v4_dos_manos`: suma el mouse, los 4 niveles y los huesitos.
   - `v5_niveles_especiales`: una regla especial por nivel y rebobinado de todo.
-  - `v6_controles`: los 3 esquemas de control, la enseñanza en cámara lenta, el granizo y los reflectores nuevos, y la lista de huesitos. **Es la actual.**
+  - `v6_controles`: los 3 esquemas de control, la enseñanza en cámara lenta, el granizo y los reflectores nuevos.
+  - `v7_feedback_equipo`: feedback del equipo: frenar fluido, oscuridad legible, reflectores separados, 1920×1080, nube más grande y los 3 huesitos en el aire. **Es la actual.**
 
   Cada carpeta tiene `perrito_prototipo.zip` (el proyecto de Godot), `perrito_web.zip` (la versión web ya exportada), `LEEME.md` y `ASSETS.md`.
 - **Versión web:** se sube `perrito_web.zip` a itch.io como juego HTML. La guía paso a paso está en `/mnt/project-files/guias/SUBIR_A_ITCH.md`. Para pasársela a alguien antes de la jam, la página puede quedar privada (Restricted, con contraseña o link secreto).

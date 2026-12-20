@@ -9,7 +9,7 @@ const POWERS := [
 	["left", ["A", "LEFT"], "Mano", "Empujá lo que viene de atrás (izquierda) cuando entra en el círculo."],
 	["right", ["D", "RIGHT"], "Mano", "Empujá lo que viene de adelante (derecha) cuando entra en el círculo."],
 	["back", ["W", "UP"], "Al fondo", "Mandá de vuelta al fondo lo que sale de atrás."],
-	["sit", ["S", "DOWN"], "Sentarse", "Mantené apretado: el perrito se queda sentado. Soltá cuando haya un hueco entre las hamacas."],
+	["sit", ["S", "DOWN"], "Frenar", "Mantené apretado: el perrito frena de a poco. Soltá cuando haya un hueco entre las hamacas."],
 	["freeze", ["ESPACIO"], "Congelar", "Congela las amenazas unos segundos. El perrito sigue caminando."],
 	["catch", ["CLIC"], "", "Mouse: agarrá en el aire lo que cae (clic sostenido) y soltalo lejos del perrito."],
 	["bridge", ["CLIC"], "", "Mouse: arrastrá de un borde del pozo al otro para tender un puente."],
@@ -165,11 +165,27 @@ func set_frozen(active: bool) -> void:
 func set_darkness(active: bool, light_pos := Vector2.ZERO, dog_pos := Vector2.ZERO, amount := 0.93, light_radius := 75.0) -> void:
 	darkness.visible = active and amount > 0.01
 	if darkness.visible:
+		_place_darkness_in_world()
 		var material := darkness.material as ShaderMaterial
 		material.set_shader_parameter("light_pos", light_pos)
 		material.set_shader_parameter("dog_pos", dog_pos)
 		material.set_shader_parameter("darkness", amount)
 		material.set_shader_parameter("light_radius", light_radius)
+
+
+## La oscuridad va en el mundo (no en la interfaz), justo debajo del dios: así las teclas, los avisos
+## y la enseñanza se ven por encima de la oscuridad, y no hay que pasar la linterna para leerlos.
+func _place_darkness_in_world() -> void:
+	var level := get_parent()
+	if darkness.get_parent() == self and level is Node2D:
+		remove_child(darkness)
+		level.add_child(darkness)
+		darkness.z_index = 90
+		darkness.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	var canvas := get_viewport().get_canvas_transform()
+	var view := get_viewport().get_visible_rect().size
+	darkness.position = canvas.affine_inverse() * Vector2.ZERO - Vector2(4, 4)
+	darkness.size = view / canvas.get_scale() + Vector2(8, 8)
 
 
 ## Destello blanco del rayo (0 = nada, 1 = pantalla blanca).
@@ -184,7 +200,7 @@ func set_flash(amount: float) -> void:
 	_flash_rect.visible = amount > 0.01
 
 
-## Huesitos de este intento: [en el aire, al límite, sin milagros]. clean_pending = el tercero todavía en juego.
+## Huesitos del nivel: [1, 2, 3] (true = agarrado).
 func set_bones(earned: Array, clean_pending: bool) -> void:
 	bones_box.earned = earned
 	bones_box.clean_pending = clean_pending
@@ -192,31 +208,20 @@ func set_bones(earned: Array, clean_pending: bool) -> void:
 
 
 ## Lista de cómo se gana cada huesito, debajo de los íconos (dorado = ganado, gris = perdido en este intento).
-func set_bone_goals(earned: Array, clean_pending: bool, close_count: int, close_needed: int, sit_counts: bool) -> void:
+func set_bone_goals(earned: Array) -> void:
 	if _bone_goals == null:
 		_bone_goals = VBoxContainer.new()
 		_bone_goals.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_bone_goals.add_theme_constant_override("separation", -3)
-		_bone_goals.position = Vector2(640 - 254, 44)
-		_bone_goals.custom_minimum_size = Vector2(246, 40)
 		add_child(_bone_goals)
-		for i in 3:
-			var label := Label.new()
-			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-			label.add_theme_font_size_override("font_size", 9)
-			label.add_theme_color_override("font_outline_color", Color.BLACK)
-			label.add_theme_constant_override("outline_size", 3)
-			_bone_goals.add_child(label)
-	var texts := [
-		"Huesito 1: atrapá el huesito que flota",
-		"Huesito 2: empujá %d con la tecla dorada (último instante) %d/%d" % [close_needed, mini(close_count, close_needed), close_needed],
-		"Huesito 3: llegá sin %scongelar ni cámara lenta" % ("sentarlo, " if sit_counts else ""),
-	]
-	for i in 3:
-		var label: Label = _bone_goals.get_child(i)
-		var lost: bool = i == 2 and not clean_pending and not earned[i]
-		label.text = texts[i] + ("  (este intento no)" if lost else "")
-		var color := Color(1, 0.85, 0.35) if earned[i] else (Color(0.65, 0.65, 0.65) if lost else Color.WHITE)
-		label.add_theme_color_override("font_color", color)
+		var new_label := Label.new()
+		new_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		new_label.add_theme_font_size_override("font_size", 9)
+		new_label.add_theme_color_override("font_outline_color", Color.BLACK)
+		new_label.add_theme_constant_override("outline_size", 3)
+		_bone_goals.add_child(new_label)
+	var label: Label = _bone_goals.get_child(0)
+	var count := earned.count(true)
+	label.text = "Huesitos %d/3: agarralos en el aire y llevalos al perrito" % count
+	label.add_theme_color_override("font_color", Color(1, 0.85, 0.35) if count == 3 else Color.WHITE)
 	_bone_goals.reset_size()
 	_bone_goals.position = Vector2(640.0 - 8.0 - _bone_goals.get_combined_minimum_size().x, 44.0)

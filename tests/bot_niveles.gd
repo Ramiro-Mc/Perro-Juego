@@ -136,7 +136,7 @@ func _push_threats(god, dog) -> void:
 		var ok: bool = t.can_be_pushed() and t.in_reach(dog.global_position, god.reach - 30)
 		if t.side == "back":
 			ok = ok and t.depth >= 0.6
-		if mode == "sloppy" and not _died_near.has(t.name):
+		if mode == "sloppy" and not _remembers(t):
 			ok = false
 		if mode == "close":
 			ok = t.can_be_pushed() and t.in_close_zone(dog.global_position)
@@ -163,6 +163,8 @@ func _play(god, scene) -> void:
 			for t in get_tree().get_nodes_in_group("threats"):
 				if t.active and absf(t.global_position.x - dog.global_position.x) < 300:
 					_died_near[t.name] = true
+					if t.get("trigger_x") == -INF:
+						_died_near[_spawned_key(t)] = true
 			_bridged.clear()  # después de rebobinar, los puentes pueden no estar
 		return
 	_dead_logged = false
@@ -225,7 +227,7 @@ func _play(god, scene) -> void:
 		if t.side == "rhythm":
 			# juego de la plaza: agarrarlo antes de llegar y soltarlo después de pasar
 			var ahead: float = t.global_position.x - dog.global_position.x
-			if ahead > 0 and ahead < 80 and not (mode == "sloppy" and not _died_near.has(t.name)):
+			if ahead > 0 and ahead < 80 and not (mode == "sloppy" and not _remembers(t)):
 				var grip: Vector2 = t.global_position + Vector2(0, -60)
 				_press(god, grip)
 				if god._held == t:
@@ -292,3 +294,15 @@ func _play(god, scene) -> void:
 		print("[%.1f] calmado" % _t)
 		_scared_logged = false
 	_set_pointer(god, aim)
+
+
+## "sloppy": ¿ya se murió una vez por esta amenaza? Las que aparecen solas (perreros de la alarma)
+## se crean de nuevo después de rebobinar con otro nombre, así que esas se reconocen por su tipo.
+func _remembers(t) -> bool:
+	if _died_near.has(t.name):
+		return true
+	return t.get("trigger_x") == -INF and _died_near.has(_spawned_key(t))
+
+
+func _spawned_key(t) -> String:
+	return "aparecida:%s:%s" % [t.get("kind"), t.side]

@@ -42,3 +42,6 @@ combo_key        tecla correcta de una combinación
 tutorial         aparece la explicación de un control nuevo (el tiempo se pone lento)
 - van_hit: la camioneta recibe un golpe (bici, maceta o granizo)
 - checkpoint: el perrito pasa una banderita de punto de control
+
+Nuevos en la versión 11:
+whoosh           la calesita sale con envión (la soltaste enseguida)

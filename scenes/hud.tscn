@@ -1,22 +1,6 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/hud.gd" id="1_hud"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBox_card"]
-bg_color = Color(0.1, 0.11, 0.18, 0.94)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 0.85, 0.4, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-content_margin_left = 16.0
-content_margin_top = 12.0
-content_margin_right = 16.0
-content_margin_bottom = 12.0
 
 [sub_resource type="GDScript" id="GDScript_rewind"]
 script/source = "extends Control
@@ -122,22 +106,6 @@ theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 9
 text = "R: reiniciar  ·  Esc: menú"
 
-[node name="FreezeButton" type="Button" parent="."]
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -84.0
-offset_top = -30.0
-offset_right = -8.0
-offset_bottom = -6.0
-grow_horizontal = 0
-grow_vertical = 0
-focus_mode = 0
-theme_override_font_sizes/font_size = 11
-text = "Congelar"
-
 [node name="Message" type="Label" parent="."]
 anchors_preset = 15
 anchor_right = 1.0
@@ -161,42 +129,6 @@ anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.3, 0.35, 0.6, 0.25)
 script = SubResource("GDScript_rewind")
-
-[node name="Card" type="PanelContainer" parent="."]
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -215.0
-offset_top = -80.0
-offset_right = 215.0
-offset_bottom = 80.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBox_card")
-
-[node name="VBox" type="VBoxContainer" parent="Card"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Title" type="Label" parent="Card/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.85, 0.4, 1)
-theme_override_font_sizes/font_size = 16
-text = "Nuevos poderes"
-horizontal_alignment = 1
-
-[node name="Rows" type="VBoxContainer" parent="Card/VBox"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="Hint" type="Label" parent="Card/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.7, 0.7, 0.8, 1)
-theme_override_font_sizes/font_size = 9
-text = "Apretá cualquier tecla o hacé clic para empezar"
-horizontal_alignment = 1
 
 [node name="Bones" type="Control" parent="."]
 anchors_preset = 1

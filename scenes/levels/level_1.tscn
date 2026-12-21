@@ -22,7 +22,6 @@ script = ExtResource("level")
 level_name = "El parque"
 intro_text = "Que llegue al banco del fondo a dormir la siesta. Ojo con los juegos de la plaza."
 powers = Array[String](["left", "right", "back", "hold", "catch"])
-new_powers = Array[String](["left", "right", "back", "hold", "catch"])
 
 [node name="Background" type="Node2D" parent="."]
 script = ExtResource("bg")
@@ -60,10 +59,17 @@ kind = "pelota"
 color = Color(0.95, 0.35, 0.35, 1)
 
 [node name="Play2" parent="World" instance=ExtResource("play")]
-position = Vector2(1850, 300)
+position = Vector2(1790, 300)
 trigger_x = 1650.0
 kind = "subeybaja"
 period = 2.4
+
+[node name="Play2b" parent="World" instance=ExtResource("play")]
+position = Vector2(1870, 300)
+trigger_x = 1650.0
+kind = "subeybaja"
+period = 2.4
+phase = 0.5
 
 [node name="Fall1" parent="World" instance=ExtResource("faller")]
 position = Vector2(-500, 300)
@@ -78,8 +84,9 @@ period = 3.6
 
 [node name="Left2" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
-trigger_x = 2250.0
-speed = 150.0
+trigger_x = 2370.0
+speed = 170.0
+keyboard_only = true
 
 [node name="Play4" parent="World" instance=ExtResource("play")]
 position = Vector2(2450, 300)
@@ -106,7 +113,7 @@ color = Color(0.95, 0.35, 0.35, 1)
 position = Vector2(2950, 300)
 trigger_x = 2650.0
 kind = "subeybaja"
-period = 2.0
+period = 1.1
 phase = 0.3
 
 [node name="Bone1" parent="World" instance=ExtResource("bone")]

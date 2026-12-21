@@ -1,22 +1,19 @@
 extends CanvasLayer
-## Interfaz: poderes con su recarga, nombre del nivel, mensajes y botón de congelar (para celular).
+## Interfaz: poderes de teclado con su recarga, nombre del nivel, mensajes, huesitos y avance.
 
-signal freeze_pressed
-signal card_closed
-
-## Cada poder: [id, teclas, nombre corto, explicación para la tarjeta de controles]
+## Cada poder: [id, teclas, nombre corto]
 const POWERS := [
-	["left", ["A", "LEFT"], "Mano", "Empujá lo que viene de atrás (izquierda) cuando entra en el círculo."],
-	["right", ["D", "RIGHT"], "Mano", "Empujá lo que viene de adelante (derecha) cuando entra en el círculo."],
-	["back", ["W", "UP"], "Al fondo", "Mandá de vuelta al fondo lo que sale de atrás."],
-	["hold", ["CLIC"], "", "Mouse: mantené el clic sobre la hamaca, el subibaja o la calesita: se quedan quietos hasta que soltás."],
-	["freeze", ["ESPACIO"], "Congelar", "Congela las amenazas unos segundos. El perrito sigue caminando."],
-	["catch", ["CLIC"], "", "Mouse: agarrá en el aire lo que cae (clic sostenido) y soltalo lejos del perrito."],
-	["bridge", ["CLIC"], "", "Mouse: arrastrá de un borde del pozo al otro para tender un puente."],
-	["light", ["CLIC"], "", "Mouse: noche de tormenta. El cursor es una linterna chiquita; cuando cae un rayo se ve todo un instante."],
-	["pet", ["CLIC"], "", "Mouse: si el perrito se asusta, tiembla y corre. Calmalo moviendo el mouse encima de él."],
-	["cover", ["CLIC"], "", "Mouse: poné el cursor encima de un reflector para taparlo. Si la luz toca al perrito, suena la alarma."],
-	["cloud", ["CLIC"], "", "Mouse: con granizo, el cursor es una nube. Mantenela arriba del perrito."],
+	["left", ["A", "LEFT"], "Mano"],
+	["right", ["D", "RIGHT"], "Mano"],
+	["back", ["W", "UP"], "Al fondo"],
+	["hold", ["CLIC"], ""],
+	["freeze", ["ESPACIO"], "Congelar"],
+	["catch", ["CLIC"], ""],
+	["bridge", ["CLIC"], ""],
+	["light", ["CLIC"], ""],
+	["pet", ["CLIC"], ""],
+	["cover", ["CLIC"], ""],
+	["cloud", ["CLIC"], ""],
 ]
 ## Poderes de teclado que se muestran arriba con su recarga.
 const KEYBOARD_POWERS := ["left", "right", "back", "freeze"]
@@ -25,9 +22,6 @@ const KEYBOARD_POWERS := ["left", "right", "back", "freeze"]
 @onready var level_label: Label = $LevelLabel
 @onready var message: Label = $Message
 @onready var freeze_overlay: ColorRect = $FreezeOverlay
-@onready var freeze_button: Button = $FreezeButton
-@onready var card: PanelContainer = $Card
-@onready var card_rows: VBoxContainer = $Card/VBox/Rows
 @onready var rewind_overlay: Control = $RewindOverlay
 @onready var darkness: ColorRect = $Darkness
 var _flash_rect: ColorRect
@@ -41,8 +35,6 @@ var _power_labels := {}
 func _ready() -> void:
 	message.text = ""
 	freeze_overlay.visible = false
-	freeze_button.pressed.connect(func(): freeze_pressed.emit())
-	card.visible = false
 	rewind_overlay.visible = false
 	darkness.visible = false
 
@@ -72,62 +64,6 @@ func setup_powers(unlocked: Array) -> void:
 		box.add_child(label)
 		powers_box.add_child(box)
 		_power_labels[power[0]] = box
-	freeze_button.visible = false  # solo PC: congelar es con Espacio
-
-
-## Tarjeta de controles: muestra los poderes nuevos con sus teclas. El juego queda en pausa
-## hasta que el jugador aprieta algo. Si existe res://art/ui/controles_<nivel>.png, se muestra esa imagen.
-func show_controls_card(new_powers: Array, image_path := "") -> void:
-	for child in card_rows.get_children():
-		child.queue_free()
-	if image_path != "" and ResourceLoader.exists(image_path):
-		var picture := TextureRect.new()
-		picture.texture = load(image_path)
-		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		picture.custom_minimum_size = Vector2(380, 200)
-		card_rows.add_child(picture)
-	else:
-		for power in POWERS:
-			if not power[0] in new_powers:
-				continue
-			var row := HBoxContainer.new()
-			row.add_theme_constant_override("separation", 6)
-			var keys := HBoxContainer.new()
-			keys.custom_minimum_size = Vector2(124, 0)
-			keys.add_theme_constant_override("separation", 3)
-			for i in power[1].size():
-				if i > 0:
-					var o := Label.new()
-					o.text = "o"
-					o.add_theme_font_size_override("font_size", 10)
-					o.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-					keys.add_child(o)
-				var cap := KeyCap.new(power[1][i])
-				cap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-				keys.add_child(cap)
-			row.add_child(keys)
-			var text := Label.new()
-			text.text = power[3]
-			text.custom_minimum_size = Vector2(260, 0)
-			text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			text.add_theme_font_size_override("font_size", 11)
-			text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			row.add_child(text)
-			card_rows.add_child(row)
-	card.visible = true
-	get_tree().paused = true
-
-
-func _input(event: InputEvent) -> void:
-	if not card.visible:
-		return
-	var pressed: bool = (event is InputEventKey and event.pressed and not event.echo) or (event is InputEventMouseButton and event.pressed)
-	if pressed:
-		card.visible = false
-		get_tree().paused = false
-		get_viewport().set_input_as_handled()
-		card_closed.emit()
 
 
 func set_rewinding(active: bool) -> void:

@@ -92,6 +92,7 @@ func _process(delta: float) -> void:
 			_release_held()
 		else:
 			_held.hold_at(world)
+	_update_cursor(world)
 	_update_near_miss()
 	_update_tutorial()
 	_ring_flash = maxf(_ring_flash - delta, 0.0)
@@ -303,12 +304,89 @@ func use_hand(side: String, target: Threat = null) -> void:
 		_effects.append({"pos": target.visual_position(), "age": 0.0, "ok": true})
 		target.push()
 		hand_hit.emit()
+		_hitstop()
 		# (salvarlo "al límite" ya no lo asusta: es el momento heroico, no se castiga)
 	else:
 		var offsets := {"left": Vector2(-60, -20), "right": Vector2(60, -20), "back": Vector2(0, -50)}
 		_effects.append({"pos": dog.global_position + offsets[side], "age": 0.0, "ok": false})
 		_ring_flash = 0.5  # el círculo titila: "solo alcanzo lo que está acá adentro"
 		GameManager.play_sound("miss", -6.0)
+
+
+# ------------------------------------------------------------------ cursor
+# El cursor cambia según lo que hace la mano. Dibujos provisorios en res://art/cursor/<nombre>.png
+# (48 x 48, ver ASSETS.md). Con granizo no hay cursor del sistema: la nube dibujada es el cursor.
+const CURSOR_HOTSPOTS := {"mano": Vector2(24, 20), "agarrar": Vector2(24, 24), "acariciar": Vector2(22, 28),
+		"tapar": Vector2(23, 24), "tabla": Vector2(8, 36)}
+var _cursor := ""
+
+
+func _update_cursor(world: Vector2) -> void:
+	var wanted := "mano"
+	if not enabled:
+		wanted = "mano"
+	elif cloud_active():
+		wanted = "nube"
+	elif _bridge_from != null:
+		wanted = "tabla"
+	elif _held != null or _swipe_target != null:
+		wanted = "agarrar"
+	elif "pet" in unlocked and dog != null and dog.is_scared() and world.distance_to(dog.global_position + Vector2(0, -25)) < 60.0:
+		wanted = "acariciar"
+	elif "cover" in unlocked and _over_light(world):
+		wanted = "tapar"
+	elif "bridge" in unlocked and _near_pit_edge(world):
+		wanted = "tabla"
+	_set_cursor(wanted)
+
+
+func _set_cursor(cursor_name: String) -> void:
+	if cursor_name == _cursor:
+		return
+	_cursor = cursor_name
+	if cursor_name == "nube":
+		Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+		return
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	var path := "res://art/cursor/%s.png" % cursor_name
+	if ResourceLoader.exists(path):
+		Input.set_custom_mouse_cursor(load(path), Input.CURSOR_ARROW, CURSOR_HOTSPOTS.get(cursor_name, Vector2.ZERO))
+
+
+func _over_light(world: Vector2) -> bool:
+	for light in get_tree().get_nodes_in_group("searchlights"):
+		if world.distance_to(light.lamp_position()) < 34.0:
+			return true
+	return false
+
+
+func _near_pit_edge(world: Vector2) -> bool:
+	for pit in get_tree().get_nodes_in_group("threats"):
+		if pit.has_method("try_bridge") and pit.active and not pit.bridged:
+			if world.distance_to(pit.left_edge()) < 30.0 or world.distance_to(pit.right_edge()) < 30.0:
+				return true
+	return false
+
+
+func _exit_tree() -> void:
+	# fuera del nivel (menú, slides) vuelve la flecha normal
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	Input.set_custom_mouse_cursor(null)
+
+
+## Pausa cortita al empujar (hitstop): el golpe se siente. Solo si el tiempo va normal
+## (no pisa la cámara lenta de la enseñanza ni la de "¡TE VIERON!").
+const HITSTOP_TIME := 0.06
+const HITSTOP_SCALE := 0.05
+
+
+func _hitstop() -> void:
+	if Engine.time_scale < 0.99:
+		return
+	Engine.time_scale = HITSTOP_SCALE
+	get_tree().create_timer(HITSTOP_TIME, true, false, true).timeout.connect(func():
+		if is_equal_approx(Engine.time_scale, HITSTOP_SCALE):
+			Engine.time_scale = 1.0)
 
 
 ## Después de rebobinar unos segundos: la mano suelta todo y las recargas quedan listas.
@@ -391,16 +469,31 @@ func _set_time_frozen(frozen: bool) -> void:
 # ------------------------------------------------------------------ mouse
 
 func _mouse_press(world: Vector2) -> void:
-	# 1) agarrar algo que cae ("catch") o un huesito
+	# Prioridad del clic: de todo lo que se puede agarrar acá (lo que cae, huesitos, juegos de la plaza,
+	# bordes de pozos), gana lo que está más cerca del mouse.
+	var best = null
+	var best_d := INF
 	for node in get_tree().get_nodes_in_group("threats") + get_tree().get_nodes_in_group("bones"):
-		if node.has_method("can_grab") and not node.has_method("grab_power") and node.can_grab(world):
-			if node is Threat and not "catch" in unlocked:
+		if not node.has_method("can_grab") or not node.can_grab(world):
+			continue
+		if node.has_method("grab_power"):
+			if not node.grab_power() in unlocked:
 				continue
-			_held = node
-			node.grab()
-			_learn("catch" if node is Threat else "bone")
-			return
-	# 2) deshacer una piedra de granizo
+		elif node is Threat and not "catch" in unlocked:
+			continue
+		var d: float = world.distance_to(_grab_point(node))
+		if d < best_d:
+			best = node
+			best_d = d
+	var best_pit = null
+	if "bridge" in unlocked:
+		for pit in get_tree().get_nodes_in_group("threats"):
+			if pit.has_method("try_bridge") and pit.active and not pit.bridged:
+				var d := minf(world.distance_to(pit.left_edge()), world.distance_to(pit.right_edge()))
+				if d < 30.0 and d < best_d:
+					best_pit = pit
+					best_d = d
+	# una piedra de granizo justo bajo el mouse le gana a todo (hay que reaccionar rápido)
 	if "cloud" in unlocked and _zap_cooldown <= 0.0:
 		for zone in get_tree().get_nodes_in_group("hail_zones"):
 			if zone.is_raining() and zone.zap(world):
@@ -409,25 +502,29 @@ func _mouse_press(world: Vector2) -> void:
 				GameManager.play_sound("hail_zap")
 				_learn("cloud")
 				return
-	# 3) modo solo mouse: agarrar una amenaza para arrastrarla
-	if GameManager.control_mode == "mouse" and _try_start_swipe(world):
+	if best_pit != null:
+		_bridge_from = world
+		_bridge_pit = best_pit
 		return
-	# 4) frenar un juego de la plaza ("hold"). Va después de lo demás porque su zona de clic es grande:
-	#    si hay un huesito o una amenaza encima, el clic es para eso.
-	for node in get_tree().get_nodes_in_group("threats"):
-		if node.has_method("grab_power") and node.grab_power() in unlocked and node.can_grab(world):
-			_held = node
-			node.grab()
-			_learn(node.grab_power())
-			return
-	# 5) empezar a trazar un puente cerca del borde de un pozo
-	if "bridge" in unlocked:
-		for pit in get_tree().get_nodes_in_group("threats"):
-			if pit.has_method("try_bridge") and pit.active and not pit.bridged:
-				if world.distance_to(pit.left_edge()) < 30.0 or world.distance_to(pit.right_edge()) < 30.0:
-					_bridge_from = world
-					_bridge_pit = pit
-					return
+	# modo solo mouse: agarrar una amenaza para arrastrarla (si no había algo para agarrar más cerca)
+	if best == null and GameManager.control_mode == "mouse" and _try_start_swipe(world):
+		return
+	if best != null:
+		_held = best
+		best.grab()
+		if best.has_method("grab_power"):
+			_learn(best.grab_power())
+		else:
+			_learn("catch" if best is Threat else "bone")
+
+
+## Dónde "está" cada cosa para comparar distancias al clic.
+func _grab_point(node: Node2D) -> Vector2:
+	if node.has_method("grab_power"):
+		return node.global_position + Vector2(0, -60)  # el centro del juego de la plaza
+	if node.has_method("visual_position"):
+		return node.visual_position()
+	return node.global_position
 
 
 func _mouse_release(world: Vector2) -> void:

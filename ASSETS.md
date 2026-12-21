@@ -42,7 +42,9 @@ Se ponen en `art/` con esos nombres y el juego los usa solo.
 | Perrero con red (nivel 3) | ~40 x 60 px | 2 a 4 | MVP |
 | Perro bravo (nivel 3 y 4) | ~45 x 35 px | corriendo 2 a 4 + "retrocede" 1 | MVP |
 | Auto que sale del fondo | ~64 x 50 px | **de frente**; se agranda solo | MVP |
-| Pelota (parque) y carro de limpieza (perrera) | ~30 / ~60 px | de frente | MVP |
+| Pelota (parque) | ~30 px | de frente | MVP |
+| Perro que se escapa de una jaula del fondo (perrera) | ~30 x 25 px | **de frente**, corriendo 2 frames; jaula abierta aparte (~32 x 22) | MVP |
+| Guardia de ronda con linterna (perrera) | ~40 x 60 px | caminando 2 a 4 frames; la luz de la linterna la dibuja el juego | MVP |
 | Cosas que caen: piña, rama, maceta, balde | ~16 a 24 px | 1 frame + pedacitos rotos | MVP |
 | Pozo de obra con conos y tabla | ~60 x 30 px | tabla aparte (para el puente) | MVP |
 | Granizo y nube divina | piedras ~6 px, nube ~85 x 30 px | | extra |
@@ -86,10 +88,18 @@ Tiras de ~1280 x 250 que se puedan repetir para lo lejano y piezas sueltas (~120
 | Asset | Tamaño | Prioridad |
 |---|---|---|
 | Logo / título del juego | ~400 x 120 px | MVP |
-| Tarjetas de controles nivel 1 a 4 (opcional) | ~430 x 160 | `art/ui/controles_nivel_N.png`; si no está, se arma sola | extra |
 | Fondo del menú | 1280 x 720 | MVP |
 | Ícono de huesito para el HUD | 24 x 12 | extra |
 | Portada para itch.io | 630 x 500 | MVP |
+| Cursores de la mano divina | 48 x 48 (PNG transparente) | MVP |
+
+**Cursores** (`art/cursor/`, hoy hay dibujos provisorios con estos nombres; se reemplazan copiando encima):
+- `mano.png`: mano abierta, el cursor normal en el juego.
+- `agarrar.png`: mano cerrada, mientras tenés algo agarrado (un juego de la plaza, algo que cae, un huesito).
+- `acariciar.png`: mano acariciando, encima del perrito asustado.
+- `tapar.png`: palma abierta de frente, encima de un reflector.
+- `tabla.png`: una tabla, cerca del borde de un pozo y mientras tendés el puente.
+- Con granizo no hay archivo: el cursor es la nube que dibuja el juego.
 
 ## 7. Sonido y música (para los músicos)
 

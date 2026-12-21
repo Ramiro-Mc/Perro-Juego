@@ -15,6 +15,9 @@ extends Area2D
 @export var trigger_x := 0.0
 ## false = no se puede empujar (por ejemplo, el perro bravo): hay que congelarla o esquivarla.
 @export var pushable := true
+## true = no aparece en el esquema "solo mouse" (por ejemplo, la bici que llega mientras frenás la hamaca:
+## con un solo mouse no se puede frenar y empujar a la vez).
+@export var keyboard_only := false
 
 var side := "left"
 var active := false
@@ -29,6 +32,9 @@ var rewind_props: Array[String] = ["active", "frozen", "pushed", "retired"]
 
 
 func _ready() -> void:
+	if keyboard_only and GameManager.control_mode == "mouse":
+		queue_free()
+		return
 	add_to_group("threats")
 	add_to_group("hazards")
 	add_to_group("rewindable")

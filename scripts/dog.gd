@@ -136,12 +136,6 @@ func _near_rhythm_hazard() -> bool:
 	return false
 
 
-func stop_for(seconds: float) -> void:
-	if state == State.WALKING or state == State.STOPPED or state == State.SNIFFING:
-		state = State.STOPPED
-		_timer = seconds
-
-
 func die() -> void:
 	if state == State.DEAD or state == State.GOING_TO_SLEEP or state == State.ASLEEP_AT_GOAL:
 		return

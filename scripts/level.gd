@@ -14,8 +14,6 @@ extends Node2D
 ## Poderes de este nivel. Teclado: "left", "right", "back", "freeze".
 ## Mouse: "hold" (frenar juegos de la plaza), "catch" (atrapar), "bridge" (puentes), "light" (linterna), "pet" (acariciar), "cloud" (nube).
 @export var powers: Array[String] = ["left", "right", "back"]
-## Poderes que se presentan en este nivel (se muestran en la tarjeta de controles al empezar).
-@export var new_powers: Array[String] = []
 ## Nivel oscuro: el cursor es una linterna.
 @export var dark := false
 ## Linterna más chica o más grande (en píxeles de pantalla).

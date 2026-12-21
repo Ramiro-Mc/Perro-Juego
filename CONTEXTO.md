@@ -113,7 +113,7 @@ En cada nivel aparecen 3 huesitos flotando. Hay que agarrarlos con el mouse y ar
 - **Plan v11 (feedback de amigos y auditoría):** hecho en 4 partes (`v11_parte1` a `v11_parte4`). Quedó para más adelante la medalla por terminar un nivel sin volver a ninguna banderita.
 - **Plan v12 (que sea divertido, las dos manos a la vez):** el teclado y el mouse no se pisan. Parte 1 hecha (`v12_parte1`: Empuje, Muro y Lento). Falta la parte 2: ayudas del ambiente que se activan dibujando con el mouse (señuelo: arrastrar desde un puesto de choripán o un hueso y los perros bravos y perreros van a buscarlo; trueno: zigzag en una nube negra, espanta todo de un lado pero asusta al perrito; charco: trazo por el piso desde una canilla, lo que corre se resbala). 1 o 2 por nivel, opcionales.
 - **Elegir un esquema de controles** después de probar los 3 con gente.
-- **Testeo con personas:** hasta ahora todo se probó con un bot (`tests/bot_niveles.gd`, ver `tests/LEEME.md`). Hay que hacer que lo jueguen 2 o 3 personas sin explicarles nada y mirar dónde se traban. Así sabemos si la dificultad está bien.
+- **Testeo a mano:** los bots de prueba se sacaron (desde la v12). Se prueba jugando: que lo jueguen 2 o 3 personas sin explicarles nada y mirar dónde se traban.
 - **Cantidad de poderes:** son muchos para una jam. Se podrían fusionar algunos, por ejemplo linterna y acariciar.
 - **Arte:** la lista completa con tamaños y nombres de archivo está en `ASSETS.md`. Lo prioritario:
   - Animaciones del perrito (caminar 6 frames, dormir, despertarse, dormirse).

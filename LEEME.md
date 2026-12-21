@@ -100,7 +100,6 @@ scripts/
 - **Rebobinado de todo:** cada 2 frames `level.gd` guarda una "foto" de todo lo que está en el grupo `rewindable` (posición, visibilidad y las variables que cada script lista en `rewind_props`). Al morir las recorre al revés hasta la foto del último punto de control, borra lo que apareció después y sigue desde ahí. Si un script necesita arreglar algo al volver (por ejemplo, soltar lo que tenía agarrado), puede tener una función `after_rewind()`. Por eso las amenazas que salen de escena no se borran: llaman a `retire()` y se esconden. Si inventás algo nuevo que se mueve, sumalo al grupo `rewindable` y poné sus variables en `rewind_props`.
 - **Niveles especiales:** en el nodo raíz del nivel, `dark` + `light_radius` (oscuridad y tamaño de la linterna), y `storm` (rayos y truenos).
 - **Tiempos del rebobinado:** en el nodo raíz del nivel (`slowmo_time`, `rewind_time`).
-- **Tests:** `tests/bot_niveles.gd` juega los niveles solo. Ver `tests/LEEME.md`.
 - **Poderes por nivel:** en el nodo raíz de cada nivel, `powers` dice cuáles se pueden usar y `new_powers` cuáles se presentan en la tarjeta. Nombres: `left right back freeze` (teclado) y `hold catch bridge light pet cloud` (mouse). `dark` = nivel a oscuras, `random_sniff` = olfateo al azar.
 
 ### Cómo armar o editar un nivel

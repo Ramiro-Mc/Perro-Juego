@@ -16,6 +16,9 @@ extends Node2D
 @export var powers: Array[String] = ["left", "right", "back"]
 ## Nivel oscuro: el cursor es una linterna.
 @export var dark := false
+## Cuánto dura congelar en este nivel (0 = lo normal de god.gd). En la perrera dura más:
+## hay tramos con dos reflectores juntos que se cruzan congelando uno y tapando el otro.
+@export var freeze_seconds := 0.0
 ## Linterna más chica o más grande (en píxeles de pantalla).
 @export var light_radius := 75.0
 ## Tormenta: cada tanto un rayo ilumina todo, y el trueno asusta al perrito.
@@ -68,6 +71,8 @@ func _ready() -> void:
 	dog.fell_asleep.connect(_on_dog_asleep)
 	god.dog = dog
 	god.unlocked = powers
+	if freeze_seconds > 0.0:
+		god.freeze_duration = freeze_seconds
 	god.dark_level = dark
 	god.freeze_changed.connect(hud.set_frozen)
 	god.hand_hit.connect(func(): _shake = 0.15)

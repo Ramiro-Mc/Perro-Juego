@@ -1,6 +1,6 @@
 extends Node2D
-## Reflector de la perrera: su luz barre el piso. Si ilumina al perrito, suena la alarma
-## y salen dos perreros, uno de cada lado.
+## Reflector de la perrera: su luz barre el piso (lento). Si ilumina al perrito, "¡TE VIERON!", suena la alarma
+## y salta de todo: dos perreros (uno de cada lado), un perro bravo y un perro de las jaulas del fondo.
 ## Solución (MOUSE, "cover"): poner el cursor encima del reflector para taparlo con la mano. Solo uno por vez,
 ## y hay varios seguidos: aunque esté tapado se ve adónde apunta, así elegís cuál tapar y cuándo.
 ## Congelar también los frena.
@@ -11,10 +11,16 @@ extends Node2D
 @export var period := 4.0
 @export var phase := 0.0
 ## Cuánto tiempo tiene que estar iluminado el perrito para que suene la alarma.
-@export var notice_time := 0.25
+@export var notice_time := 0.1
+## false (lo normal): si la luz lo ve, suena la alarma y salta de todo (perreros de los dos lados, un perro bravo
+## y un perro de las jaulas). true: lo atrapan directamente (vuelve a la última banderita).
+@export var catch_on_sight := false
+## Ancho (a cada lado del centro de la luz) en el que ve al perrito: igual a lo que se dibuja más el cuerpo del perro.
+const SEE_HALF_WIDTH := 34.0
 @export var lamp_height := 120.0
 
 const RUNNER := preload("res://scenes/objects/side_runner.tscn")
+const BACK := preload("res://scenes/objects/back_car.tscn")
 
 var frozen := false
 var covered := false
@@ -64,7 +70,7 @@ func time_to_hit(dog_x: float, speed: float) -> float:
 		return 99.0
 	var t := 0.0
 	while t < 3.0:
-		if absf(dog_x + speed * t - _spot_x_at(_clock + (0.0 if frozen else t))) < 24.0:
+		if absf(dog_x + speed * t - _spot_x_at(_clock + (0.0 if frozen else t))) < SEE_HALF_WIDTH + 2.0:
 			return t
 		t += 1.0 / 30.0
 	return 99.0
@@ -80,7 +86,7 @@ func _physics_process(delta: float) -> void:
 	if not frozen:
 		_clock += delta
 	# congelado no ve (así, cuando hay dos reflectores juntos, Espacio salva al que no podés tapar)
-	if dog and dog.is_alive() and not frozen and dog.goal_x - dog.global_position.x > 20.0 and not covered and not alarmed and absf(dog.global_position.x - spot_x()) < 22.0:
+	if dog and dog.is_alive() and not frozen and dog.goal_x - dog.global_position.x > 20.0 and not covered and not alarmed and absf(dog.global_position.x - spot_x()) < SEE_HALF_WIDTH:
 		_seen += delta
 		if _seen >= notice_time:
 			_alarm(dog)
@@ -98,21 +104,44 @@ func _alarm(dog: Node2D) -> void:
 	# líneas hasta los bordes por donde entran, y la primera vez un aviso que lo explica.
 	var god := get_tree().get_first_node_in_group("god")
 	if god:
-		god._show_hint("hint_light", "Si la luz toca al perrito, llama a los perreros.\nTapala con el mouse o congelala", self)
+		var what := "lo atrapan" if catch_on_sight else "salta de todo: perreros y perros"
+		god._show_hint("hint_light", "Si la luz toca al perrito, %s.\nTapala con el mouse o congelala" % what, self)
+	if catch_on_sight:
+		# lo atrapan: el tiempo se frena un instante con "¡TE VIERON!" y después vuelve a la banderita
+		Engine.time_scale = SPOTTED_SCALE
+		await get_tree().create_timer(0.7, true, false, true).timeout
+		Engine.time_scale = 1.0
+		if is_instance_valid(dog) and dog.is_alive():
+			dog.die()
+		return
 	if Engine.time_scale >= 0.99:
 		Engine.time_scale = SPOTTED_SCALE
 		get_tree().create_timer(0.6, true, false, true).timeout.connect(func():
 			if is_equal_approx(Engine.time_scale, SPOTTED_SCALE):
 				Engine.time_scale = 1.0)
-	# Dos perreros, uno de cada lado (con la flecha en el borde que avisa por dónde entran).
+	# Salta de todo: dos perreros (uno de cada lado, con la flecha en el borde que avisa por dónde entran),
+	# un perro de las jaulas del fondo y, un toque después, un perro bravo de frente.
 	for from_right in [false, true]:
-		var runner = RUNNER.instantiate()
-		runner.kind = "perrero"
-		runner.from_right = from_right
-		runner.speed = 115.0
-		runner.color = Color(0.35, 0.45, 0.35, 1)
-		runner.trigger_x = -INF
-		get_parent().add_child(runner)
+		_spawn_runner("perrero", from_right, 115.0, Color(0.35, 0.45, 0.35, 1))
+	var cage = BACK.instantiate()
+	cage.kind = "perro_jaula"
+	cage.color = Color(0.48, 0.35, 0.23, 1)
+	cage.trigger_x = -INF
+	cage.position = Vector2(dog.global_position.x + 95.0 - get_parent().global_position.x, position.y)
+	get_parent().add_child(cage)
+	await get_tree().create_timer(1.2, false).timeout
+	if alarmed and is_instance_valid(dog) and dog.is_alive():
+		_spawn_runner("perro_bravo", true, 110.0, Color(0.4, 0.3, 0.25, 1))
+
+
+func _spawn_runner(kind: String, from_right: bool, speed: float, color: Color) -> void:
+	var runner = RUNNER.instantiate()
+	runner.kind = kind
+	runner.from_right = from_right
+	runner.speed = speed
+	runner.color = color
+	runner.trigger_x = -INF
+	get_parent().add_child(runner)
 
 
 func _draw() -> void:
@@ -151,7 +180,7 @@ func _draw_spotted(lamp: Vector2) -> void:
 	# bordes visibles de la pantalla, en coordenadas del reflector
 	var view := get_viewport().get_canvas_transform().affine_inverse() * get_viewport().get_visible_rect()
 	var y := -20.0
-	for edge_x in [view.position.x + 6.0, view.end.x - 6.0]:
+	for edge_x in ([] if catch_on_sight else [view.position.x + 6.0, view.end.x - 6.0]):
 		var target := Vector2(edge_x - global_position.x, y)
 		var dashes := 14
 		for i in dashes:

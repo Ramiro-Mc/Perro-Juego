@@ -1,6 +1,6 @@
 class_name PauseMenu
 extends CanvasLayer
-## Pausa (Esc): seguir, reiniciar, elegir nivel, controles y volumen. Esc de nuevo sigue jugando.
+## Pausa (Esc): seguir, reiniciar, elegir nivel, controles y volumen. Esc de nuevo, o un clic afuera del cuadro, sigue jugando.
 ## La agrega level.gd. Mientras está abierta, el árbol queda en pausa y la mano suelta lo que tenía.
 
 const CONTROL_NAMES := {"normal": "Teclado + mouse", "mouse": "Solo mouse (gestos)", "combo": "Teclado con combinaciones"}
@@ -17,6 +17,10 @@ func _ready() -> void:
 	var shade := ColorRect.new()
 	shade.color = Color(0, 0, 0, 0.55)
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	# un clic afuera del cuadro cierra la pausa
+	shade.gui_input.connect(func(event):
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			close())
 	add_child(shade)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)

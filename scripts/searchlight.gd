@@ -1,6 +1,6 @@
 extends Node2D
 ## Reflector de la perrera: su luz barre el piso. Si ilumina al perrito, suena la alarma
-## y sale un perrero de frente.
+## y salen dos perreros, uno de cada lado.
 ## Solución (MOUSE, "cover"): poner el cursor encima del reflector para taparlo con la mano. Solo uno por vez,
 ## y hay varios seguidos: aunque esté tapado se ve adónde apunta, así elegís cuál tapar y cuándo.
 ## Congelar también los frena.
@@ -10,8 +10,6 @@ extends Node2D
 ## Segundos de una pasada de ida y vuelta.
 @export var period := 4.0
 @export var phase := 0.0
-## Por dónde entra el perrero cuando suena la alarma (de frente).
-@export var alarm_from_right := true
 ## Cuánto tiempo tiene que estar iluminado el perrito para que suene la alarma.
 @export var notice_time := 0.25
 @export var lamp_height := 120.0
@@ -88,14 +86,15 @@ func _alarm(dog: Node2D) -> void:
 	alarmed = true
 	_flash = 1.0
 	GameManager.play_sound("alarm")
-	# Un solo perrero, que viene de frente: el error se castiga, pero sin efecto bola de nieve.
-	var runner = RUNNER.instantiate()
-	runner.kind = "perrero"
-	runner.from_right = alarm_from_right
-	runner.speed = 105.0
-	runner.color = Color(0.35, 0.45, 0.35, 1)
-	runner.trigger_x = -INF
-	get_parent().add_child(runner)
+	# Dos perreros, uno de cada lado (con la flecha en el borde que avisa por dónde entran).
+	for from_right in [false, true]:
+		var runner = RUNNER.instantiate()
+		runner.kind = "perrero"
+		runner.from_right = from_right
+		runner.speed = 115.0
+		runner.color = Color(0.35, 0.45, 0.35, 1)
+		runner.trigger_x = -INF
+		get_parent().add_child(runner)
 
 
 func _draw() -> void:

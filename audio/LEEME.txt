@@ -40,3 +40,5 @@ Nuevos en la versión 6:
 hail_zap         se deshace una piedra de granizo con un clic
 combo_key        tecla correcta de una combinación
 tutorial         aparece la explicación de un control nuevo (el tiempo se pone lento)
+- van_hit: la camioneta recibe un golpe (bici, maceta o granizo)
+- checkpoint: el perrito pasa una banderita de punto de control

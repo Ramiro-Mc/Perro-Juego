@@ -95,6 +95,7 @@ func _process(delta: float) -> void:
 	_update_near_miss()
 	_update_tutorial()
 	_ring_flash = maxf(_ring_flash - delta, 0.0)
+	_update_hints(delta / maxf(Engine.time_scale, 0.01))
 	for effect in _effects:
 		effect["age"] += delta
 	_effects = _effects.filter(func(e): return e["age"] < 0.5)
@@ -440,6 +441,12 @@ func _mouse_release(world: Vector2) -> void:
 		_bridge_pit = null
 
 
+## Suelta lo que tiene agarrado (lo usa lo que cae para soltarse solo cuando ya está lejos).
+func drop_held() -> void:
+	if _held:
+		_release_held.call_deferred()
+
+
 func _release_held() -> void:
 	if is_instance_valid(_held):
 		_held.release(_pointer_velocity)
@@ -488,7 +495,7 @@ const TUTORIAL := {
 	"catch": ["CLIC", "Agarralo en el aire y tiralo lejos del perrito"],
 	"bridge": ["CLIC", "Arrastrá de un borde del pozo al otro"],
 	"light": ["CLIC", "Mové el mouse: es tu linterna"],
-	"pet": ["CLIC", "Se asustó: pasale el mouse por encima para calmarlo"],
+	"pet": ["CLIC", "Se asustó (por un trueno o por muchos poderes seguidos).\nPasale el mouse por encima para calmarlo"],
 	"cover": ["CLIC", "Poné el mouse sobre el reflector para taparlo"],
 	"cloud": ["CLIC", "Hacé clic en las piedras que le van a pegar"],
 	"bone": ["CLIC", "¡Huesito! Arrastralo hasta el perrito antes de que se vaya"],
@@ -633,30 +640,83 @@ func _draw_tutorial() -> void:
 	if tutorial_power == "" or not is_instance_valid(_tutorial_target):
 		return
 	var info := tutorial_info(tutorial_power)
-	var anchor := to_local(_tutorial_anchor())
+	_draw_callout(_tutorial_anchor(), info[1], info[0], tutorial_power)
+
+
+# ------------------------------------------------------------------ avisos (sin cámara lenta)
+# Cosas que conviene saber pero no se aprenden apretando algo: se muestran una vez por partida, un ratito.
+
+const HINT_TIME := 4.0
+var _hint_text := ""
+var _hint_target: Node2D = null
+var _hint_left := 0.0
+
+
+func _show_hint(id: String, text: String, target: Node2D) -> void:
+	if GameManager.learned.has(id) or tutorial_power != "":
+		return
+	GameManager.learned[id] = true
+	_hint_text = text
+	_hint_target = target
+	_hint_left = HINT_TIME
+	GameManager.play_sound("tutorial")
+
+
+func _update_hints(real_delta: float) -> void:
+	if _hint_left > 0.0:
+		_hint_left -= real_delta
+		if _hint_left <= 0.0 or not is_instance_valid(_hint_target):
+			_hint_text = ""
+		return
+	if dog == null or not dog.is_alive():
+		return
+	if dog._nervous > 0.0 and not dog.is_scared():
+		_show_hint("hint_nervous", "?! = está nervioso: usaste muchos poderes seguidos.\nSi seguís, se asusta", dog)
+	for threat in get_tree().get_nodes_in_group("threats"):
+		if threat.has_method("hit_by_hail") and threat.active and dog.global_position.x - threat.global_position.x < 230.0:
+			_show_hint("hint_van", "La camioneta no se empuja. Empujale bicis encima,\ntirale macetas o dejá que le pegue el granizo", threat)
+	if is_instance_valid(_held) and not _held is Threat:
+		_show_hint("hint_bone", "Con el huesito en la mano, el perrito\nlo huele y apura el paso", dog)
+
+
+func _draw_hint() -> void:
+	if _hint_text == "" or not is_instance_valid(_hint_target):
+		return
+	var anchor: Vector2 = _hint_target.global_position + Vector2(0, -45)
+	if _hint_target.has_method("visual_position"):
+		anchor = _hint_target.visual_position()
+	_draw_callout(anchor, _hint_text, "?!")
+
+
+## Cartelito con una línea que apunta a algo del mundo y una tecla arriba.
+func _draw_callout(anchor_world: Vector2, text: String, key: String, push_side := "") -> void:
+	var anchor := to_local(anchor_world)
 	var canvas := get_viewport().get_canvas_transform()
 	# que el cartel no se salga de la pantalla
-	var screen := canvas * (_tutorial_anchor() + Vector2(0, -58))
+	var screen := canvas * (anchor_world + Vector2(0, -58))
 	var font := ThemeDB.fallback_font
-	var text: String = info[1]
-	var size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11)
+	var lines := text.split("\n")
+	var size := Vector2.ZERO
+	for line in lines:
+		size.x = maxf(size.x, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x)
 	var half := (size.x / 2.0 + 12.0) * canvas.get_scale().x
 	screen.x = clampf(screen.x, half, get_viewport_rect().size.x - half)
 	screen.y = clampf(screen.y, 70.0, get_viewport_rect().size.y - 40.0)
 	var box_center := to_local(canvas.affine_inverse() * screen)
-	var rect := Rect2(box_center + Vector2(-size.x / 2.0 - 8, 8), Vector2(size.x + 16, 18))
+	var rect := Rect2(box_center + Vector2(-size.x / 2.0 - 8, 8), Vector2(size.x + 16, 6 + 14 * lines.size()))
 	# celeste: el dorado queda solo para "al límite"
 	draw_line(anchor, box_center + Vector2(0, 26), Color(TUTORIAL_COLOR, 0.8), 1.5)
 	draw_circle(anchor, 4.0 + 1.5 * sin(Time.get_ticks_msec() / 120.0), TUTORIAL_COLOR)
 	draw_rect(rect, Color(0.08, 0.08, 0.12, 0.9))
 	draw_rect(rect, TUTORIAL_COLOR, false, 1.5)
-	draw_string(font, rect.position + Vector2(8, 14), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color.WHITE)
+	for i in lines.size():
+		draw_string(font, rect.position + Vector2(8, 14 + 14 * i), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color.WHITE)
 	# la tecla se "aprieta" sola, para que se entienda sin leer
 	var pressed := fmod(Time.get_ticks_msec() / 1000.0, 0.8) < 0.25
 	var key_pos := box_center + Vector2(0, -12 + (3 if pressed else 0))
-	KeyCap.draw_key(self, key_pos, info[0], 24.0 * (0.92 if pressed else 1.0), 1.0, false)
-	if SWIPE_DIRECTIONS.has(tutorial_power):
-		_draw_push_arrow(key_pos + SWIPE_DIRECTIONS[tutorial_power] * 8.0, tutorial_power, true, false)
+	KeyCap.draw_key(self, key_pos, key, 24.0 * (0.92 if pressed else 1.0), 1.0, false)
+	if push_side != "" and SWIPE_DIRECTIONS.has(push_side):
+		_draw_push_arrow(key_pos + SWIPE_DIRECTIONS[push_side] * 8.0, push_side, true, false)
 
 
 # ------------------------------------------------------------------ cámara lenta de "casi"
@@ -763,6 +823,7 @@ func _draw() -> void:
 		for p in [Vector2(-11, 2), Vector2(-4, -5), Vector2(6, -4), Vector2(13, 2), Vector2(0, 4)]:
 			draw_circle(c + p, 8.0, Color(1, 1, 1, 0.9))
 	_draw_tutorial()
+	_draw_hint()
 	# Efectos de la mano
 	for effect in _effects:
 		var age: float = effect["age"]

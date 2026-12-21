@@ -2,7 +2,8 @@ extends Node2D
 ## Script de cada nivel (vista de costado).
 ## Nodos: Background, World (Start, perrito, amenazas, huesitos, granizo, meta), Camera2D, God, HUD.
 ## El perrito camina hacia la derecha; la cámara lo sigue dejándolo un poco a la izquierda del centro.
-## Si el perrito se lastima: cámara lenta y el tiempo vuelve unos segundos para atrás (como un punto de control).
+## El nivel está dividido en secciones por puntos de control (banderitas, scenes/objects/checkpoint.tscn).
+## Si el perrito se lastima: cámara lenta y el tiempo vuelve para atrás hasta el último punto de control.
 
 @export var level_name := "El parque"
 @export_multiline var intro_text := ""
@@ -28,10 +29,8 @@ extends Node2D
 ## Cámara lenta al lastimarse: cuánto dura (en segundos reales) y qué tan lento.
 @export var slowmo_time := 0.9
 @export var slowmo_scale := 0.2
-## Cuántos segundos de juego vuelve para atrás el rebobinado al lastimarse.
-@export var checkpoint_seconds := 5.0
-## Cuánto tarda (en segundos reales) la animación de rebobinar.
-@export var rewind_time := 1.4
+## Cuánto tarda (en segundos reales) la animación de rebobinar hasta el punto de control.
+@export var rewind_time := 1.8
 
 @onready var dog = $World/Dog
 @onready var goal = $World/Goal
@@ -48,6 +47,8 @@ var _rewinding := false
 ## Huesitos de este intento (los 3 se agarran en el aire).
 var bones := [false, false, false]
 var _shake := 0.0
+## Foto (en _history) del último punto de control. 0 = el principio del nivel.
+var _checkpoint_index := 0
 var _lightning_timer := 10.0  # el primer rayo tarda un poco: al empezar ya hay mucho para aprender
 var _lightning := 0.0  # 1 = recién cayó el rayo, baja hasta 0
 var _thunder_in := -1.0
@@ -72,6 +73,8 @@ func _ready() -> void:
 	for bone in get_tree().get_nodes_in_group("bones"):
 		var i: int = bone.index
 		bone.collected.connect(func(): bones[i] = true; _update_bones(); hud.show_message("¡Huesito %d de 3!" % (i + 1), 1.2))
+	for checkpoint in get_tree().get_nodes_in_group("checkpoints"):
+		checkpoint.reached.connect(_on_checkpoint)
 	_update_bones()
 	_update_camera()
 	camera.reset_smoothing()
@@ -159,7 +162,11 @@ func _update_camera() -> void:
 		camera.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * 2.5 * (_shake / 0.15)
 	else:
 		camera.offset = Vector2.ZERO
-	hud.set_progress(inverse_lerp($World/Start.position.x, dog.goal_x, dog.position.x))
+	var start_x: float = $World/Start.position.x
+	var marks := []
+	for checkpoint in get_tree().get_nodes_in_group("checkpoints"):
+		marks.append([inverse_lerp(start_x, dog.goal_x, checkpoint.position.x), checkpoint.taken])
+	hud.set_progress(inverse_lerp(start_x, dog.goal_x, dog.position.x), marks)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -204,8 +211,7 @@ func _rewind() -> void:
 	for node in get_tree().get_nodes_in_group("rewindable"):
 		node.set_physics_process(false)
 		node.set_process(false)
-	var back := int(checkpoint_seconds * 60.0 / RECORD_EVERY)
-	var target := maxi(0, _history.size() - 1 - back)
+	var target := clampi(_checkpoint_index, 0, maxi(0, _history.size() - 1))
 	var frames := maxi(1, int(rewind_time * 60.0))
 	var step := maxf(1.0, (_history.size() - 1 - target) / float(frames))
 	var index := float(_history.size() - 1)
@@ -221,6 +227,13 @@ func _rewind() -> void:
 
 
 var _rewind_target_frame := {}
+
+
+## El perrito pasó una banderita: desde acá se reintenta si se lastima.
+func _on_checkpoint() -> void:
+	_history.append(_snapshot())
+	_checkpoint_index = _history.size() - 1
+	hud.show_message("¡Punto de control!", 1.2)
 
 
 ## Sigue el juego desde el punto al que se rebobinó.
@@ -242,7 +255,7 @@ func _resume() -> void:
 		bones[bone.index] = bone.state == bone.State.COLLECTED
 	_update_bones()
 	hud.set_rewinding(false)
-	hud.show_message("¡Otra vez!", 1.0)
+	hud.show_message("¡Otra vez desde el punto de control!" if _checkpoint_index > 0 else "¡Otra vez!", 1.2)
 	_rewinding = false
 	_finished = false
 	god.enabled = true

@@ -242,7 +242,7 @@ var _progress: Control
 
 
 ## Barra de avance del nivel (abajo): así al rebobinar se ve cuánto se perdió.
-func set_progress(amount: float) -> void:
+func set_progress(amount: float, marks: Array = []) -> void:
 	if _progress == null:
 		_progress = Control.new()
 		_progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -252,7 +252,11 @@ func set_progress(amount: float) -> void:
 			var v: float = _progress.get_meta("v", 0.0)
 			_progress.draw_rect(Rect2(Vector2.ZERO, _progress.size), Color(0, 0, 0, 0.45))
 			_progress.draw_rect(Rect2(Vector2(1, 1), Vector2((_progress.size.x - 2) * v, _progress.size.y - 2)), Color(1, 0.85, 0.35, 0.9))
+			for mark in _progress.get_meta("marks", []):
+				var x: float = (_progress.size.x - 2) * float(mark[0]) + 1
+				_progress.draw_line(Vector2(x, -3), Vector2(x, _progress.size.y + 1), Color(1, 0.8, 0.25) if mark[1] else Color(1, 1, 1, 0.7), 2.0)
 			_progress.draw_circle(Vector2(_progress.size.x - 2, 3), 4.0, Color(1, 1, 1, 0.9)))
 		add_child(_progress)
 	_progress.set_meta("v", clampf(amount, 0.0, 1.0))
+	_progress.set_meta("marks", marks)
 	_progress.queue_redraw()

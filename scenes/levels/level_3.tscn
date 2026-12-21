@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scripts/level.gd" id="level"]
 [ext_resource type="Script" path="res://scripts/background.gd" id="bg"]
@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/playground.tscn" id="play"]
 [ext_resource type="PackedScene" path="res://scenes/objects/searchlight.tscn" id="light"]
 [ext_resource type="PackedScene" path="res://scenes/objects/van.tscn" id="van"]
+[ext_resource type="PackedScene" path="res://scenes/objects/checkpoint.tscn" id="check"]
 
 [node name="Level_3" type="Node2D"]
 script = ExtResource("level")
@@ -122,6 +123,12 @@ color = Color(0.35, 0.45, 0.35, 1)
 position = Vector2(3170, 300)
 period = 2.4
 phase = 0.65
+
+[node name="Check1" parent="World" instance=ExtResource("check")]
+position = Vector2(1720, 300)
+
+[node name="Check2" parent="World" instance=ExtResource("check")]
+position = Vector2(2470, 300)
 
 [node name="Bone1" parent="World" instance=ExtResource("bone")]
 trigger_x = 1250.0

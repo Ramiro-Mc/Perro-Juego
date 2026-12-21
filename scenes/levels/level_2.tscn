@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scripts/level.gd" id="level"]
 [ext_resource type="Script" path="res://scripts/background.gd" id="bg"]
@@ -15,11 +15,13 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/playground.tscn" id="play"]
 [ext_resource type="PackedScene" path="res://scenes/objects/searchlight.tscn" id="light"]
 [ext_resource type="PackedScene" path="res://scenes/objects/van.tscn" id="van"]
+[ext_resource type="PackedScene" path="res://scenes/objects/checkpoint.tscn" id="check"]
 
 [node name="Level_2" type="Node2D"]
 script = ExtResource("level")
 level_name = "La ciudad"
-intro_text = "Noche de tormenta. Hay una caja de cartón en la esquina: perfecta para dormir."
+intro_text = "Noche de tormenta. Hay una caja de cartón en la esquina: perfecta para dormir.
+Ojo: los truenos lo asustan, y usar muchos poderes seguidos también."
 powers = Array[String](["left", "right", "back", "hold", "freeze", "catch", "bridge", "light", "pet"])
 new_powers = Array[String](["freeze", "bridge", "light", "pet"])
 dark = true
@@ -122,6 +124,12 @@ position = Vector2(3150, 300)
 trigger_x = 3060.0
 approach_time = 2.0
 color = Color(0.95, 0.75, 0.2, 1)
+
+[node name="Check1" parent="World" instance=ExtResource("check")]
+position = Vector2(1300, 300)
+
+[node name="Check2" parent="World" instance=ExtResource("check")]
+position = Vector2(2230, 300)
 
 [node name="Bone1" parent="World" instance=ExtResource("bone")]
 trigger_x = 900.0

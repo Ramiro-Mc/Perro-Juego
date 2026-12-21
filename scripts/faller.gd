@@ -69,11 +69,23 @@ func can_grab(world_pos: Vector2) -> bool:
 
 func grab() -> void:
 	state = State.HELD
+	_held_time = 0.0
 	GameManager.play_sound("grab")
+
+
+## Si lo llevás lejos del perrito, se suelta solo y sale volando: así la mano queda libre enseguida.
+@export var auto_throw_distance := 95.0
+var _held_time := 0.0
 
 
 func hold_at(world_pos: Vector2) -> void:
 	_air_offset = world_pos - global_position
+	_held_time += get_physics_process_delta_time()
+	var dog := get_dog()
+	if dog and _held_time > 0.12 and absf(global_position.x + _air_offset.x - dog.global_position.x) > auto_throw_distance:
+		var god := get_tree().get_first_node_in_group("god")
+		if god:
+			god.drop_held()
 
 
 func release(throw_velocity: Vector2) -> void:
@@ -89,6 +101,10 @@ func release(throw_velocity: Vector2) -> void:
 		state = State.THROWN
 		_velocity = throw_velocity.limit_length(900.0) + Vector2(0, -80)
 		GameManager.play_sound("throw")
+
+
+func blocks_checkpoint(dog: Node2D) -> bool:
+	return super(dog) and (state == State.FALLING or state == State.HELD)
 
 
 func after_rewind() -> void:

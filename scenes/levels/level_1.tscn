@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scripts/level.gd" id="level"]
 [ext_resource type="Script" path="res://scripts/background.gd" id="bg"]
@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/playground.tscn" id="play"]
 [ext_resource type="PackedScene" path="res://scenes/objects/searchlight.tscn" id="light"]
 [ext_resource type="PackedScene" path="res://scenes/objects/van.tscn" id="van"]
+[ext_resource type="PackedScene" path="res://scenes/objects/checkpoint.tscn" id="check"]
 
 [node name="Level_1" type="Node2D"]
 script = ExtResource("level")
@@ -127,6 +128,12 @@ index = 2
 life = 2.3
 spawn_offset = Vector2(230, -115)
 drift = Vector2(-15, -12)
+
+[node name="Check1" parent="World" instance=ExtResource("check")]
+position = Vector2(1170, 300)
+
+[node name="Check2" parent="World" instance=ExtResource("check")]
+position = Vector2(2300, 300)
 
 [node name="Goal" parent="World" instance=ExtResource("goal")]
 position = Vector2(3100, 300)

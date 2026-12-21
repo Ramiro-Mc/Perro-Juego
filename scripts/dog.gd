@@ -107,7 +107,21 @@ func calm() -> void:
 
 ## Velocidad a la que camina ahora (más rápido si está asustado).
 func current_speed() -> float:
-	return walk_speed * (scared_speed_multiplier if is_scared() else 1.0)
+	var speed := walk_speed * (scared_speed_multiplier if is_scared() else 1.0)
+	if _bone_held():
+		speed *= bone_speed_multiplier  # lo huele y apura el paso
+	return speed
+
+
+## Cuánto apura el paso mientras le traen un huesito: agarrar huesitos tiene su riesgo.
+@export var bone_speed_multiplier := 1.3
+
+
+func _bone_held() -> bool:
+	for bone in get_tree().get_nodes_in_group("bones"):
+		if bone.state == bone.State.HELD:
+			return true
+	return false
 
 
 ## Frena al perrito un rato (por ejemplo, si el dios silba). Después sigue solo.

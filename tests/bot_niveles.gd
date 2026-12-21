@@ -20,6 +20,10 @@ var _scared_logged := false
 var _bones_logged := {}
 var _died_near := {}
 var _last_tut := ""
+var _cp_logged := {}
+var _van_dizzy := 0.0
+var _van_min := INF
+var _van_log := 0.0
 var _last_alive_x := 0.0
 
 func _ready() -> void:
@@ -157,8 +161,9 @@ func _play(god, scene) -> void:
 				if h.is_active(): hail.append(h.name)
 			print("[%.1f] MUERTE x=%.0f cerca: %s granizo: %s" % [_t, dog.global_position.x, near, hail])
 			for t in get_tree().get_nodes_in_group("threats"):
-				if t.active and absf(t.global_position.x - dog.global_position.x) < 150:
+				if t.active and absf(t.global_position.x - dog.global_position.x) < 300:
 					_died_near[t.name] = true
+			_bridged.clear()  # después de rebobinar, los puentes pueden no estar
 		return
 	_dead_logged = false
 	var aim: Vector2 = dog.global_position + Vector2(0, -40)  # por defecto: nube/linterna sobre el perrito
@@ -191,6 +196,19 @@ func _play(god, scene) -> void:
 					_release(god, target)
 					_held = null
 			return
+	for c in get_tree().get_nodes_in_group("checkpoints"):
+		if c.taken and not _cp_logged.has(c.name):
+			_cp_logged[c.name] = true
+			print("[%.1f] punto de control %s en x=%.0f" % [_t, c.name, dog.global_position.x])
+	for v in get_tree().get_nodes_in_group("hail_targets"):
+		if v._dizzy > _van_dizzy + 0.05:
+			print("[%.1f] camioneta golpeada (distancia al perro %.0f)" % [_t, dog.global_position.x - v.global_position.x])
+		_van_dizzy = v._dizzy
+		if v.active and not v.retired:
+			_van_min = minf(_van_min, dog.global_position.x - v.global_position.x)
+			if _t >= _van_log:
+				_van_log = _t + 10.0
+				print("[%.1f] camioneta: distancia mínima hasta ahora %.0f" % [_t, _van_min])
 	if god.tutorial_power != _last_tut:
 		print("[%.1f] enseñanza: '%s' x=%.0f" % [_t, god.tutorial_power, dog.global_position.x])
 		_last_tut = god.tutorial_power

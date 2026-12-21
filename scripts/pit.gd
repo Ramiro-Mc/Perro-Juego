@@ -60,6 +60,10 @@ func about_to_hit(dog_position: Vector2) -> bool:
 	return not bridged and dog_position.x > left_edge().x - 40.0 and dog_position.x < left_edge().x
 
 
+func blocks_checkpoint(dog: Node2D) -> bool:
+	return super(dog) and not bridged and global_position.x > dog.global_position.x
+
+
 func in_reach(dog_position: Vector2, reach: float) -> bool:
 	return not bridged and global_position.x - dog_position.x < reach * 1.6 and global_position.x > dog_position.x - width
 

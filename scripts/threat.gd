@@ -110,7 +110,12 @@ func retire() -> void:
 	set_deferred("monitoring", false)
 
 
-## Después de rebobinar unos segundos (lo llama el nivel).
+## true si esta amenaza está por lastimar al perrito (entonces todavía no se guarda el punto de control).
+func blocks_checkpoint(dog: Node2D) -> bool:
+	return active and visible and not retired and not pushed and absf(global_position.x - dog.global_position.x) < 260.0
+
+
+## Después de rebobinar (lo llama el nivel).
 func after_rewind() -> void:
 	monitoring = not retired
 

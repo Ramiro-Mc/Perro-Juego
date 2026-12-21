@@ -22,7 +22,11 @@ var alarmed := false
 var _clock := 0.0
 var _seen := 0.0
 var _flash := 0.0
-var rewind_props: Array[String] = ["frozen", "covered", "alarmed", "_clock", "_seen", "_flash"]
+## Segundos que quedan del aviso "¡TE VIERON!" con las líneas hacia los bordes por donde entran los perreros.
+var _spotted := 0.0
+var rewind_props: Array[String] = ["frozen", "covered", "alarmed", "_clock", "_seen", "_flash", "_spotted"]
+const SPOTTED_TIME := 1.8
+const SPOTTED_SCALE := 0.12
 
 
 func _ready() -> void:
@@ -68,12 +72,15 @@ func time_to_hit(dog_x: float, speed: float) -> float:
 
 func _physics_process(delta: float) -> void:
 	_flash = maxf(0.0, _flash - delta)
+	if _spotted > 0.0:
+		_spotted = maxf(0.0, _spotted - delta / maxf(Engine.time_scale, 0.01))
 	var dog := get_tree().get_first_node_in_group("dog")
 	var god := get_tree().get_first_node_in_group("god")
 	covered = god != null and god.covers_light(lamp_position())
 	if not frozen:
 		_clock += delta
-	if dog and dog.is_alive() and dog.goal_x - dog.global_position.x > 20.0 and not covered and not alarmed and absf(dog.global_position.x - spot_x()) < 22.0:
+	# congelado no ve (así, cuando hay dos reflectores juntos, Espacio salva al que no podés tapar)
+	if dog and dog.is_alive() and not frozen and dog.goal_x - dog.global_position.x > 20.0 and not covered and not alarmed and absf(dog.global_position.x - spot_x()) < 22.0:
 		_seen += delta
 		if _seen >= notice_time:
 			_alarm(dog)
@@ -85,7 +92,18 @@ func _physics_process(delta: float) -> void:
 func _alarm(dog: Node2D) -> void:
 	alarmed = true
 	_flash = 1.0
+	_spotted = SPOTTED_TIME
 	GameManager.play_sound("alarm")
+	# Que se entienda la causa: el tiempo se frena un momento, "¡TE VIERON!" sobre la lámpara,
+	# líneas hasta los bordes por donde entran, y la primera vez un aviso que lo explica.
+	var god := get_tree().get_first_node_in_group("god")
+	if god:
+		god._show_hint("hint_light", "Si la luz toca al perrito, llama a los perreros.\nTapala con el mouse o congelala", self)
+	if Engine.time_scale >= 0.99:
+		Engine.time_scale = SPOTTED_SCALE
+		get_tree().create_timer(0.6, true, false, true).timeout.connect(func():
+			if is_equal_approx(Engine.time_scale, SPOTTED_SCALE):
+				Engine.time_scale = 1.0)
 	# Dos perreros, uno de cada lado (con la flecha en el borde que avisa por dónde entran).
 	for from_right in [false, true]:
 		var runner = RUNNER.instantiate()
@@ -99,6 +117,8 @@ func _alarm(dog: Node2D) -> void:
 
 func _draw() -> void:
 	var lamp := Vector2(0, -lamp_height)
+	if _spotted > 0.0:
+		_draw_spotted(lamp)
 	var spot := Vector2(spot_x() - global_position.x, 0)
 	# poste y lámpara
 	draw_line(Vector2(0, 0), lamp + Vector2(0, 10), Color("555560"), 4.0)
@@ -124,3 +144,26 @@ func _draw() -> void:
 	draw_circle(lamp + Vector2(0, 6), 5.0, Color(1, 1, 0.8) if not alarmed else Color(1, 0.3, 0.2))
 	if _flash > 0.0 and int(_flash * 10) % 2 == 0:
 		draw_string(ThemeDB.fallback_font, lamp + Vector2(-8, -14), "!!", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 0.3, 0.2))
+
+
+func _draw_spotted(lamp: Vector2) -> void:
+	var a := clampf(_spotted / 0.5, 0.0, 1.0)
+	# bordes visibles de la pantalla, en coordenadas del reflector
+	var view := get_viewport().get_canvas_transform().affine_inverse() * get_viewport().get_visible_rect()
+	var y := -20.0
+	for edge_x in [view.position.x + 6.0, view.end.x - 6.0]:
+		var target := Vector2(edge_x - global_position.x, y)
+		var dashes := 14
+		for i in dashes:
+			if i % 2 == 0:
+				draw_line(lamp.lerp(target, float(i) / dashes), lamp.lerp(target, float(i + 1) / dashes), Color(1, 0.3, 0.2, 0.8 * a), 3.0)
+		# flecha en el borde: de acá sale un perrero
+		var dir := signf(target.x - lamp.x)
+		draw_colored_polygon(PackedVector2Array([target + Vector2(-14 * dir, -10), target + Vector2(-14 * dir, 10), target]), Color(1, 0.3, 0.2, a))
+	var font := ThemeDB.fallback_font
+	var text := "¡TE VIERON!"
+	var size := 22
+	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var pos := lamp + Vector2(-w / 2.0, -26)
+	draw_string_outline(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 6, Color(0, 0, 0, a))
+	draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(1, 0.35, 0.25, a))

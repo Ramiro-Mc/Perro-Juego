@@ -490,10 +490,10 @@ const TUTORIAL := {
 	"left": ["A", "A: empujá lo que viene de la izquierda"],
 	"right": ["D", "D: empujá lo que viene de la derecha"],
 	"back": ["W", "W: mandalo de vuelta al fondo"],
-	"hold": ["CLIC", "Mantené el clic sobre la hamaca: se queda quieta"],
+	"hold": ["CLIC", "Mantené el clic sobre el juego: queda quieto\nhasta que soltás (aunque muevas el mouse)"],
 	"freeze": ["ESPACIO", "ESPACIO: congelá todo un momento"],
 	"catch": ["CLIC", "Agarralo en el aire y tiralo lejos del perrito"],
-	"bridge": ["CLIC", "Arrastrá de un borde del pozo al otro"],
+	"bridge": ["CLIC", "Mantené el clic en un borde del pozo\ny soltá en el otro borde"],
 	"light": ["CLIC", "Mové el mouse: es tu linterna"],
 	"pet": ["CLIC", "Se asustó (por un trueno o por muchos poderes seguidos).\nPasale el mouse por encima para calmarlo"],
 	"cover": ["CLIC", "Poné el mouse sobre el reflector para taparlo"],
@@ -640,7 +640,25 @@ func _draw_tutorial() -> void:
 	if tutorial_power == "" or not is_instance_valid(_tutorial_target):
 		return
 	var info := tutorial_info(tutorial_power)
+	if tutorial_power == "bridge" and _tutorial_target.has_method("left_edge"):
+		_draw_bridge_demo(_tutorial_target)
 	_draw_callout(_tutorial_anchor(), info[1], info[0], tutorial_power)
+
+
+## Enseñanza del puente: marca los dos bordes y una manito que arrastra de uno al otro.
+func _draw_bridge_demo(pit: Node2D) -> void:
+	var a := to_local(pit.left_edge())
+	var b := to_local(pit.right_edge())
+	var t := fmod(Time.get_ticks_msec() / 1400.0, 1.0)
+	for p in [a, b]:
+		draw_arc(p, 8.0 + 2.0 * sin(Time.get_ticks_msec() / 150.0), 0.0, TAU, 20, TUTORIAL_COLOR, 2.0)
+	var move := clampf((t - 0.15) / 0.6, 0.0, 1.0)
+	var hand := a.lerp(b, move)
+	if move > 0.0:
+		draw_line(a, hand, Color("a0703c"), 4.0)  # la tablita que se va armando
+	var skin := Color(1, 0.95, 0.75)
+	draw_circle(hand + Vector2(0, -10), 6.0, skin)
+	draw_circle(hand + Vector2(0, -3), 2.5, skin)  # dedo apretando
 
 
 # ------------------------------------------------------------------ avisos (sin cámara lenta)

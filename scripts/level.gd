@@ -57,9 +57,9 @@ var _thunder_in := -1.0
 func _ready() -> void:
 	dog.goal_x = goal.position.x + goal.sleep_offset
 	dog.sniff_enabled = random_sniff
-	# Al reintentar, el perrito se despierta enseguida.
-	if GameManager.retry:
-		dog.sleep_time_at_start = 0.3
+	# El texto del inicio queda según lo largo que sea, y el perrito duerme hasta que se va.
+	var intro_time := intro_seconds()
+	dog.sleep_time_at_start = intro_time + 0.2
 	dog.setup($World/Start.position.x, true)
 	dog.add_to_group("rewindable")
 	dog.died.connect(_on_dog_died)
@@ -79,10 +79,13 @@ func _ready() -> void:
 	_update_camera()
 	camera.reset_smoothing()
 	hud.set_level_name("Nivel %d: %s" % [GameManager.current_level + 1, level_name])
-	if GameManager.retry:
-		return
-	# Los controles ya no se explican con una tarjeta: el dios los enseña la primera vez que hacen falta.
-	hud.show_message(level_name + "\n" + intro_text, 3.0)
+	# Se muestra siempre al empezar o reiniciar el nivel (al volver a una banderita, no).
+	hud.show_message(level_name + "\n" + intro_text, intro_time)
+
+
+## Cuánto queda el texto del inicio: unas 14 letras por segundo, como mínimo 4 segundos.
+func intro_seconds() -> float:
+	return clampf((level_name.length() + intro_text.length()) / 16.0 + 1.5, 4.0, 10.0)
 
 
 func _physics_process(_delta: float) -> void:

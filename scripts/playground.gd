@@ -132,15 +132,9 @@ func _swing_seat(t: float) -> Vector2:
 
 
 func _seesaw_down(t: float) -> float:
-	# 0 = el lado de la derecha arriba, 1 = golpeando el piso (rápido al bajar, lento al subir)
-	var c := _cycle(t)
-	if c < 0.55:
-		return c / 0.55 * 0.3
-	if c < 0.65:
-		return 0.3 + (c - 0.55) / 0.1 * 0.7
-	if c < 0.8:
-		return 1.0
-	return 1.0 - (c - 0.8) / 0.2
+	# 0 = el lado de la derecha arriba, 1 = golpeando el piso. Se mueve SIEMPRE (nunca se queda quieto
+	# un rato): si pareciera quieto, el jugador creería que está frenado y en realidad golpea.
+	return 0.5 - 0.5 * cos(TAU * _cycle(t))
 
 
 func _carousel_angle(t: float) -> float:
@@ -170,7 +164,7 @@ func _draw() -> void:
 			var angle := lerpf(-0.32, 0.32, down)
 			draw_colored_polygon(PackedVector2Array([Vector2(-8, 0), Vector2(8, 0), Vector2(0, -22)]), metal)
 			var dir := Vector2(cos(angle), sin(angle))
-			draw_line(Vector2(0, -22) - dir * 46.0, Vector2(0, -22) + dir * 46.0, Color("e0a030"), 6.0)
+			draw_line(Vector2(0, -22) - dir * 46.0, Vector2(0, -22) + dir * 46.0, Color("9fc3e6") if _held else Color("e0a030"), 6.0)
 			_draw_ground_hint()
 		"calesita":
 			var a := _carousel_angle(t)
@@ -185,10 +179,27 @@ func _draw() -> void:
 				draw_line(Vector2(0, -40), Vector2(x, -40 + depth * 8.0), col, 3.0)
 				draw_rect(Rect2(Vector2(x - 7, -46 + depth * 8.0), Vector2(14, 12)), col)
 			_draw_ground_hint()
+	if _held:
+		_draw_held_hand()
+
+
+## La mano divina agarrando el juego: así se ve que está frenado (y que se mueve en cuanto soltás).
+func _draw_held_hand() -> void:
+	var c := Vector2(0, -112)
+	var skin := Color(1, 0.95, 0.75, 0.95)
+	draw_circle(c, 10.0, skin)
+	for i in 4:
+		draw_circle(c + Vector2(-7.5 + i * 5.0, 9.0), 3.2, skin)
+	draw_circle(c + Vector2(-11, 1), 3.2, skin)
+	# "pausa" adentro de la mano
+	draw_rect(Rect2(c + Vector2(-4, -4), Vector2(3, 8)), Color("3b6ea5"))
+	draw_rect(Rect2(c + Vector2(1, -4), Vector2(3, 8)), Color("3b6ea5"))
 
 
 ## Franja en el piso que marca dónde golpea: roja mientras se mueve, clara si está frenado.
 func _draw_ground_hint() -> void:
 	var zone: Array = ZONES[kind]
-	var c := Color(1, 1, 1, 0.15) if _held or _grace else Color(1, 0.2, 0.2, 0.45)
+	# roja y titilando mientras se mueve (golpea en cualquier momento), clara si está frenado
+	var pulse := 0.35 + 0.2 * sin(Time.get_ticks_msec() / 120.0)
+	var c := Color(1, 1, 1, 0.15) if _held or _grace else Color(1, 0.2, 0.2, pulse)
 	draw_rect(Rect2(zone[0] - zone[1] / 2.0, -3, zone[1], 5), c)

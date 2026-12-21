@@ -1,6 +1,7 @@
 extends Threat
 ## Amenaza que viene por la vereda desde la izquierda o la derecha.
-## kind (dibujo provisorio y sonido): "bici", "skate", "carrito", "perrero" (con red), "perro_bravo".
+## kind (dibujo provisorio y sonido): "bici", "skate", "carrito", "perrero" (con red), "perro_bravo",
+## "guardia" (guardia de la perrera haciendo su ronda con linterna: aparece aunque tapes los reflectores).
 ## Solución: empujarla con A (izquierda) o D (derecha) cuando entra al círculo, o congelar el tiempo.
 ## El perro bravo es duro: hay que empujarlo DOS veces (la primera solo lo hace retroceder).
 
@@ -11,7 +12,7 @@ extends Threat
 ## A qué distancia del perrito aparece (fuera de la pantalla).
 @export var spawn_distance := 320.0
 
-const SOUNDS := {"bici": "bike_bell", "skate": "skate_roll", "carrito": "cart_rattle", "perrero": "dogcatcher", "perro_bravo": "big_bark"}
+const SOUNDS := {"bici": "bike_bell", "skate": "skate_roll", "carrito": "cart_rattle", "perrero": "dogcatcher", "perro_bravo": "big_bark", "guardia": "dogcatcher"}
 
 var _velocity := Vector2.ZERO
 var _spin := 0.0
@@ -121,6 +122,17 @@ func _draw() -> void:
 			var tip := Vector2(26 * flip, -40)
 			draw_line(Vector2(6 * flip, -38), tip, Color("6b4b3a"), 2.0)
 			draw_arc(tip + Vector2(6 * flip, 6), 9.0, 0, TAU, 16, Color(0.9, 0.9, 0.9), 1.5)
+		"guardia":
+			draw_line(Vector2(-5, 0), Vector2(-2, -24), Color("22262e"), 4.0)
+			draw_line(Vector2(5, 0), Vector2(2, -24), Color("22262e"), 4.0)
+			draw_rect(Rect2(-9, -46, 18, 24), color)
+			draw_circle(Vector2(0, -52), 6.0, skin)
+			draw_rect(Rect2(-8, -60, 16, 4), Color("22262e"))  # gorra
+			draw_rect(Rect2(-3 * flip - 1, -60, 5 * flip, 2), Color("22262e"))  # visera
+			# linterna con su luz
+			var lamp := Vector2(12 * flip, -34)
+			draw_rect(Rect2(lamp - Vector2(3, 2), Vector2(7, 4)), Color("555555"))
+			draw_colored_polygon(PackedVector2Array([lamp, lamp + Vector2(40 * flip, 22), lamp + Vector2(40 * flip, 34)]), Color(1, 1, 0.7, 0.25))
 		"perro_bravo":
 			var fur := color
 			draw_rect(Rect2(-22, -30, 44, 18), fur)

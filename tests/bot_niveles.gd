@@ -271,13 +271,20 @@ func _play(god, scene) -> void:
 	# reflectores: tapar el que va a tocar al perrito más pronto
 	var best_light = null
 	var best_t := 2.0
+	var soon := 0
 	for light in get_tree().get_nodes_in_group("searchlights"):
 		if mode == "nocover" or not light.threatening():
 			continue
 		var th: float = light.time_to_hit(dog.global_position.x, dog.current_speed())
+		if th < 0.6 and not light.frozen:
+			soon += 1
 		if th < best_t:
 			best_t = th
 			best_light = light
+	# dos reflectores juntos: no se pueden tapar los dos, congelar
+	if soon >= 2 and god.freeze_left <= 0.0 and god.cooldowns["freeze"] <= 0.0:
+		print("[%.1f] congelo: dos reflectores juntos x=%.0f" % [_t, dog.global_position.x])
+		god.activate_freeze()
 	if best_light != null:
 		_set_pointer(god, best_light.lamp_position())
 		return

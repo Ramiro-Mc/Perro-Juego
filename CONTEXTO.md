@@ -92,7 +92,7 @@ No hay pantalla de controles. La primera vez que aparece algo que se resuelve co
 |---|---|---|---|
 | 1. El parque | **La plaza:** hamacas, sube y baja y calesita a ritmo fijo, que no se pueden empujar. Una franja roja en el piso marca dónde golpean. Hay que agarrarlos con el mouse para frenarlos mientras pasa. | Mano (A/D/W), frenar juegos, atrapar | Bajo un banco |
 | 2. La ciudad | **Noche de tormenta:** todo oscuro con una linterna chiquita. Los rayos iluminan todo un instante y los truenos asustan al perrito. | Congelar, puentes, linterna, acariciar | Caja de cartón |
-| 3. La perrera | **Reflectores:** grupos de 3 y 4 seguidos que barren el piso. Si la luz toca al perrito, sale un perrero de frente. Se tapa uno por vez con el mouse, y aunque esté tapado se ve adónde apunta. | Tapar reflectores | Agujero en el alambrado |
+| 3. La perrera | **Reflectores:** grupos de 3 y 4 seguidos que barren el piso. Si la luz toca al perrito, "¡TE VIERON!" y salen dos perreros, uno de cada borde. Se tapa uno por vez con el mouse, y aunque esté tapado se ve adónde apunta; donde hay dos juntos hay que congelar. Guardias de ronda y perros que se escapan de las jaulas del fondo. | Tapar reflectores | Agujero en el alambrado |
 | 4. El barrio | **Persecución + granizo:** la camioneta de la perrera lo sigue y se acerca de a poco. Además cae granizo lento en toda la pantalla, y hay que deshacer con clic solo las piedras que le van a pegar. | Granizo | Casa con la familia |
 
 **Amenazas:**
@@ -110,7 +110,10 @@ En cada nivel aparecen 3 huesitos flotando. Hay que agarrarlos con el mouse y ar
 - **Música a tempo (decidido, para más adelante):** que cosas del juego pasen al ritmo de la música, por ejemplo los juegos de la plaza al compás y los rayos en el golpe del bombo. Hace falta el BPM de cada tema, y que los músicos exporten cada tema en loop limpio, en .ogg, sin silencio al principio. Todavía no está implementado.
 - **Resolución:** el juego se arma sobre una grilla de 640 x 360 pero se dibuja a la resolución real de la pantalla (1080p, 1440p, 4K), y se adapta a cualquier forma de pantalla y al navegador (se ve un poco más de escenario en pantallas más anchas o más altas, sin bandas). Las ilustraciones de las slides van en 1920 x 1080.
 
-- **Camioneta del último nivel (sin confirmar):** la propuesta es que no se pueda empujar directamente. Para frenarla, hay que usar las otras amenazas en su contra: empujar bicis o carritos hacia atrás para que la choquen, soltarle macetas encima o dejar pasar granizo que le pegue. Hoy se empuja con A como cualquier amenaza.
+- **Plan v11 (feedback de amigos y auditoría), en partes.** La parte 1 está hecha (`v11_parte1`). Falta:
+  - **Parte 2:** juegos de la plaza distintos entre sí en el nivel 1, pausa cortita al empujar, prioridad del clic (gana lo más cerca del mouse), borrar código que no se usa, y el cursor que cambia según la acción (mano abierta, cerrada, acariciar, nube, tapar, tabla).
+  - **Parte 3:** pantalla para elegir nivel (huesitos, candados, progreso guardado también en web) y pantalla final de cada nivel (huesitos, vueltas a banderitas, tiempo, salvadas al límite; siguiente / repetir / menú).
+  - **Parte 4:** pausa con Esc (seguir, reiniciar, elegir nivel, controles, volumen) y volumen separado de música y efectos. La medalla por terminar sin volver a una banderita queda para más adelante.
 - **Elegir un esquema de controles** después de probar los 3 con gente.
 - **Testeo con personas:** hasta ahora todo se probó con un bot (`tests/bot_niveles.gd`, ver `tests/LEEME.md`). Hay que hacer que lo jueguen 2 o 3 personas sin explicarles nada y mirar dónde se traban. Así sabemos si la dificultad está bien.
 - **Cantidad de poderes:** son muchos para una jam. Se podrían fusionar algunos, por ejemplo linterna y acariciar.
@@ -174,8 +177,9 @@ El detalle completo está en `LEEME.md`, dentro del zip.
   - `v8_auditoria`: pase de la auditoría de gameplay: rebobinar 5 s en vez de reiniciar, empujar al límite no asusta, alarma con un solo perrero, aviso antes del susto, granizo que crece y el bot guardado como test.
   - `v9_checkpoints`: sobre la versión combinada: niveles divididos en secciones con puntos de control (banderitas), 2 perreros en la alarma, cartelitos que explican el susto, huesitos con riesgo (el perrito apura el paso mientras llevás uno), lo que cae se suelta solo al alejarlo, y la camioneta que no se empuja: se frena con bicis empujadas encima, macetas tiradas o granizo.
   - `v10_resolucion_slides`: se adapta a cualquier pantalla y al navegador, y las 11 ilustraciones de las slides a pantalla completa.
+  - `v11_parte1`: feedback de amigos, parte 1: texto del inicio más largo (y al reiniciar), sube y baja que se ve frenado de verdad, enseñanza de puentes con la mano, perrera sin autos (perros de las jaulas y guardias de ronda), dos tramos con reflectores dobles que se congelan, y "¡TE VIERON!" para que se entienda la alarma.
 
   Cada carpeta tiene `perrito_prototipo.zip` (el proyecto de Godot), `perrito_web.zip` (la versión web ya exportada), `LEEME.md` y `ASSETS.md`.
-- **La actual es la del repo (rama `main`), con v9 y v10 encima de la combinación.** La combinación junta `v8_auditoria` con la v8 de choripan22: los juegos de la plaza se frenan con clic sostenido (ya no se frena al perrito con S), siguen los 3 esquemas de control, empujar al vacío no gasta recarga, flechitas de dirección y el nivel 1 presenta los poderes de a uno.
+- **La actual es la del repo (rama `main`), con v9, v10 y v11 encima de la combinación.** La combinación junta `v8_auditoria` con la v8 de choripan22: los juegos de la plaza se frenan con clic sostenido (ya no se frena al perrito con S), siguen los 3 esquemas de control, empujar al vacío no gasta recarga, flechitas de dirección y el nivel 1 presenta los poderes de a uno.
 - **Versión web:** se sube `perrito_web.zip` a itch.io como juego HTML. La guía paso a paso está en `/mnt/project-files/guias/SUBIR_A_ITCH.md`. Para pasársela a alguien antes de la jam, la página puede quedar privada (Restricted, con contraseña o link secreto).
 - **Ojo:** si se manda solo el zip, el juego no anda con doble clic en `index.html`, porque el navegador bloquea los juegos web abiertos desde un archivo. Por eso conviene itch.io.

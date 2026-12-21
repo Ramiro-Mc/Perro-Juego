@@ -1,6 +1,7 @@
 extends Threat
 ## Amenaza que sale del fondo y cruza la vereda hacia la pantalla.
-## kind (dibujo provisorio): "auto", "pelota" o "carro" (carro de limpieza de la perrera).
+## kind (dibujo provisorio): "auto", "pelota", "carro" (carro de limpieza) o "perro_jaula"
+## (en la perrera: se abre una jaula del fondo y sale un perro corriendo hacia la vereda).
 ## Aviso: se ve chiquito al fondo con un "!" y va creciendo.
 ## Soluciones: empujarlo de vuelta al fondo (flecha arriba / W o clic) cuando está cerca,
 ## hacer que el perrito se siente (flecha abajo / S o clic en el perrito) para que pase adelante,
@@ -26,7 +27,7 @@ func _ready() -> void:
 
 func _on_activate(_dog: Node2D) -> void:
 	depth = 0.0
-	GameManager.play_sound({"auto": "car_horn", "pelota": "ball_bounce", "carro": "cart_rattle"}.get(kind, "car_horn"), -4.0)
+	GameManager.play_sound({"auto": "car_horn", "pelota": "ball_bounce", "carro": "cart_rattle", "perro_jaula": "big_bark"}.get(kind, "car_horn"), -4.0)
 
 
 func about_to_hit(dog_position: Vector2) -> bool:
@@ -97,6 +98,25 @@ func _draw() -> void:
 		var bounce := -absf(sin(depth * 14.0)) * 20.0 * s
 		draw_circle(Vector2(0, -10 * s + bounce), 10.0 * s, color)
 		draw_arc(Vector2(0, -10 * s + bounce), 10.0 * s, 0.3, 2.2, 12, Color.WHITE, 2.0 * s)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		return
+	if kind == "perro_jaula":
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		# la jaula del fondo, abierta
+		var cage := Vector2(0, -70)
+		draw_rect(Rect2(cage + Vector2(-16, -22), Vector2(32, 22)), Color("3a3f48"))
+		for i in 5:
+			draw_line(cage + Vector2(-14 + i * 7, -22), cage + Vector2(-14 + i * 7, 0), Color("9aa3ad"), 1.5)
+		draw_line(cage + Vector2(16, -22), cage + Vector2(26, -14), Color("9aa3ad"), 2.0)  # puerta abierta
+		draw_set_transform(o, 0.0, Vector2.ONE)
+		var fur := Color("7a5a3a")
+		var run := sin(depth * 30.0) * 3.0 * s
+		draw_rect(Rect2(-12 * s, -24 * s, 24 * s, 14 * s), fur)
+		draw_circle(Vector2(0, -28 * s), 9.0 * s, fur)  # cabeza de frente
+		draw_circle(Vector2(-4 * s, -30 * s), 1.8 * s, Color(1, 0.25, 0.2))
+		draw_circle(Vector2(4 * s, -30 * s), 1.8 * s, Color(1, 0.25, 0.2))
+		draw_line(Vector2(-8 * s, -10 * s), Vector2(-8 * s, run), fur.darkened(0.2), 3.0 * s)
+		draw_line(Vector2(8 * s, -10 * s), Vector2(8 * s, -run), fur.darkened(0.2), 3.0 * s)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		return
 	if kind == "carro":

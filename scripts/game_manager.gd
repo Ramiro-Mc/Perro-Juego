@@ -62,10 +62,15 @@ var run_returns := 0  # veces que volvió a una banderita
 var run_saves := 0  # empujones en el último instante (tecla dorada)
 
 var _music: AudioStreamPlayer
+## Volumen de 0 a 1, por separado para la música y los efectos (se guarda con el progreso).
+var music_volume := 0.8
+var sfx_volume := 0.8
 
 
 func _ready() -> void:
+	_setup_buses()
 	load_progress()
+	_apply_volumes()
 	_setup_input()
 	_start_music()
 
@@ -150,6 +155,8 @@ func save_progress() -> void:
 	for level in best:
 		cfg.set_value("marcas", str(level), best[level])
 	cfg.set_value("opciones", "controles", control_mode)
+	cfg.set_value("opciones", "volumen_musica", music_volume)
+	cfg.set_value("opciones", "volumen_efectos", sfx_volume)
 	cfg.save(SAVE_PATH)
 
 
@@ -166,6 +173,8 @@ func load_progress() -> void:
 	if cfg.has_section("marcas"):
 		for key in cfg.get_section_keys("marcas"):
 			best[int(key)] = cfg.get_value("marcas", key)
+	music_volume = clampf(cfg.get_value("opciones", "volumen_musica", music_volume), 0.0, 1.0)
+	sfx_volume = clampf(cfg.get_value("opciones", "volumen_efectos", sfx_volume), 0.0, 1.0)
 	var mode: String = cfg.get_value("opciones", "controles", control_mode)
 	if mode in CONTROL_MODES:
 		control_mode = mode
@@ -224,6 +233,7 @@ func play_sound(sound_name: String, volume_db := 0.0) -> void:
 	var player := AudioStreamPlayer.new()
 	player.stream = stream
 	player.volume_db = volume_db
+	player.bus = "Efectos"
 	add_child(player)
 	player.finished.connect(player.queue_free)
 	player.play()
@@ -244,9 +254,37 @@ func _start_music() -> void:
 	_music = AudioStreamPlayer.new()
 	_music.stream = stream
 	_music.volume_db = -8.0
+	_music.bus = "Musica"
 	add_child(_music)
 	_music.finished.connect(_music.play)  # loop
 	_music.play()
+
+
+## Dos buses de audio (además de Master): "Musica" y "Efectos", para tener volúmenes separados.
+func _setup_buses() -> void:
+	for bus_name in ["Musica", "Efectos"]:
+		if AudioServer.get_bus_index(bus_name) == -1:
+			AudioServer.add_bus()
+			var index := AudioServer.bus_count - 1
+			AudioServer.set_bus_name(index, bus_name)
+			AudioServer.set_bus_send(index, "Master")
+
+
+## volume: 0 a 1. Se aplica enseguida y se guarda.
+func set_volume(kind: String, volume: float) -> void:
+	if kind == "musica":
+		music_volume = clampf(volume, 0.0, 1.0)
+	else:
+		sfx_volume = clampf(volume, 0.0, 1.0)
+	_apply_volumes()
+	save_progress()
+
+
+func _apply_volumes() -> void:
+	for pair in [["Musica", music_volume], ["Efectos", sfx_volume]]:
+		var index := AudioServer.get_bus_index(pair[0])
+		AudioServer.set_bus_volume_db(index, linear_to_db(maxf(pair[1], 0.0001)))
+		AudioServer.set_bus_mute(index, pair[1] <= 0.01)
 
 
 ## Teclas del juego. Se crean por código para no tener que tocar la configuración del proyecto.

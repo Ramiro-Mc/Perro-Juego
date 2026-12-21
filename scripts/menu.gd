@@ -28,6 +28,11 @@ func _ready() -> void:
 	$Center/VBox.add_child(select)
 	$Center/VBox.move_child(select, $Center/VBox/PlayButton.get_index() + 1)
 	select.pressed.connect(GameManager.go_to_level_select)
+	# Volumen de música y efectos
+	var volume := VolumeControls.new(11)
+	volume.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	$Center/VBox.add_child(volume)
+	$Center/VBox.move_child(volume, $Center/VBox/CreditsButton.get_index())
 
 
 func _update_controls_button(button: Button) -> void:

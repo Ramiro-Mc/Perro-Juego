@@ -370,6 +370,21 @@ func _near_pit_edge(world: Vector2) -> bool:
 	return false
 
 
+## Al abrir la pausa: la mano suelta lo que tenía (el clic se va a soltar en el menú).
+func release_all() -> void:
+	if _held:
+		_release_held()
+	_bridge_from = null
+	_bridge_pit = null
+	_swipe_target = null
+
+
+## Al cerrar la pausa: vuelve a poner el cursor que corresponde.
+func refresh_cursor() -> void:
+	_cursor = ""
+	_update_cursor(pointer_world())
+
+
 func _exit_tree() -> void:
 	# fuera del nivel (menú, slides) vuelve la flecha normal
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE

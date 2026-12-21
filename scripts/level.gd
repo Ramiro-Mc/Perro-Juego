@@ -52,6 +52,7 @@ var _lightning := 0.0  # 1 = recién cayó el rayo, baja hasta 0
 var _thunder_in := -1.0
 ## Para el tiempo de la pantalla final: cuándo se despertó el perrito (ms).
 var _start_msec := 0
+var _pause: PauseMenu = null
 
 
 func _ready() -> void:
@@ -177,7 +178,20 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("restart"):
 		GameManager.restart_level()
 	elif event.is_action_pressed("back_to_menu"):
-		GameManager.go_to_menu()
+		_open_pause()
+
+
+## Esc: pausa (no durante la pantalla final, que ya tiene sus botones).
+func _open_pause() -> void:
+	if _finished or _rewinding:
+		return  # mientras rebobina o terminó, no
+	for child in get_children():
+		if child is LevelEnd:
+			return
+	if _pause == null:
+		_pause = PauseMenu.new()
+		add_child(_pause)
+	_pause.open()
 
 
 func _update_bones() -> void:

@@ -51,7 +51,9 @@ La primera vez tarda unos segundos porque importa las imágenes.
 - **Elegir nivel** (botón del menú): los 4 niveles con sus huesitos y mejores marcas. Cada nivel se desbloquea al terminar el anterior. Después de jugar uno, la historia sigue desde ahí.
 - **Pantalla final de cada nivel:** huesitos (los nuevos titilan), tiempo, vueltas a banderitas y salvadas al límite (empujones con la tecla dorada), con "¡récord!" si mejoraste. Botones: **Siguiente**, **Repetir** y **Menú**.
 - **Progreso guardado:** huesitos, niveles terminados, mejores marcas y el esquema de controles se guardan solos en `user://progreso.cfg`. En la web queda guardado en el navegador. Para empezar de cero, borrá ese archivo (en Windows está en `%APPDATA%\Godot\app_userdata\<nombre del proyecto>\`) o, en la web, los datos del sitio.
-- **R** reinicia el nivel, **Esc** vuelve al menú.
+- **Pausa (Esc):** seguir, reiniciar el nivel, elegir nivel, menú principal, cambiar los controles (se aplica al reiniciar el nivel) y el volumen. Esc de nuevo sigue jugando.
+- **Volumen:** música y efectos por separado, en el menú y en la pausa. Se guarda con el progreso.
+- **R** reinicia el nivel, **Esc** pausa.
 
 ## Cómo está organizado
 

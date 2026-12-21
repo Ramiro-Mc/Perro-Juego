@@ -104,7 +104,7 @@ grow_vertical = 0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 9
-text = "R: reiniciar  ·  Esc: menú"
+text = "R: reiniciar  ·  Esc: pausa"
 
 [node name="Message" type="Label" parent="."]
 anchors_preset = 15

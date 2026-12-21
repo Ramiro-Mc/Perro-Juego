@@ -1,84 +1,378 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=25 format=3]
 
-[ext_resource type="Script" path="res://scripts/menu.gd" id="1_menu"]
-[ext_resource type="Texture2D" path="res://art/perro_quieto.png" id="2_dog"]
-[ext_resource type="Script" path="res://scripts/sketch_frames.gd" id="3_sketch"]
-[ext_resource type="Texture2D" path="res://art/ui/titulo/titulo_0.png" id="4_t0"]
-[ext_resource type="Texture2D" path="res://art/ui/titulo/titulo_1.png" id="5_t1"]
-[ext_resource type="Texture2D" path="res://art/ui/titulo/titulo_2.png" id="6_t2"]
+[ext_resource type="Script" path="res://scripts/menu.gd" id="menu"]
+[ext_resource type="Texture2D" path="res://art/perro_quieto.png" id="dog"]
+[ext_resource type="Script" path="res://scripts/sketch_frames.gd" id="sketch"]
+[ext_resource type="Script" path="res://scripts/sign_button.gd" id="sign"]
+[ext_resource type="Texture2D" path="res://art/ui/titulo/titulo_0.png" id="t0"]
+[ext_resource type="Texture2D" path="res://art/ui/titulo/titulo_1.png" id="t1"]
+[ext_resource type="Texture2D" path="res://art/ui/titulo/titulo_2.png" id="t2"]
+[ext_resource type="Texture2D" path="res://art/ui/palabras/jugar_0.png" id="jugar0"]
+[ext_resource type="Texture2D" path="res://art/ui/palabras/jugar_1.png" id="jugar1"]
+[ext_resource type="Texture2D" path="res://art/ui/palabras/jugar_2.png" id="jugar2"]
+[ext_resource type="Texture2D" path="res://art/ui/palabras/controles_0.png" id="controles0"]
+[ext_resource type="Texture2D" path="res://art/ui/palabras/controles_1.png" id="controles1"]
+[ext_resource type="Texture2D" path="res://art/ui/palabras/controles_2.png" id="controles2"]
+[ext_resource type="Texture2D" path="res://art/ui/palabras/niveles_0.png" id="niveles0"]
+[ext_resource type="Texture2D" path="res://art/ui/palabras/niveles_1.png" id="niveles1"]
+[ext_resource type="Texture2D" path="res://art/ui/palabras/niveles_2.png" id="niveles2"]
+[ext_resource type="Texture2D" path="res://art/ui/palabras/creditos_0.png" id="creditos0"]
+[ext_resource type="Texture2D" path="res://art/ui/palabras/creditos_1.png" id="creditos1"]
+[ext_resource type="Texture2D" path="res://art/ui/palabras/creditos_2.png" id="creditos2"]
+
+[sub_resource type="StyleBoxFlat" id="st_plank"]
+bg_color = Color(0.953, 0.89, 0.78, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.353, 0.208, 0.133, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="st_nota"]
+bg_color = Color(1, 0.973, 0.925, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.353, 0.208, 0.133, 1)
+
+[sub_resource type="StyleBoxFlat" id="st_clavo"]
+bg_color = Color(0.929, 0.71, 0.369, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.353, 0.208, 0.133, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="st_farol"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.929, 0.71, 0.369, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="st_papel"]
+bg_color = Color(1, 0.973, 0.925, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.353, 0.208, 0.133, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 40.0
+content_margin_top = 30.0
+content_margin_right = 40.0
+content_margin_bottom = 30.0
 
 [node name="Menu" type="Control"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-script = ExtResource("1_menu")
+script = ExtResource("menu")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Fondo" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-color = Color(0.25, 0.35, 0.55, 1)
+color = Color(0.169, 0.176, 0.322, 1)
 
-[node name="DogPicture" type="TextureRect" parent="."]
-layout_mode = 1
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 20.0
-offset_top = -150.0
-offset_right = 200.0
-offset_bottom = -10.0
+[node name="Diorama" type="Control" parent="."]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1920.0
+offset_bottom = 1080.0
 mouse_filter = 2
-texture = ExtResource("2_dog")
+
+[node name="Cielo" type="ColorRect" parent="Diorama"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1920.0
+offset_bottom = 620.0
+mouse_filter = 2
+color = Color(0.169, 0.176, 0.322, 1)
+
+[node name="Arboles" type="ColorRect" parent="Diorama"]
+offset_left = 0.0
+offset_top = 380.0
+offset_right = 1920.0
+offset_bottom = 860.0
+mouse_filter = 2
+color = Color(0.639, 0.722, 0.396, 0.18)
+
+[node name="Suelo" type="ColorRect" parent="Diorama"]
+offset_left = 0.0
+offset_top = 760.0
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+color = Color(0.231, 0.165, 0.165, 1)
+
+[node name="Farol" type="Panel" parent="Diorama"]
+offset_left = 1180.0
+offset_top = 360.0
+offset_right = 1260.0
+offset_bottom = 900.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("st_farol")
+
+[node name="Luz" type="ColorRect" parent="Diorama/Farol"]
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 70.0
+offset_bottom = 80.0
+mouse_filter = 2
+color = Color(0.929, 0.71, 0.369, 0.6)
+
+[node name="Perro" type="TextureRect" parent="Diorama"]
+offset_left = 600.0
+offset_top = 600.0
+offset_right = 900.0
+offset_bottom = 900.0
+mouse_filter = 2
+texture = ExtResource("dog")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Center" type="CenterContainer" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
+[node name="Titulo" type="TextureRect" parent="Diorama"]
+offset_left = 501.0
+offset_top = 138.0
+offset_right = 1421.0
+offset_bottom = 303.0
 mouse_filter = 2
-
-[node name="VBox" type="VBoxContainer" parent="Center"]
-custom_minimum_size = Vector2(260, 0)
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="Title" type="TextureRect" parent="Center/VBox"]
-custom_minimum_size = Vector2(307, 55)
-layout_mode = 2
-size_flags_horizontal = 4
-mouse_filter = 2
-texture = ExtResource("4_t0")
+texture = ExtResource("t0")
 expand_mode = 1
-stretch_mode = 5
-script = ExtResource("3_sketch")
-frames = Array[Texture2D]([ExtResource("4_t0"), ExtResource("5_t1"), ExtResource("6_t2")])
+script = ExtResource("sketch")
+frames = Array[Texture2D]([ExtResource("t0"), ExtResource("t1"), ExtResource("t2")])
 
-[node name="Subtitle" type="Label" parent="Center/VBox"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 13
+[node name="Bajada" type="Label" parent="Diorama"]
+offset_left = 460.0
+offset_top = 322.0
+offset_right = 1460.0
+offset_bottom = 432.0
+theme_override_colors/font_color = Color(0.624, 0.851, 0.831, 1)
+theme_override_font_sizes/font_size = 34
 text = "Sos un dios. Él no lo sabe.
 Ayudalo a llegar con su familia."
 horizontal_alignment = 1
 
-[node name="PlayButton" type="Button" parent="Center/VBox"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 16
-text = "Jugar"
+[node name="Poste" type="ColorRect" parent="Diorama"]
+offset_left = 1480.0
+offset_top = 380.0
+offset_right = 1520.0
+offset_bottom = 960.0
+mouse_filter = 2
+color = Color(0.353, 0.208, 0.133, 1)
 
-[node name="CreditsButton" type="Button" parent="Center/VBox"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 13
-text = "Créditos"
+[node name="CartelJugar" type="Button" parent="Diorama"]
+offset_left = 1300.0
+offset_top = 450.0
+offset_right = 1760.0
+offset_bottom = 570.0
+pivot_offset = Vector2(200, 16)
+script = ExtResource("sign")
 
-[node name="Credits" type="Label" parent="Center/VBox"]
+[node name="Contenido" type="Control" parent="Diorama/CartelJugar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Madera" type="Panel" parent="Diorama/CartelJugar/Contenido"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+rotation = -0.034907
+pivot_offset = Vector2(230.0, 60.0)
+mouse_filter = 2
+theme_override_styles/panel = SubResource("st_plank")
+
+[node name="Clavo" type="Panel" parent="Diorama/CartelJugar/Contenido/Madera"]
+offset_left = 192.0
+offset_top = 8.0
+offset_right = 208.0
+offset_bottom = 24.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("st_clavo")
+
+[node name="Palabra" type="TextureRect" parent="Diorama/CartelJugar/Contenido"]
+offset_left = 120.0
+offset_top = 34.0
+offset_right = 367.0
+offset_bottom = 132.0
+mouse_filter = 2
+texture = ExtResource("jugar0")
+expand_mode = 1
+script = ExtResource("sketch")
+frames = Array[Texture2D]([ExtResource("jugar0"), ExtResource("jugar1"), ExtResource("jugar2")])
+
+[node name="CartelControles" type="Button" parent="Diorama"]
+offset_left = 1340.0
+offset_top = 600.0
+offset_right = 1720.0
+offset_bottom = 690.0
+pivot_offset = Vector2(160, 14)
+script = ExtResource("sign")
+
+[node name="Contenido" type="Control" parent="Diorama/CartelControles"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Madera" type="Panel" parent="Diorama/CartelControles/Contenido"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+rotation = 0.026180
+pivot_offset = Vector2(190.0, 45.0)
+mouse_filter = 2
+theme_override_styles/panel = SubResource("st_plank")
+
+[node name="Clavo" type="Panel" parent="Diorama/CartelControles/Contenido/Madera"]
+offset_left = 152.0
+offset_top = 6.0
+offset_right = 168.0
+offset_bottom = 22.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("st_clavo")
+
+[node name="Palabra" type="TextureRect" parent="Diorama/CartelControles/Contenido"]
+offset_left = 52.0
+offset_top = 16.0
+offset_right = 326.0
+offset_bottom = 80.0
+mouse_filter = 2
+texture = ExtResource("controles0")
+expand_mode = 1
+script = ExtResource("sketch")
+frames = Array[Texture2D]([ExtResource("controles0"), ExtResource("controles1"), ExtResource("controles2")])
+
+[node name="CartelNiveles" type="Button" parent="Diorama"]
+offset_left = 1360.0
+offset_top = 720.0
+offset_right = 1700.0
+offset_bottom = 800.0
+pivot_offset = Vector2(140, 12)
+script = ExtResource("sign")
+
+[node name="Contenido" type="Control" parent="Diorama/CartelNiveles"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Madera" type="Panel" parent="Diorama/CartelNiveles/Contenido"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+rotation = -0.017453
+pivot_offset = Vector2(170.0, 40.0)
+mouse_filter = 2
+theme_override_styles/panel = SubResource("st_plank")
+
+[node name="Clavo" type="Panel" parent="Diorama/CartelNiveles/Contenido/Madera"]
+offset_left = 132.0
+offset_top = 4.0
+offset_right = 148.0
+offset_bottom = 20.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("st_clavo")
+
+[node name="Palabra" type="TextureRect" parent="Diorama/CartelNiveles/Contenido"]
+offset_left = 69.0
+offset_top = 12.0
+offset_right = 272.0
+offset_bottom = 72.0
+mouse_filter = 2
+texture = ExtResource("niveles0")
+expand_mode = 1
+script = ExtResource("sketch")
+frames = Array[Texture2D]([ExtResource("niveles0"), ExtResource("niveles1"), ExtResource("niveles2")])
+
+[node name="NotaCreditos" type="Button" parent="Diorama"]
+offset_left = 1540.0
+offset_top = 830.0
+offset_right = 1760.0
+offset_bottom = 940.0
+pivot_offset = Vector2(110, 4)
+script = ExtResource("sign")
+
+[node name="Contenido" type="Control" parent="Diorama/NotaCreditos"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Madera" type="Panel" parent="Diorama/NotaCreditos/Contenido"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+rotation = 0.052360
+pivot_offset = Vector2(110.0, 55.0)
+mouse_filter = 2
+theme_override_styles/panel = SubResource("st_nota")
+
+[node name="Palabra" type="TextureRect" parent="Diorama/NotaCreditos/Contenido"]
+offset_left = 26.0
+offset_top = 16.0
+offset_right = 193.0
+offset_bottom = 81.0
+mouse_filter = 2
+texture = ExtResource("creditos0")
+expand_mode = 1
+script = ExtResource("sketch")
+frames = Array[Texture2D]([ExtResource("creditos0"), ExtResource("creditos1"), ExtResource("creditos2")])
+
+[node name="CreditosPanel" type="ColorRect" parent="Diorama"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1920.0
+offset_bottom = 1080.0
+color = Color(0.08, 0.06, 0.1, 0.45)
+
+[node name="Papel" type="PanelContainer" parent="Diorama/CreditosPanel"]
+offset_left = 560.0
+offset_top = 340.0
+offset_right = 1360.0
+offset_bottom = 740.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("st_papel")
+
+[node name="Texto" type="Label" parent="Diorama/CreditosPanel/Papel"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.353, 0.208, 0.133, 1)
+theme_override_font_sizes/font_size = 36
 text = "Hecho para la BOB Game Jam 2026
-Arte: (nombre)  ·  Música: (nombres)  ·  Código: (nombres)"
+
+Arte: (nombre)
+Música: (nombres)
+Código: (nombres)"
 horizontal_alignment = 1
+vertical_alignment = 1

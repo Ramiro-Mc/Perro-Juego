@@ -10,7 +10,13 @@ const LEVELS := [
 	"res://scenes/levels/level_3.tscn",  # La perrera
 	"res://scenes/levels/level_4.tscn",  # El barrio (casa)
 ]
+## Nombres para la pantalla de elegir nivel (los mismos que level_name de cada escena).
+const LEVEL_NAMES := ["El parque", "La ciudad", "La perrera", "El barrio"]
 const MENU_SCENE := "res://scenes/menu.tscn"
+const LEVEL_SELECT_SCENE := "res://scenes/level_select.tscn"
+## Progreso guardado: huesitos, niveles terminados, mejores marcas y controles elegidos.
+## En la versión web, user:// se guarda en el navegador (IndexedDB) y sobrevive al cerrar la pestaña.
+const SAVE_PATH := "user://progreso.cfg"
 const ENDING_SCENE := "res://scenes/ending.tscn"
 const SLIDES_SCENE := "res://scenes/slides.tscn"
 
@@ -46,19 +52,26 @@ var learned := {}
 ## o "combo" (teclado con combinaciones de teclas + mouse).
 var control_mode := "normal"
 const CONTROL_MODES := ["normal", "mouse", "combo"]
-var bones := {}  # nivel -> [en el aire, al límite, sin milagros] (lo ganado queda ganado)
+var bones := {}  # nivel -> [huesito 1, 2, 3] (lo ganado queda ganado, también entre partidas)
+## Niveles terminados alguna vez (el siguiente queda desbloqueado).
+var completed: Array = []
+## Mejores marcas por nivel: {"time": segundos, "returns": vueltas a banderitas}.
+var best := {}
+## Datos del intento actual del nivel, para la pantalla final.
+var run_returns := 0  # veces que volvió a una banderita
+var run_saves := 0  # empujones en el último instante (tecla dorada)
 
 var _music: AudioStreamPlayer
 
 
 func _ready() -> void:
+	load_progress()
 	_setup_input()
 	_start_music()
 
 
 func start_game() -> void:
 	deaths = 0
-	bones.clear()
 	learned.clear()
 	_step = -1
 	next_step()
@@ -86,13 +99,83 @@ func next_step() -> void:
 func load_level(index: int) -> void:
 	current_level = index
 	retry = false
+	_reset_run()
 	get_tree().change_scene_to_file(LEVELS[index])
+
+
+## Desde la pantalla de elegir nivel: juega ese nivel y después sigue la historia desde ahí.
+func play_from_select(index: int) -> void:
+	deaths = 0
+	_step = SEQUENCE.find({"level": index})
+	load_level(index)
+
+
+## Repetir el nivel desde la pantalla final (sin avanzar en la historia).
+func replay_level() -> void:
+	load_level(current_level)
+
+
+func is_unlocked(index: int) -> bool:
+	return index == 0 or completed.has(index - 1)
+
+
+func _reset_run() -> void:
+	run_returns = 0
+	run_saves = 0
+
+
+## El perrito llegó: guarda que el nivel está terminado y las mejores marcas. Devuelve qué marcas mejoró.
+func finish_level(level: int, earned_bones: Array, seconds: float) -> Dictionary:
+	save_bones(level, earned_bones)
+	if not completed.has(level):
+		completed.append(level)
+	var record: Dictionary = best.get(level, {})
+	var improved := {}
+	if not record.has("time") or seconds < record["time"]:
+		improved["time"] = record.has("time")
+		record["time"] = seconds
+	if not record.has("returns") or run_returns < record["returns"]:
+		improved["returns"] = record.has("returns")
+		record["returns"] = run_returns
+	best[level] = record
+	save_progress()
+	return improved
+
+
+func save_progress() -> void:
+	var cfg := ConfigFile.new()
+	for level in bones:
+		cfg.set_value("huesitos", str(level), bones[level])
+	cfg.set_value("progreso", "terminados", completed)
+	for level in best:
+		cfg.set_value("marcas", str(level), best[level])
+	cfg.set_value("opciones", "controles", control_mode)
+	cfg.save(SAVE_PATH)
+
+
+func load_progress() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(SAVE_PATH) != OK:
+		return
+	bones.clear()
+	if cfg.has_section("huesitos"):
+		for key in cfg.get_section_keys("huesitos"):
+			bones[int(key)] = cfg.get_value("huesitos", key)
+	completed = cfg.get_value("progreso", "terminados", [])
+	best.clear()
+	if cfg.has_section("marcas"):
+		for key in cfg.get_section_keys("marcas"):
+			best[int(key)] = cfg.get_value("marcas", key)
+	var mode: String = cfg.get_value("opciones", "controles", control_mode)
+	if mode in CONTROL_MODES:
+		control_mode = mode
 
 
 ## Se llama cuando el perrito muere: el nivel vuelve a empezar desde el principio.
 func restart_level() -> void:
 	deaths += 1
 	retry = true
+	_reset_run()
 	get_tree().reload_current_scene()
 
 
@@ -127,6 +210,10 @@ func total_bones() -> int:
 
 func go_to_menu() -> void:
 	get_tree().change_scene_to_file(MENU_SCENE)
+
+
+func go_to_level_select() -> void:
+	get_tree().change_scene_to_file(LEVEL_SELECT_SCENE)
 
 
 ## Reproduce res://audio/<nombre>.ogg (o .wav). Si el archivo no existe todavía, no hace nada.

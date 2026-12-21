@@ -1,0 +1,99 @@
+extends Control
+## Pantalla para elegir nivel: los 4 niveles con sus huesitos, candado en los que faltan desbloquear
+## y las mejores marcas. El progreso se guarda solo (también en la versión web).
+## Un nivel se desbloquea al terminar el anterior.
+
+
+func _ready() -> void:
+	var background := ColorRect.new()
+	background.color = Color(0.25, 0.35, 0.55)
+	background.set_anchors_preset(Control.PRESET_FULL_RECT)
+	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(background)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(center)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 12)
+	center.add_child(column)
+	var title := _label("Elegí nivel", 28)
+	title.add_theme_constant_override("outline_size", 8)
+	column.add_child(title)
+	column.add_child(_label("Huesitos en total: %d de %d" % [GameManager.total_bones(), GameManager.LEVELS.size() * GameManager.BONES_PER_LEVEL], 12))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	column.add_child(row)
+	var first_button: Button = null
+	for i in GameManager.LEVELS.size():
+		var card := _card(i)
+		row.add_child(card)
+		if first_button == null and GameManager.is_unlocked(i):
+			first_button = card.get_meta("button")
+	var back := Button.new()
+	back.text = "Volver al menú"
+	back.add_theme_font_size_override("font_size", 13)
+	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	back.pressed.connect(GameManager.go_to_menu)
+	column.add_child(back)
+	if first_button:
+		first_button.grab_focus.call_deferred()
+
+
+func _card(i: int) -> PanelContainer:
+	var unlocked := GameManager.is_unlocked(i)
+	var card := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.1, 0.12, 0.18, 0.85) if unlocked else Color(0.1, 0.1, 0.12, 0.6)
+	style.set_corner_radius_all(6)
+	style.set_content_margin_all(10)
+	style.border_color = Color(0.55, 0.85, 1.0) if GameManager.completed.has(i) else Color(1, 1, 1, 0.15)
+	style.set_border_width_all(2)
+	card.add_theme_stylebox_override("panel", style)
+	card.custom_minimum_size = Vector2(130, 150)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 6)
+	card.add_child(box)
+	box.add_child(_label("Nivel %d" % (i + 1), 11))
+	box.add_child(_label(GameManager.LEVEL_NAMES[i], 16))
+	var bones := BoneRow.new(GameManager.bones_of(i))
+	bones.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	box.add_child(bones)
+	var record: Dictionary = GameManager.best.get(i, {})
+	var info := "Sin jugar"
+	if not unlocked:
+		info = "Bloqueado\nTerminá el nivel %d" % i
+	elif record.has("time"):
+		info = "Mejor tiempo: %s\nMenos vueltas: %d" % [format_time(record["time"]), record["returns"]]
+	box.add_child(_label(info, 10))
+	var spacer := Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(spacer)
+	var button := Button.new()
+	button.text = "Jugar" if unlocked else "Bloqueado"
+	button.disabled = not unlocked
+	button.add_theme_font_size_override("font_size", 14)
+	button.pressed.connect(GameManager.play_from_select.bind(i))
+	box.add_child(button)
+	card.set_meta("button", button)
+	if not unlocked:
+		card.modulate = Color(1, 1, 1, 0.6)
+	return card
+
+
+func _label(text: String, size: int) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", 4)
+	return label
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("back_to_menu"):
+		GameManager.go_to_menu()
+
+
+static func format_time(seconds: float) -> String:
+	return "%d:%02d" % [int(seconds) / 60, int(seconds) % 60]

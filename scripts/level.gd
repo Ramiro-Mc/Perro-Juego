@@ -50,6 +50,8 @@ var _checkpoint_index := 0
 var _lightning_timer := 10.0  # el primer rayo tarda un poco: al empezar ya hay mucho para aprender
 var _lightning := 0.0  # 1 = recién cayó el rayo, baja hasta 0
 var _thunder_in := -1.0
+## Para el tiempo de la pantalla final: cuándo se despertó el perrito (ms).
+var _start_msec := 0
 
 
 func _ready() -> void:
@@ -57,6 +59,7 @@ func _ready() -> void:
 	dog.sniff_enabled = random_sniff
 	# El texto del inicio queda según lo largo que sea, y el perrito duerme hasta que se va.
 	var intro_time := intro_seconds()
+	_start_msec = Time.get_ticks_msec() + int(intro_time * 1000.0)
 	dog.sleep_time_at_start = intro_time + 0.2
 	dog.setup($World/Start.position.x, true)
 	dog.add_to_group("rewindable")
@@ -194,6 +197,7 @@ func _on_dog_died() -> void:
 	_finished = true
 	god.enabled = false
 	GameManager.deaths += 1
+	GameManager.run_returns += 1
 	Engine.time_scale = slowmo_scale
 	GameManager.play_sound("slowmo")
 	await get_tree().create_timer(slowmo_time, true, false, true).timeout  # tiempo real
@@ -273,11 +277,17 @@ func _on_dog_asleep() -> void:
 	_finished = true
 	god.enabled = false
 	_update_bones()
-	GameManager.save_bones(GameManager.current_level, bones)
-	var count: int = GameManager.bones_of(GameManager.current_level).count(true)
-	hud.show_message("%s\nHuesitos del nivel: %d de 3" % [goal.end_text, count], 3.5)
-	await get_tree().create_timer(3.5).timeout
-	GameManager.level_completed()
+	var level := GameManager.current_level
+	var before := GameManager.bones_of(level)
+	var seconds := maxf(0.0, (Time.get_ticks_msec() - _start_msec) / 1000.0)
+	var improved := GameManager.finish_level(level, bones, seconds)
+	hud.show_message(goal.end_text, 1.5)
+	await get_tree().create_timer(1.5).timeout
+	# Pantalla final: huesitos, vueltas a banderitas, tiempo y salvadas al límite.
+	var end := LevelEnd.new()
+	add_child(end)
+	end.setup(level_name, goal.end_text, bones, before, seconds, GameManager.run_returns, GameManager.run_saves, improved,
+			level == GameManager.LEVELS.size() - 1)
 
 
 func _exit_tree() -> void:

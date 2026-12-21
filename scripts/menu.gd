@@ -17,8 +17,17 @@ func _ready() -> void:
 	controls.pressed.connect(func():
 		var modes: Array = GameManager.CONTROL_MODES
 		GameManager.control_mode = modes[(modes.find(GameManager.control_mode) + 1) % modes.size()]
+		GameManager.save_progress()
 		_update_controls_button(controls))
 	_update_controls_button(controls)
+	# Elegir nivel (con lo que ya se jugó guardado)
+	var select := Button.new()
+	select.name = "LevelSelectButton"
+	select.text = "Elegir nivel"
+	select.add_theme_font_size_override("font_size", 14)
+	$Center/VBox.add_child(select)
+	$Center/VBox.move_child(select, $Center/VBox/PlayButton.get_index() + 1)
+	select.pressed.connect(GameManager.go_to_level_select)
 
 
 func _update_controls_button(button: Button) -> void:

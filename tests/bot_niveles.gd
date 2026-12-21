@@ -48,6 +48,15 @@ func _process(delta: float) -> void:
 	if sname != _last_scene:
 		print("[%.1f] escena: %s (muertes %d, huesos %s)" % [_t, sname, GameManager.deaths, GameManager.bones])
 		_last_scene = sname
+	# pantalla final del nivel: mostrarla y apretar "Siguiente"
+	for child in scene.get_children():
+		if child is LevelEnd:
+			if not child.has_meta("bot_seen"):
+				child.set_meta("bot_seen", _t)
+				print("[%.1f] pantalla final: vueltas %d, salvadas %d" % [_t, GameManager.run_returns, GameManager.run_saves])
+			elif _t - float(child.get_meta("bot_seen")) > 1.0:
+				child.press_next()
+			return
 		_bridged.clear()
 	_enter_cd -= delta
 	var god = get_tree().get_first_node_in_group("god")

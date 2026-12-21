@@ -48,6 +48,9 @@ La primera vez tarda unos segundos porque importa las imágenes.
 - **Cursor:** cambia según lo que hace la mano: mano abierta, mano cerrada mientras agarrás algo, acariciar sobre el perrito asustado, palma sobre un reflector, tabla cerca del borde de un pozo, y con granizo la nube es el cursor. Son dibujos provisorios en `art/cursor/` (ver `ASSETS.md`).
 - **Prioridad del clic:** si hay varias cosas agarrables bajo el mouse, gana la más cercana al cursor.
 - **Empujón con peso:** al empujar algo, el juego se frena una fracción de segundo (0,06 s) para que el golpe se sienta.
+- **Elegir nivel** (botón del menú): los 4 niveles con sus huesitos y mejores marcas. Cada nivel se desbloquea al terminar el anterior. Después de jugar uno, la historia sigue desde ahí.
+- **Pantalla final de cada nivel:** huesitos (los nuevos titilan), tiempo, vueltas a banderitas y salvadas al límite (empujones con la tecla dorada), con "¡récord!" si mejoraste. Botones: **Siguiente**, **Repetir** y **Menú**.
+- **Progreso guardado:** huesitos, niveles terminados, mejores marcas y el esquema de controles se guardan solos en `user://progreso.cfg`. En la web queda guardado en el navegador. Para empezar de cero, borrá ese archivo (en Windows está en `%APPDATA%\Godot\app_userdata\<nombre del proyecto>\`) o, en la web, los datos del sitio.
 - **R** reinicia el nivel, **Esc** vuelve al menú.
 
 ## Cómo está organizado

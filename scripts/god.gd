@@ -302,6 +302,8 @@ func use_hand(side: String, target: Threat = null) -> void:
 		_count_power()
 		_learn(side)
 		_effects.append({"pos": target.visual_position(), "age": 0.0, "ok": true})
+		if target.in_close_zone(dog.global_position):
+			GameManager.run_saves += 1  # salvada al límite (tecla dorada), para la pantalla final
 		target.push()
 		hand_hit.emit()
 		_hitstop()

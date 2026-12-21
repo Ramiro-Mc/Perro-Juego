@@ -1,0 +1,11 @@
+# Fin de línea fijo (LF) para los archivos de texto de Godot, así Windows no los marca como cambiados.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ogg binary
+*.wav binary
+*.mp3 binary
+*.ttf binary
+*.otf binary
+*.wasm binary
+*.pck binary

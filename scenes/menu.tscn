@@ -1,4 +1,4 @@
-[gd_scene load_steps=25 format=3]
+[gd_scene load_steps=28 format=3]
 
 [ext_resource type="Script" path="res://scripts/menu.gd" id="menu"]
 [ext_resource type="Texture2D" path="res://art/perro_quieto.png" id="dog"]
@@ -7,6 +7,10 @@
 [ext_resource type="Texture2D" path="res://art/ui/titulo/titulo_0.png" id="t0"]
 [ext_resource type="Texture2D" path="res://art/ui/titulo/titulo_1.png" id="t1"]
 [ext_resource type="Texture2D" path="res://art/ui/titulo/titulo_2.png" id="t2"]
+[ext_resource type="Texture2D" path="res://art/ui/menu/poste.png" id="poste"]
+[ext_resource type="Texture2D" path="res://art/ui/menu/madera_jugar.png" id="madera_jugar"]
+[ext_resource type="Texture2D" path="res://art/ui/menu/madera_controles.png" id="madera_controles"]
+[ext_resource type="Texture2D" path="res://art/ui/menu/madera_niveles.png" id="madera_niveles"]
 [ext_resource type="Texture2D" path="res://art/ui/palabras/jugar_0.png" id="jugar0"]
 [ext_resource type="Texture2D" path="res://art/ui/palabras/jugar_1.png" id="jugar1"]
 [ext_resource type="Texture2D" path="res://art/ui/palabras/jugar_2.png" id="jugar2"]
@@ -39,18 +43,6 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.353, 0.208, 0.133, 1)
-
-[sub_resource type="StyleBoxFlat" id="st_clavo"]
-bg_color = Color(0.929, 0.71, 0.369, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.353, 0.208, 0.133, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxFlat" id="st_farol"]
 bg_color = Color(0, 0, 0, 0)
@@ -174,13 +166,14 @@ text = "Sos un dios. Él no lo sabe.
 Ayudalo a llegar con su familia."
 horizontal_alignment = 1
 
-[node name="Poste" type="ColorRect" parent="Diorama"]
-offset_left = 1480.0
-offset_top = 380.0
-offset_right = 1520.0
-offset_bottom = 960.0
+[node name="Poste" type="TextureRect" parent="Diorama"]
+offset_left = 1470.0
+offset_top = 370.0
+offset_right = 1530.0
+offset_bottom = 966.0
 mouse_filter = 2
-color = Color(0.353, 0.208, 0.133, 1)
+texture = ExtResource("poste")
+expand_mode = 1
 
 [node name="CartelJugar" type="Button" parent="Diorama"]
 offset_left = 1300.0
@@ -197,23 +190,14 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="Madera" type="Panel" parent="Diorama/CartelJugar/Contenido"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-rotation = -0.034907
-pivot_offset = Vector2(230.0, 60.0)
+[node name="Madera" type="TextureRect" parent="Diorama/CartelJugar/Contenido"]
+offset_left = -5.0
+offset_top = -18.0
+offset_right = 473.0
+offset_bottom = 136.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("st_plank")
-
-[node name="Clavo" type="Panel" parent="Diorama/CartelJugar/Contenido/Madera"]
-offset_left = 192.0
-offset_top = 8.0
-offset_right = 208.0
-offset_bottom = 24.0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("st_clavo")
+texture = ExtResource("madera_jugar")
+expand_mode = 1
 
 [node name="Palabra" type="TextureRect" parent="Diorama/CartelJugar/Contenido"]
 offset_left = 120.0
@@ -241,23 +225,14 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="Madera" type="Panel" parent="Diorama/CartelControles/Contenido"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-rotation = 0.026180
-pivot_offset = Vector2(190.0, 45.0)
+[node name="Madera" type="TextureRect" parent="Diorama/CartelControles/Contenido"]
+offset_left = -4.0
+offset_top = -7.0
+offset_right = 392.0
+offset_bottom = 94.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("st_plank")
-
-[node name="Clavo" type="Panel" parent="Diorama/CartelControles/Contenido/Madera"]
-offset_left = 152.0
-offset_top = 6.0
-offset_right = 168.0
-offset_bottom = 22.0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("st_clavo")
+texture = ExtResource("madera_controles")
+expand_mode = 1
 
 [node name="Palabra" type="TextureRect" parent="Diorama/CartelControles/Contenido"]
 offset_left = 52.0
@@ -285,23 +260,14 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="Madera" type="Panel" parent="Diorama/CartelNiveles/Contenido"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-rotation = -0.017453
-pivot_offset = Vector2(170.0, 40.0)
+[node name="Madera" type="TextureRect" parent="Diorama/CartelNiveles/Contenido"]
+offset_left = -24.0
+offset_top = -5.0
+offset_right = 372.0
+offset_bottom = 89.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("st_plank")
-
-[node name="Clavo" type="Panel" parent="Diorama/CartelNiveles/Contenido/Madera"]
-offset_left = 132.0
-offset_top = 4.0
-offset_right = 148.0
-offset_bottom = 20.0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("st_clavo")
+texture = ExtResource("madera_niveles")
+expand_mode = 1
 
 [node name="Palabra" type="TextureRect" parent="Diorama/CartelNiveles/Contenido"]
 offset_left = 69.0

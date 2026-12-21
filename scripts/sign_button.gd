@@ -4,7 +4,7 @@ extends Button
 ## El botón es invisible: lo que se ve son los hijos de "Contenido" (la madera y la "Palabra").
 ## Con el mouse encima o con foco de teclado se hamaca desde el clavo, crece un poco
 ## y la palabra pasa de chocolate a naranja. Al apretarlo baja unos píxeles.
-## pivot_offset tiene que estar en el clavo (o la chinche).
+## pivot_offset marca desde dónde se hamaca (arriba, donde iría el clavo).
 
 const INK := Color("5a3522")
 const INK_HOT := Color("b5561c")

@@ -14,7 +14,7 @@ La primera vez tarda unos segundos porque importa las imágenes.
 
 ## Cómo se juega
 
-**Esquemas de controles** (botón "Controles" en el menú, para probar cuál se siente mejor):
+**Esquemas de controles:** el juego es **teclado + mouse** (lo elegido). Los otros dos quedan en el código y se pueden probar desde la pausa, solo por esa sesión:
 - **Teclado + mouse:** lo de abajo.
 - **Solo mouse (gestos):** empujar = agarrar la amenaza con clic y arrastrar hacia donde tiene que salir (izquierda, derecha, o arriba para lo que sale del fondo). Rueda del mouse = congelar.
 - **Teclado con combinaciones:** cada amenaza muestra una secuencia de 2 teclas (3 para perreros, perros bravos y la camioneta): la primera es la de su lado (A, D o W) y las otras salen de Q, E, Z, X, C. Una tecla equivocada borra lo que venías tocando. En este modo no hay recarga para empujar: la dificultad está en la combinación.

@@ -175,9 +175,8 @@ func load_progress() -> void:
 			best[int(key)] = cfg.get_value("marcas", key)
 	music_volume = clampf(cfg.get_value("opciones", "volumen_musica", music_volume), 0.0, 1.0)
 	sfx_volume = clampf(cfg.get_value("opciones", "volumen_efectos", sfx_volume), 0.0, 1.0)
-	var mode: String = cfg.get_value("opciones", "controles", control_mode)
-	if mode in CONTROL_MODES:
-		control_mode = mode
+	# Los controles no se cargan: el juego arranca siempre con teclado + mouse (lo elegido para la jam).
+	# Los otros esquemas siguen en el código y se pueden probar desde la pausa, solo por esa sesión.
 
 
 ## Se llama cuando el perrito muere: el nivel vuelve a empezar desde el principio.

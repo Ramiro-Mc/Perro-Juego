@@ -41,6 +41,8 @@ trigger_x = 420.0
 position = Vector2(0, 300)
 from_x = 600.0
 to_x = 1100.0
+interval = 0.4
+aim_every = 4
 
 [node name="Right1" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
@@ -67,6 +69,8 @@ kind = "maceta"
 position = Vector2(0, 300)
 from_x = 1950.0
 to_x = 2450.0
+interval = 0.3
+aim_every = 3
 
 [node name="Right2" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
@@ -77,8 +81,8 @@ speed = 120.0
 color = Color(0.9, 0.5, 0.2, 1)
 
 [node name="Back2" parent="World" instance=ExtResource("backcar")]
-position = Vector2(2350, 300)
-trigger_x = 2260.0
+position = Vector2(2450, 300)
+trigger_x = 2360.0
 approach_time = 2.0
 
 [node name="Right3" parent="World" instance=ExtResource("runner")]
@@ -97,7 +101,10 @@ kind = "maceta"
 [node name="Hail3" parent="World" instance=ExtResource("hail")]
 position = Vector2(0, 300)
 from_x = 3100.0
-to_x = 3400.0
+to_x = 3350.0
+interval = 0.24
+aim_every = 2
+fall_time = 2.6
 
 [node name="Back3" parent="World" instance=ExtResource("backcar")]
 position = Vector2(3250, 300)

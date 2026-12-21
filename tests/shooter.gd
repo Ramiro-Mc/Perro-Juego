@@ -1,0 +1,17 @@
+extends Node
+## Saca capturas en tiempos (reales) dados. Usa el bot en modo "perfect".
+@export var level := 0
+@export var times: Array[float] = []
+@export var prefix := "s"
+@export var mode := "perfect"
+var t := 0.0
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	var bot = preload("res://tests/bot_niveles.gd").new()
+	bot.mode = mode
+	get_tree().root.add_child.call_deferred(bot)
+	var snap = preload("res://tests/snap.gd").new()
+	snap.times = times
+	snap.prefix = prefix
+	get_tree().root.add_child.call_deferred(snap)
+	GameManager.load_level.call_deferred(level)

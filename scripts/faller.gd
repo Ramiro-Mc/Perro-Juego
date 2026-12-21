@@ -91,6 +91,15 @@ func release(throw_velocity: Vector2) -> void:
 		GameManager.play_sound("throw")
 
 
+func after_rewind() -> void:
+	super()
+	if state == State.HELD:
+		state = State.FALLING  # la mano ya no lo tiene: sigue cayendo desde donde estaba
+		global_position.x += _air_offset.x
+		_air_offset.x = 0.0
+		_t = clampf(1.0 - sqrt(maxf(0.0, -_air_offset.y / height)), 0.0, 0.9)
+
+
 func visual_position() -> Vector2:
 	return global_position + _air_offset + Vector2(0, -8)
 

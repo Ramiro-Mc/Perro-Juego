@@ -54,8 +54,8 @@ speed = 120.0
 color = Color(0.9, 0.5, 0.2, 1)
 
 [node name="Back1" parent="World" instance=ExtResource("backcar")]
-position = Vector2(1250, 300)
-trigger_x = 1160.0
+position = Vector2(1200, 300)
+trigger_x = 1110.0
 kind = "pelota"
 color = Color(0.95, 0.35, 0.35, 1)
 
@@ -65,9 +65,15 @@ trigger_x = 1050.0
 kind = "subeybaja"
 period = 2.4
 
+[node name="Bone1" parent="World" instance=ExtResource("bone")]
+trigger_x = 1370.0
+index = 0
+life = 3.5
+spawn_offset = Vector2(150, -80)
+
 [node name="Fall1" parent="World" instance=ExtResource("faller")]
 position = Vector2(-500, 300)
-trigger_x = 1600.0
+trigger_x = 1650.0
 kind = "pina"
 
 [node name="Play3" parent="World" instance=ExtResource("play")]
@@ -78,7 +84,7 @@ period = 3.6
 
 [node name="Left2" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
-trigger_x = 2100.0
+trigger_x = 1870.0
 speed = 150.0
 
 [node name="Play4" parent="World" instance=ExtResource("play")]
@@ -90,15 +96,22 @@ phase = 0.4
 
 [node name="Right2" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
-trigger_x = 2550.0
+trigger_x = 2280.0
 from_right = true
 kind = "skate"
 speed = 120.0
 color = Color(0.9, 0.5, 0.2, 1)
 
+[node name="Bone2" parent="World" instance=ExtResource("bone")]
+trigger_x = 2270.0
+index = 1
+life = 2.8
+spawn_offset = Vector2(190, -100)
+drift = Vector2(-25, 0)
+
 [node name="Back2" parent="World" instance=ExtResource("backcar")]
-position = Vector2(2700, 300)
-trigger_x = 2610.0
+position = Vector2(2600, 300)
+trigger_x = 2510.0
 kind = "pelota"
 color = Color(0.95, 0.35, 0.35, 1)
 
@@ -109,21 +122,8 @@ kind = "subeybaja"
 period = 2.0
 phase = 0.3
 
-[node name="Bone1" parent="World" instance=ExtResource("bone")]
-trigger_x = 900.0
-index = 0
-life = 3.5
-spawn_offset = Vector2(150, -80)
-
-[node name="Bone2" parent="World" instance=ExtResource("bone")]
-trigger_x = 1700.0
-index = 1
-life = 2.8
-spawn_offset = Vector2(190, -100)
-drift = Vector2(-25, 0)
-
 [node name="Bone3" parent="World" instance=ExtResource("bone")]
-trigger_x = 2600.0
+trigger_x = 2830.0
 index = 2
 life = 2.3
 spawn_offset = Vector2(230, -115)

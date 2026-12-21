@@ -1,7 +1,7 @@
 # Perrito Ciego: prototipo (BOB Game Jam 2026)
 
 Prototipo jugable en **Godot 4.8** (GDScript, renderer Compatibility, listo para web, solo PC). Ventana de **1920 x 1080**: el juego se arma sobre una grilla de 640 x 360 que se agranda 3 veces, y se dibuja a la resolución completa (el arte se ve nítido).
-Versión 7: juego de costado a **dos manos** (teclado + mouse), 4 niveles con una regla especial cada uno (la plaza, la tormenta a oscuras, los reflectores, la persecución con granizo), slides de historia, huesitos y final secreto. Los controles se enseñan solos la primera vez que hacen falta, y hay **3 esquemas de controles** para elegir en el menú. El perrito ya usa el dibujo del equipo; el resto son formas provisorias.
+Versión 8: juego de costado a **dos manos** (teclado + mouse), 4 niveles con una regla especial cada uno (la plaza, la tormenta a oscuras, los reflectores, la persecución con granizo), slides de historia, huesitos y final secreto. Los controles se enseñan solos la primera vez que hacen falta. Al lastimarse, el tiempo vuelve **5 segundos** para atrás y se sigue desde ahí (ya no se repite todo el nivel). El perrito ya usa el dibujo del equipo; el resto son formas provisorias.
 
 ## Cómo abrirlo
 
@@ -14,36 +14,30 @@ La primera vez tarda unos segundos porque importa las imágenes.
 
 ## Cómo se juega
 
-**Esquemas de controles** (botón "Controles" en el menú, para probar cuál se siente mejor):
-- **Teclado + mouse:** lo de abajo.
-- **Solo mouse (gestos):** empujar = agarrar la amenaza con clic y arrastrar hacia donde tiene que salir (izquierda, derecha, o arriba para lo que sale del fondo). Clic derecho mantenido = frenar. Rueda del mouse = congelar.
-- **Teclado con combinaciones:** cada amenaza muestra una secuencia de 2 teclas (3 para perreros, perros bravos y la camioneta): la primera es la de su lado (A, D o W) y las otras salen de Q, E, Z, X, C. Una tecla equivocada borra lo que venías tocando. En este modo no hay recarga para empujar: la dificultad está en la combinación.
-
 **Aprender jugando:** no hay tarjeta de controles. La primera vez que aparece algo que se resuelve con un control que todavía no usaste, el tiempo se pone muy lento y aparece la tecla (o el mouse) con un textito. Sigue lento hasta que lo usás. Lo aprendido no se vuelve a explicar en esa partida.
 
 - Vista de costado. El perrito es ciego: arranca durmiendo, se despierta y camina solo hacia la derecha. La cámara lo sigue. Al llegar al lugar seguro del nivel se vuelve a dormir.
 - **Mano izquierda (teclado):**
   - **A / ←**: empujar lo que viene de la izquierda. **D / →**: lo de la derecha. **W / ↑**: mandar al fondo lo que sale de atrás. Solo alcanza lo que está dentro del **círculo** alrededor del perrito.
-  - **S / ↓**: **frenar**. Mientras la mantenés, el perrito frena de a poco hasta quedarse quieto (hasta 4 segundos); al soltar vuelve a caminar de a poco. La recarga empieza al soltarla.
+  - **S / ↓**: **frenar**. Mientras la mantenés, el perrito frena de a poco hasta quedarse quieto ; al soltar vuelve a caminar de a poco. **Se suelta sola a los 2,5 segundos** (un círculo arriba del perrito muestra cuánto queda), así que hay que frenar en el momento justo, no de antes. Cuando ya puede pasar aparece un **¡YA!** verde. La recarga empieza al soltarla.
   - **Espacio**: congela las amenazas 2,5 segundos (desde el nivel 2).
   - Cada poder tiene **recarga** (arriba a la izquierda). Si lo usás sin nada al alcance, se gasta igual.
 - **Mano derecha (mouse):**
   - **Atrapar** (nivel 1): las piñas, ramas, macetas y baldes avisan con una sombra que crece. Clic sostenido sobre el objeto, arrastralo lejos del perrito y soltalo. Si lo soltás cerca del perrito, vuelve a caer.
   - **Puentes** (nivel 2): en los pozos de obra, arrastrá de un borde al otro para tender una tabla.
   - **Linterna** (nivel 2): la ciudad está a oscuras; el cursor ilumina un poquito.
-  - **Acariciar** (nivel 2): si le pasa algo muy cerca, si truena o si usás muchos poderes seguidos, el perrito se asusta y corre más rápido. Pasale el mouse por encima de un lado al otro para calmarlo.
+  - **Acariciar** (nivel 2): si truena o si usás muchos poderes seguidos (con 3 seguidos se pone nervioso y aparece "?!"; con 5 se asusta), el perrito se asusta y corre más rápido. Pasale el mouse por encima de un lado al otro para calmarlo.
   - **Tapar reflectores** (nivel 3): poné el cursor encima de un reflector y la mano lo tapa.
   - **Granizo** (nivel 4): las piedras caen lento en toda la pantalla, cada una con su sombra en el piso. Hacé clic en las que le van a pegar al perrito para deshacerlas; las demás dejalas pasar.
 - **La regla especial de cada nivel:**
-  1. **El parque: la plaza.** Hamacas, sube y baja y calesita se mueven con ritmo fijo y no se pueden empujar. Una franja en el piso se pone roja donde golpean. Mantené S para frenar y esperar el hueco (o congelá).
+  1. **El parque: la plaza.** Hamacas, sube y baja y calesita se mueven con ritmo fijo y no se pueden empujar. Una franja en el piso se pone roja donde golpean. Mantené S para frenar y esperar el hueco (o congelá). Cada juego es distinto: el primero enseña, y en los otros pasa algo más mientras frenás (un huesito para agarrar con el mouse, una bici que viene de atrás, un skate de frente).
   2. **La ciudad: noche de tormenta.** Todo oscuro, con una linterna chiquita (las teclas y los avisos se ven igual, por encima de la oscuridad). Cada tanto cae un rayo que ilumina toda la pantalla un instante, y el trueno asusta al perrito.
-  3. **La perrera: reflectores.** Varios seguidos, separados y cada uno con su ritmo (nunca dos apuntan al mismo lugar); la luz barre el piso. Si toca al perrito, suena la alarma y salen perreros de los dos lados a la vez. Tapá un reflector con el mouse (uno por vez): aunque esté tapado se ve el contorno de adónde apunta, así elegís cuál tapar y cuándo. También se pueden congelar.
-  4. **El barrio: persecución.** La camioneta de la perrera lo sigue desde la izquierda y se acerca de a poco; si lo alcanza, lo atrapa. Con A la mandás para atrás (si hay otra cosa del mismo lado al alcance, la Mano empuja primero esa). Además graniza.
+  3. **La perrera: reflectores.** Varios seguidos, separados y cada uno con su ritmo (nunca dos apuntan al mismo lugar); la luz barre el piso. Si toca al perrito, suena la alarma y sale un perrero de frente. Tapá un reflector con el mouse (uno por vez): aunque esté tapado se ve el contorno de adónde apunta, así elegís cuál tapar y cuándo. También se pueden congelar.
+  4. **El barrio: persecución.** La camioneta de la perrera lo sigue desde la izquierda y se acerca de a poco; si lo alcanza, lo atrapa. Con A la mandás para atrás (si hay otra cosa del mismo lado al alcance, la Mano empuja primero esa). Además graniza, cada tramo más fuerte que el anterior.
 - **Olfateo al azar:** cada tanto el perrito se frena a oler algo ("snif?" avisa medio segundo antes). Cambia los tiempos y hay que adaptarse.
-- **Cámara lenta salvadora:** una vez por nivel, si algo está por lastimarlo y todavía se puede evitar, el tiempo se frena un instante y la tecla se ve más grande.
-- Cuando hay que reaccionar, aparece la **tecla (o el mouse) en pantalla** sobre la amenaza. La tecla se pone **dorada** en el último instante.
-- Cada nivel empieza con una **tarjeta de controles** con los poderes nuevos. Solo se pueden usar los poderes ya presentados.
-- Si algo lo alcanza: **cámara lenta** y **rebobinado** de todo el nivel: el perrito, las amenazas, lo que cayó y el granizo vuelven para atrás hasta el principio.
+- **Cámara lenta salvadora:** como mucho cada 20 segundos, si algo está por lastimarlo y todavía se puede evitar, el tiempo se frena un instante y la tecla se ve más grande.
+- Cuando hay que reaccionar, aparece la **tecla (o el mouse) en pantalla** sobre la amenaza. La tecla se pone **dorada** en el último instante (empujar "al límite" no asusta al perrito).
+- Si algo lo alcanza: **cámara lenta** y **rebobinado**: el perrito, las amenazas, lo que cayó y el granizo vuelven **5 segundos** para atrás y se sigue jugando desde ahí. La barra de abajo muestra cuánto del nivel falta.
 - **Huesitos (3 por nivel, 12 en total):** en cada nivel aparecen 3 huesitos flotando. Hay que agarrarlos con el mouse y arrastrarlos hasta el perrito antes de que desaparezcan. Cada uno es más difícil que el anterior: dura menos y se va moviendo. Arriba a la derecha se ve cuántos llevás. Lo que ganás queda ganado: no hace falta sacar los 3 en la misma pasada. Con los 12 se ve una **slide secreta** al final.
 - **R** reinicia el nivel, **Esc** vuelve al menú.
 
@@ -90,9 +84,10 @@ scripts/
 - **Orden de la partida:** `SEQUENCE` en `game_manager.gd` lista slides y niveles en orden. La entrada `secret` solo se muestra con los 12 huesitos.
 - **Huesitos:** son nodos `bone.tscn` dentro de `World`, con `index` (0, 1 o 2), `life` (cuánto duran) y `drift` (cómo se mueven). `level.gd` los cuenta (`bones`) y al terminar los guarda en `GameManager.bones`.
 - **El perro bravo** hay que empujarlo dos veces (la primera solo retrocede).
-- **Rebobinado de todo:** cada 2 frames `level.gd` guarda una "foto" de todo lo que está en el grupo `rewindable` (posición, visibilidad y las variables que cada script lista en `rewind_props`). Al morir las recorre al revés. Por eso las amenazas que salen de escena no se borran: llaman a `retire()` y se esconden. Si inventás algo nuevo que se mueve, sumalo al grupo `rewindable` y poné sus variables en `rewind_props`.
-- **Niveles especiales:** en el nodo raíz del nivel, `dark` + `light_radius` (oscuridad y tamaño de la linterna), `storm` (rayos y truenos) y `sit_counts_as_miracle`.
-- **Rebobinado:** `level.gd` guarda la posición del perrito en cada frame. Al lastimarse pone `Engine.time_scale` en cámara lenta y después lo lleva para atrás por esas posiciones. Duraciones en el nodo raíz del nivel (`slowmo_time`, `rewind_time`).
+- **Rebobinado de todo:** cada 2 frames `level.gd` guarda una "foto" de todo lo que está en el grupo `rewindable` (posición, visibilidad y las variables que cada script lista en `rewind_props`). Al morir las recorre al revés hasta 5 segundos antes (`checkpoint_seconds`), borra lo que apareció después y sigue desde ahí. Si un script necesita arreglar algo al volver (por ejemplo, soltar lo que tenía agarrado), puede tener una función `after_rewind()`. Por eso las amenazas que salen de escena no se borran: llaman a `retire()` y se esconden. Si inventás algo nuevo que se mueve, sumalo al grupo `rewindable` y poné sus variables en `rewind_props`.
+- **Niveles especiales:** en el nodo raíz del nivel, `dark` + `light_radius` (oscuridad y tamaño de la linterna), y `storm` (rayos y truenos).
+- **Tiempos del rebobinado:** en el nodo raíz del nivel (`slowmo_time`, `checkpoint_seconds`, `rewind_time`).
+- **Tests:** `tests/bot_niveles.gd` juega los niveles solo. Ver `tests/LEEME.md`.
 - **Poderes por nivel:** en el nodo raíz de cada nivel, `powers` dice cuáles se pueden usar y `new_powers` cuáles se presentan en la tarjeta. Nombres: `left right back sit freeze` (teclado) y `catch bridge light pet cloud` (mouse). `dark` = nivel a oscuras, `random_sniff` = olfateo al azar.
 
 ### Cómo armar o editar un nivel
@@ -109,7 +104,7 @@ scripts/
    - `playground.tscn`: ponelo en su x; `kind` (hamaca, subeybaja, calesita), `period` (segundos por ciclo; más largo = más fácil) y `phase`.
    - `searchlight.tscn`: ponelo en su x; `sweep` (cuánto barre), `period` y `phase`.
    - `van.tscn`: `trigger_x` donde arranca la persecución; `chase_gain` es qué tan rápido se acerca.
-4. No hay carteles en el aire: lo que hay que explicar va en la tarjeta de controles (`new_powers`).
+4. No hay tarjeta de controles: cada control se enseña solo la primera vez que hace falta.
 
 ### Cómo poner los dibujos
 

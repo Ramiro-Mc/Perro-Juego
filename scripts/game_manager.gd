@@ -42,10 +42,6 @@ var retry := false
 var deaths := 0
 ## Controles que el jugador ya usó (no se vuelven a enseñar).
 var learned := {}
-## Esquema de controles elegido en el menú: "normal" (teclado + mouse), "mouse" (solo mouse con gestos)
-## o "combo" (teclado con combinaciones de teclas + mouse).
-var control_mode := "normal"
-const CONTROL_MODES := ["normal", "mouse", "combo"]
 var bones := {}  # nivel -> [en el aire, al límite, sin milagros] (lo ganado queda ganado)
 
 var _music: AudioStreamPlayer

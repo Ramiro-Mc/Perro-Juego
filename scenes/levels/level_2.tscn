@@ -90,14 +90,9 @@ color = Color(0.85, 0.45, 0.2, 1)
 position = Vector2(2050, 300)
 trigger_x = 1720.0
 
-[node name="Back3" parent="World" instance=ExtResource("backcar")]
-position = Vector2(2450, 300)
-trigger_x = 2360.0
-approach_time = 2.0
-
 [node name="Right3" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
-trigger_x = 2380.0
+trigger_x = 2280.0
 from_right = true
 kind = "carrito"
 speed = 75.0
@@ -105,12 +100,17 @@ color = Color(0.85, 0.45, 0.2, 1)
 
 [node name="Left3" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
-trigger_x = 2420.0
+trigger_x = 2440.0
 speed = 150.0
 
+[node name="Back3" parent="World" instance=ExtResource("backcar")]
+position = Vector2(2650, 300)
+trigger_x = 2560.0
+approach_time = 2.0
+
 [node name="Pit3" parent="World" instance=ExtResource("pit")]
-position = Vector2(2800, 300)
-trigger_x = 2470.0
+position = Vector2(2850, 300)
+trigger_x = 2520.0
 
 [node name="Fall3" parent="World" instance=ExtResource("faller")]
 position = Vector2(-500, 300)

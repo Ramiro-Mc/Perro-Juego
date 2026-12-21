@@ -8,19 +8,3 @@ func _ready() -> void:
 	credits.visible = false
 	$Center/VBox/PlayButton.pressed.connect(GameManager.start_game)
 	$Center/VBox/CreditsButton.pressed.connect(func(): credits.visible = not credits.visible)
-	# Botón para elegir el esquema de controles (para probar cuál se siente mejor).
-	var controls := Button.new()
-	controls.add_theme_font_size_override("font_size", 13)
-	controls.name = "ControlsButton"
-	$Center/VBox.add_child(controls)
-	$Center/VBox.move_child(controls, $Center/VBox/PlayButton.get_index() + 1)
-	controls.pressed.connect(func():
-		var modes: Array = GameManager.CONTROL_MODES
-		GameManager.control_mode = modes[(modes.find(GameManager.control_mode) + 1) % modes.size()]
-		_update_controls_button(controls))
-	_update_controls_button(controls)
-
-
-func _update_controls_button(button: Button) -> void:
-	var names := {"normal": "Teclado + mouse", "mouse": "Solo mouse (gestos)", "combo": "Teclado con combinaciones"}
-	button.text = "Controles: %s" % names[GameManager.control_mode]

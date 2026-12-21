@@ -59,8 +59,6 @@ func setup_powers(unlocked: Array) -> void:
 		box.add_theme_constant_override("separation", 2)
 		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var key_name: String = power[1][0]
-		if GameManager.control_mode == "mouse":
-			key_name = {"left": "CLIC", "right": "CLIC", "back": "CLIC", "sit": "CLIC_DER", "freeze": "RUEDA"}[power[0]]
 		var cap := KeyCap.new(key_name)
 		cap.custom_minimum_size *= 0.7
 		box.add_child(cap)
@@ -221,7 +219,38 @@ func set_bone_goals(earned: Array) -> void:
 		_bone_goals.add_child(new_label)
 	var label: Label = _bone_goals.get_child(0)
 	var count := earned.count(true)
-	label.text = "Huesitos %d/3: agarralos en el aire y llevalos al perrito" % count
+	label.text = "Huesitos %d/3: agarralos en el aire y llevalos al perrito\nEn total: %d/12 (con los 12 hay final secreto)" % [count, maxi(GameManager.total_bones(), _total_with(earned))]
 	label.add_theme_color_override("font_color", Color(1, 0.85, 0.35) if count == 3 else Color.WHITE)
 	_bone_goals.reset_size()
 	_bone_goals.position = Vector2(640.0 - 8.0 - _bone_goals.get_combined_minimum_size().x, 44.0)
+
+
+## Total de huesitos del juego contando los de este intento.
+func _total_with(earned: Array) -> int:
+	var total := 0
+	for i in GameManager.LEVELS.size():
+		if i == GameManager.current_level:
+			total += earned.count(true)
+		else:
+			total += GameManager.bones_of(i).count(true)
+	return total
+
+
+var _progress: Control
+
+
+## Barra de avance del nivel (abajo): así al rebobinar se ve cuánto se perdió.
+func set_progress(amount: float) -> void:
+	if _progress == null:
+		_progress = Control.new()
+		_progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_progress.position = Vector2(220, 346)
+		_progress.size = Vector2(200, 6)
+		_progress.draw.connect(func():
+			var v: float = _progress.get_meta("v", 0.0)
+			_progress.draw_rect(Rect2(Vector2.ZERO, _progress.size), Color(0, 0, 0, 0.45))
+			_progress.draw_rect(Rect2(Vector2(1, 1), Vector2((_progress.size.x - 2) * v, _progress.size.y - 2)), Color(1, 0.85, 0.35, 0.9))
+			_progress.draw_circle(Vector2(_progress.size.x - 2, 3), 4.0, Color(1, 1, 1, 0.9)))
+		add_child(_progress)
+	_progress.set_meta("v", clampf(amount, 0.0, 1.0))
+	_progress.queue_redraw()

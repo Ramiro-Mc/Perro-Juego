@@ -2,7 +2,7 @@ extends Node2D
 ## Script de cada nivel (vista de costado).
 ## Nodos: Background, World (Start, perrito, amenazas, huesitos, granizo, meta), Camera2D, God, HUD.
 ## El perrito camina hacia la derecha; la cámara lo sigue dejándolo un poco a la izquierda del centro.
-## Si el perrito se lastima: cámara lenta y rebobinado hasta el principio del nivel.
+## Si el perrito se lastima: cámara lenta y el tiempo vuelve unos segundos para atrás (como un punto de control).
 
 @export var level_name := "El parque"
 @export_multiline var intro_text := ""
@@ -28,12 +28,12 @@ extends Node2D
 ## Cámara lenta al lastimarse: cuánto dura (en segundos reales) y qué tan lento.
 @export var slowmo_time := 0.9
 @export var slowmo_scale := 0.2
-## Cuánto tarda como máximo el rebobinado hasta el principio.
-@export var rewind_time := 2.5
-## Huesito "Sin milagros grandes": si sentar al perrito lo hace perder (en la plaza no, porque es la herramienta principal).
+## Cuántos segundos de juego vuelve para atrás el rebobinado al lastimarse.
+@export var checkpoint_seconds := 5.0
+## Cuánto tarda (en segundos reales) la animación de rebobinar.
+@export var rewind_time := 1.4
+## (ya no se usa; se deja para que las escenas viejas abran sin error)
 @export var sit_counts_as_miracle := true
-## Huesito "Al límite": cuántas amenazas hay que empujar en el último instante.
-@export var close_pushes_needed := 3
 
 @onready var dog = $World/Dog
 @onready var goal = $World/Goal
@@ -47,11 +47,10 @@ var _history: Array = []  # [{nodo: {propiedad: valor}}]
 var _record_tick := 0
 const RECORD_EVERY := 2  # frames de física entre fotos
 var _rewinding := false
-## Huesitos de este intento: [en el aire, al límite, sin milagros grandes]
+## Huesitos de este intento (los 3 se agarran en el aire).
 var bones := [false, false, false]
-var _clean := true
-var _close_pushes := 0
-var _lightning_timer := 3.0
+var _shake := 0.0
+var _lightning_timer := 10.0  # el primer rayo tarda un poco: al empezar ya hay mucho para aprender
 var _lightning := 0.0  # 1 = recién cayó el rayo, baja hasta 0
 var _thunder_in := -1.0
 
@@ -70,8 +69,7 @@ func _ready() -> void:
 	god.unlocked = powers
 	god.dark_level = dark
 	god.freeze_changed.connect(hud.set_frozen)
-	god.close_push.connect(_on_close_push)
-	god.big_miracle_used.connect(_on_big_miracle)
+	god.hand_hit.connect(func(): _shake = 0.15)
 	hud.setup_powers(powers)
 	for bone in get_tree().get_nodes_in_group("bones"):
 		var i: int = bone.index
@@ -157,6 +155,13 @@ func _update_storm(delta: float) -> void:
 
 func _update_camera() -> void:
 	camera.position = Vector2(dog.position.x + camera_lead, camera_y)
+	# temblorcito cuando la Mano divina golpea algo
+	if _shake > 0.0:
+		_shake = maxf(0.0, _shake - get_process_delta_time())
+		camera.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * 2.5 * (_shake / 0.15)
+	else:
+		camera.offset = Vector2.ZERO
+	hud.set_progress(inverse_lerp($World/Start.position.x, dog.goal_x, dog.position.x))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -164,15 +169,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		GameManager.restart_level()
 	elif event.is_action_pressed("back_to_menu"):
 		GameManager.go_to_menu()
-
-
-func _on_close_push() -> void:
-	_close_pushes += 1
-	_update_bones()
-
-
-func _on_big_miracle(_kind: String) -> void:
-	pass  # (antes hacía perder un huesito; ahora los 3 huesitos son para agarrar en el aire)
 
 
 func _update_bones() -> void:
@@ -184,21 +180,23 @@ func _update_bones() -> void:
 	hud.set_bone_goals(shown)
 
 
-## Cuando el perrito se lastima: cámara lenta, y después el tiempo vuelve para atrás hasta el principio.
+## Cuando el perrito se lastima: cámara lenta, y después el tiempo vuelve unos segundos para atrás
+## y se sigue jugando desde ahí (no se repite todo el nivel).
 func _on_dog_died() -> void:
 	if _finished:
 		return
 	_finished = true
 	god.enabled = false
+	GameManager.deaths += 1
 	Engine.time_scale = slowmo_scale
 	GameManager.play_sound("slowmo")
 	await get_tree().create_timer(slowmo_time, true, false, true).timeout  # tiempo real
 	Engine.time_scale = 1.0
 	await _rewind()
-	GameManager.restart_level()
+	_resume()
 
 
-## El tiempo vuelve para atrás: todo el nivel (perrito, amenazas, objetos, granizo) recorre al revés lo que pasó.
+## El tiempo vuelve para atrás: todo (perrito, amenazas, objetos, granizo) recorre al revés los últimos segundos.
 func _rewind() -> void:
 	_rewinding = true
 	hud.set_rewinding(true)
@@ -206,20 +204,55 @@ func _rewind() -> void:
 	dog.start_rewind()
 	# Nadie actúa por su cuenta mientras se rebobina: solo se muestran las fotos guardadas.
 	for node in get_tree().get_nodes_in_group("rewindable"):
-		if node != dog:
-			node.set_physics_process(false)
-			node.set_process(false)
+		node.set_physics_process(false)
+		node.set_process(false)
+	var back := int(checkpoint_seconds * 60.0 / RECORD_EVERY)
+	var target := maxi(0, _history.size() - 1 - back)
 	var frames := maxi(1, int(rewind_time * 60.0))
-	var step := maxf(1.0, _history.size() / float(frames))
+	var step := maxf(1.0, (_history.size() - 1 - target) / float(frames))
 	var index := float(_history.size() - 1)
-	while index > 0.0:
+	while index > target:
 		_restore(_history[int(index)])
 		index -= step
 		await get_tree().physics_frame
 	if not _history.is_empty():
-		_restore(_history[0])
-	dog.position.x = $World/Start.position.x
-	await get_tree().create_timer(0.2).timeout
+		_restore(_history[target])
+		_history.resize(target + 1)
+	_rewind_target_frame = _history.back() if not _history.is_empty() else {}
+	await get_tree().create_timer(0.15).timeout
+
+
+var _rewind_target_frame := {}
+
+
+## Sigue el juego desde el punto al que se rebobinó.
+func _resume() -> void:
+	# Lo que apareció después (por ejemplo, perreros de una alarma) se borra.
+	for node in get_tree().get_nodes_in_group("rewindable"):
+		if not _rewind_target_frame.is_empty() and not _rewind_target_frame.has(node):
+			node.queue_free()
+			continue
+		node.set_physics_process(true)
+		node.set_process(true)
+		if node.has_method("after_rewind"):
+			node.after_rewind()
+	god.reset_after_rewind()
+	if _history.is_empty():
+		dog.setup($World/Start.position.x, true)
+	# Los huesitos de este intento quedan como estaban en ese momento.
+	for bone in get_tree().get_nodes_in_group("bones"):
+		bones[bone.index] = bone.state == bone.State.COLLECTED
+	_update_bones()
+	hud.set_rewinding(false)
+	hud.show_message("¡Otra vez!", 1.0)
+	_rewinding = false
+	_finished = false
+	god.enabled = true
+	# arranca un toque lento para que dé tiempo a ubicarse
+	Engine.time_scale = 0.4
+	await get_tree().create_timer(0.5, true, false, true).timeout
+	if not _finished and god.tutorial_power == "":
+		Engine.time_scale = 1.0
 
 
 func _on_dog_asleep() -> void:

@@ -18,16 +18,16 @@ extends Node2D
 ## No hay barra de Fe: cada poder de teclado tiene su recarga, y se gasta aunque no haya nada al alcance.
 
 signal freeze_changed(active: bool)
-signal close_push  ## empujó algo "al límite" (para el huesito)
-signal big_miracle_used(kind: String)  ## usó sentarse ("sit"), congelar ("freeze") o la cámara lenta de "casi" ("near_miss")
+signal hand_hit  ## la Mano empujó algo (para el temblorcito de cámara)
 
 const KEYS := {"left": "A", "right": "D", "back": "W"}
 
 ## Distancia al perrito dentro de la cual la Mano divina alcanza a una amenaza.
 @export var reach := 130.0
 @export var hand_cooldown := 1.0
-## Frenar (S): mientras la mantenés, el perrito frena de a poco y se queda quieto (hasta sit_duration segundos).
-@export var sit_duration := 4.0
+## Frenar (S): mientras la mantenés, el perrito frena de a poco y se queda quieto.
+## Se suelta solo a los sit_duration segundos: hay que frenar en el momento justo, no de antes.
+@export var sit_duration := 2.5
 ## La recarga empieza cuando soltás S.
 @export var sit_cooldown := 1.5
 @export var freeze_duration := 2.5
@@ -46,7 +46,9 @@ var enabled := true
 var unlocked: Array = []
 var cooldowns := {"left": 0.0, "right": 0.0, "back": 0.0, "sit": 0.0, "freeze": 0.0}
 var freeze_left := 0.0
-var near_miss_used := false
+## Cámara lenta de "casi": cada cuántos segundos puede volver a pasar.
+@export var near_miss_every := 20.0
+var _near_miss_ready_at := 3000
 var _zap_cooldown := 0.0
 var sitting := false  # S apretada: el perrito está frenando
 var _sit_time := 0.0
@@ -111,19 +113,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		pointer_screen = event.position
 	if not enabled or dog == null:
 		return
-	var mode := GameManager.control_mode
-	if mode == "mouse":
-		_mouse_mode_input(event)
-		return
 	if event.is_action_released("sit"):
 		release_sit()
-	elif mode == "combo" and event is InputEventKey and event.pressed and not event.echo and _combo_key(event):
-		pass
-	elif mode == "normal" and event.is_action_pressed("hand_left"):
+	elif event.is_action_pressed("hand_left"):
 		use_hand("left")
-	elif mode == "normal" and event.is_action_pressed("hand_right"):
+	elif event.is_action_pressed("hand_right"):
 		use_hand("right")
-	elif mode == "normal" and event.is_action_pressed("hand_back"):
+	elif event.is_action_pressed("hand_back"):
 		use_hand("back")
 	elif event.is_action_pressed("sit"):
 		sit()
@@ -138,156 +134,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_mouse_motion(event.relative / get_viewport().get_canvas_transform().get_scale())
 
 
-# ------------------------------------------------------------------ modo "solo mouse"
-# Empujar = agarrar la amenaza con clic y arrastrar hacia donde tiene que salir
-# (izquierda, derecha o arriba para las del fondo). Clic derecho mantenido = sentarse. Rueda = congelar.
-
-const SWIPE_DIRECTIONS := {"left": Vector2.LEFT, "right": Vector2.RIGHT, "back": Vector2.UP}
-## Cuánto hay que arrastrar (en píxeles del mundo) para que cuente el empujón.
-@export var swipe_distance := 22.0
-var _swipe_target: Threat = null
-var _swipe_from := Vector2.ZERO
-
-
-func _mouse_mode_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton:
-		match event.button_index:
-			MOUSE_BUTTON_LEFT:
-				if event.pressed:
-					_mouse_press(pointer_world())
-				else:
-					_swipe_target = null
-					_mouse_release(pointer_world())
-			MOUSE_BUTTON_RIGHT:
-				if event.pressed:
-					sit()
-				else:
-					release_sit()
-			MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN:
-				if event.pressed:
-					activate_freeze()
-	elif event is InputEventMouseMotion:
-		_mouse_motion(event.relative / get_viewport().get_canvas_transform().get_scale())
-		_update_swipe()
-
-
-## Empieza un arrastre si el clic cayó sobre algo empujable.
-func _try_start_swipe(world: Vector2) -> bool:
-	var best: Threat = null
-	var best_distance := INF
-	for threat in get_tree().get_nodes_in_group("threats"):
-		if not threat.side in KEYS or not threat.can_be_pushed():
-			continue
-		var distance := world.distance_to(threat.visual_position())
-		if distance < threat.click_radius() and distance < best_distance:
-			best = threat
-			best_distance = distance
-	if best == null:
-		return false
-	_swipe_target = best
-	_swipe_from = world
-	return true
-
-
-func _update_swipe() -> void:
-	if _swipe_target == null:
-		return
-	if not is_instance_valid(_swipe_target) or not _swipe_target.can_be_pushed():
-		_swipe_target = null
-		return
-	var moved := pointer_world() - _swipe_from
-	if moved.length() < swipe_distance:
-		return
-	var target := _swipe_target
-	_swipe_target = null
-	if moved.normalized().dot(SWIPE_DIRECTIONS[target.side]) > 0.7:
-		use_hand(target.side, target)
-	else:
-		_effects.append({"pos": target.visual_position(), "age": 0.0, "ok": false})
-		GameManager.play_sound("miss", -6.0)
-
-
-# ------------------------------------------------------------------ modo "combinaciones"
-# Cada amenaza pide una secuencia corta de teclas (la primera es la de su lado: A, D o W).
-# Las más bravas piden una tecla más. Una tecla equivocada borra lo que venías tocando.
-
-const COMBO_EXTRA_KEYS := ["Q", "E", "Z", "X", "C"]
-var _combos := {}  # amenaza -> {"keys": Array, "done": int}
-
-
-func combo_of(threat: Threat) -> Dictionary:
-	if not _combos.has(threat):
-		var keys: Array = [KEYS[threat.side]]
-		var length := 3 if (threat.get("kind") in ["perro_bravo", "perrero"] or threat.push_priority < 0) else 2
-		while keys.size() < length:
-			keys.append(COMBO_EXTRA_KEYS[randi() % COMBO_EXTRA_KEYS.size()])
-		_combos[threat] = {"keys": keys, "done": 0}
-	return _combos[threat]
-
-
-## Devuelve true si la tecla es parte del juego de combinaciones (y la usa).
-func _combo_key(event: InputEventKey) -> bool:
-	var key := OS.get_keycode_string(event.physical_keycode).to_upper()
-	if event.is_action("hand_left"):
-		key = "A"
-	elif event.is_action("hand_right"):
-		key = "D"
-	elif event.is_action("hand_back"):
-		key = "W"
-	if not (key in KEYS.values() or key in COMBO_EXTRA_KEYS):
-		return false
-	var best: Threat = null
-	var best_score := -INF
-	for threat in get_tree().get_nodes_in_group("threats"):
-		if not threat.side in KEYS or not threat.side in unlocked or not threat.can_be_pushed():
-			continue
-		if not threat.in_reach(dog.global_position, reach):
-			continue
-		var combo := combo_of(threat)
-		var keys: Array = combo["keys"]
-		if keys[combo["done"]] != key:
-			continue
-		var score: float = combo["done"] * 1000.0 - absf(threat.global_position.x - dog.global_position.x)
-		if score > best_score:
-			best = threat
-			best_score = score
-	if best == null:
-		for combo in _combos.values():
-			combo["done"] = 0
-		_effects.append({"pos": dog.global_position + Vector2(0, -60), "age": 0.0, "ok": false})
-		GameManager.play_sound("miss", -6.0)
-		return true
-	var chosen := combo_of(best)
-	chosen["done"] += 1
-	GameManager.play_sound("combo_key", -6.0)
-	if chosen["done"] >= chosen["keys"].size():
-		chosen["done"] = 0
-		cooldowns[best.side] = 0.0  # en este modo la dificultad está en la combinación, no en la recarga
-		use_hand(best.side, best)
-	return true
-
-
-## Las teclas que se muestran arriba de una amenaza, según el modo de control.
+## La tecla que se muestra arriba de una amenaza.
 func _draw_threat_keys(threat: Threat, pos: Vector2, height: float, ready: bool, close: bool) -> void:
-	match GameManager.control_mode:
-		"mouse":
-			KeyCap.draw_key(self, pos, "CLIC", height * 0.9, 1.0 if ready else 0.4)
-			var dir: Vector2 = SWIPE_DIRECTIONS[threat.side]
-			var start := pos + dir * 12.0
-			var end := start + dir * 16.0
-			var arrow_color := Color(1, 0.8, 0.25) if close else Color(1, 1, 1, 0.9 if ready else 0.4)
-			draw_line(start, end, arrow_color, 3.0)
-			draw_colored_polygon(PackedVector2Array([end + dir * 6.0, end + dir.orthogonal() * 5.0, end - dir.orthogonal() * 5.0]), arrow_color)
-		"combo":
-			var combo := combo_of(threat)
-			var keys: Array = combo["keys"]
-			var gap := height * 1.15
-			var x0 := pos.x - gap * (keys.size() - 1) / 2.0
-			for i in keys.size():
-				var done: bool = i < combo["done"]
-				KeyCap.draw_key(self, Vector2(x0 + gap * i, pos.y), keys[i], height * 0.85, 0.35 if done else 1.0, close and not done)
-		_:
-			KeyCap.draw_key(self, pos, KEYS[threat.side], height, 1.0 if ready else 0.4, close)
+	KeyCap.draw_key(self, pos, KEYS[threat.side], height, 1.0 if ready else 0.4, close)
 
 
 # ------------------------------------------------------------------ teclado
@@ -301,17 +150,33 @@ func use_hand(side: String, target: Threat = null) -> void:
 	if target == null:
 		target = _closest_threat(side)
 	if target and target.can_be_pushed() and target.in_reach(dog.global_position, reach):
-		var close: bool = target.in_close_zone(dog.global_position)
 		_effects.append({"pos": target.visual_position(), "age": 0.0, "ok": true})
 		target.push()
-		if close:
-			close_push.emit()
-			if "pet" in unlocked:
-				dog.scare()  # le pasó muy cerca: se asusta
+		hand_hit.emit()
+		# (salvarlo "al límite" ya no lo asusta: es el momento heroico, no se castiga)
 	else:
 		var offsets := {"left": Vector2(-60, -20), "right": Vector2(60, -20), "back": Vector2(0, -50)}
 		_effects.append({"pos": dog.global_position + offsets[side], "age": 0.0, "ok": false})
 		GameManager.play_sound("miss", -6.0)
+
+
+## Después de rebobinar unos segundos: la mano suelta todo y las recargas quedan listas.
+func reset_after_rewind() -> void:
+	_held = null
+	_bridge_from = null
+	_bridge_pit = null
+	sitting = false
+	if dog:
+		dog.set_braking(false)
+	for key in cooldowns:
+		cooldowns[key] = 0.0
+	if freeze_left > 0.0:
+		freeze_left = 0.0
+		_set_time_frozen(false)
+	_recent_powers.clear()
+	_near_miss_target = null
+	tutorial_power = ""
+	_tutorial_target = null
 
 
 func sit() -> void:
@@ -321,8 +186,6 @@ func sit() -> void:
 	_sit_time = 0.0
 	_learn("sit")
 	dog.set_braking(true)
-	big_miracle_used.emit("sit")
-	_count_power()
 	GameManager.play_sound("whistle")
 
 
@@ -342,19 +205,28 @@ func activate_freeze() -> void:
 	freeze_left = freeze_duration
 	_learn("freeze")
 	_set_time_frozen(true)
-	big_miracle_used.emit("freeze")
 	_count_power()
 	GameManager.play_sound("freeze")
 
 
 ## Muchos poderes seguidos cerca del perrito lo asustan (desde que se puede acariciar).
+## Antes de asustarse avisa: se pone nervioso ("?!") con 3 seguidos, y se asusta con 5.
+const NERVOUS_AT := 3
+const SCARED_AT := 5
+const POWER_WINDOW := 2.5
+
+
 func _count_power() -> void:
 	var now := Time.get_ticks_msec() / 1000.0
 	_recent_powers.append(now)
-	_recent_powers = _recent_powers.filter(func(t): return now - t < 2.5)
-	if _recent_powers.size() >= 4 and "pet" in unlocked:
+	_recent_powers = _recent_powers.filter(func(t): return now - t < POWER_WINDOW)
+	if not "pet" in unlocked:
+		return
+	if _recent_powers.size() >= SCARED_AT:
 		dog.scare()
 		_recent_powers.clear()
+	elif _recent_powers.size() >= NERVOUS_AT:
+		dog.make_nervous()
 
 
 func _closest_threat(side: String) -> Threat:
@@ -398,9 +270,6 @@ func _mouse_press(world: Vector2) -> void:
 				GameManager.play_sound("hail_zap")
 				_learn("cloud")
 				return
-	# 3) modo solo mouse: agarrar una amenaza para arrastrarla
-	if GameManager.control_mode == "mouse" and _try_start_swipe(world):
-		return
 	# 4) empezar a trazar un puente cerca del borde de un pozo
 	if "bridge" in unlocked:
 		for pit in get_tree().get_nodes_in_group("threats"):
@@ -474,35 +343,8 @@ const TUTORIAL := {
 	"cover": ["CLIC", "Poné el mouse sobre el reflector para taparlo"],
 	"cloud": ["CLIC", "Hacé clic en las piedras que le van a pegar"],
 	"bone": ["CLIC", "¡Huesito! Arrastralo hasta el perrito antes de que se vaya"],
-	"limit": ["A", "¡Tecla dorada! Si empujás justo ahora, suma para un huesito"],
 }
-const TUTORIAL_MOUSE := {
-	"left": ["CLIC", "Agarrá lo que viene y arrastralo hacia la izquierda"],
-	"right": ["CLIC", "Agarrá lo que viene y arrastralo hacia la derecha"],
-	"back": ["CLIC", "Agarralo y arrastralo hacia arriba"],
-	"sit": ["CLIC_DER", "Mantené el clic derecho: el perrito frena. Soltá en el hueco"],
-	"freeze": ["RUEDA", "Girá la rueda del mouse: congelá todo un momento"],
-}
-const TUTORIAL_COMBO := {
-	"left": ["A", "Tocá las teclas que aparecen arriba, en orden"],
-	"right": ["D", "Tocá las teclas que aparecen arriba, en orden"],
-	"back": ["W", "Tocá las teclas que aparecen arriba, en orden"],
-}
-
-
 func tutorial_info(power: String) -> Array:
-	if power == "limit" and is_instance_valid(_tutorial_target) and _tutorial_target is Threat:
-		var key: String = KEYS[_tutorial_target.side]
-		if GameManager.control_mode == "mouse":
-			key = "CLIC"
-		return [key, TUTORIAL["limit"][1]]
-	match GameManager.control_mode:
-		"mouse":
-			if TUTORIAL_MOUSE.has(power):
-				return TUTORIAL_MOUSE[power]
-		"combo":
-			if TUTORIAL_COMBO.has(power):
-				return TUTORIAL_COMBO[power]
 	return TUTORIAL[power]
 
 
@@ -563,7 +405,8 @@ func _update_tutorial() -> void:
 
 
 func _tutorial_candidate() -> Array:
-	if dark_level and _needs_tutorial("light") and dog.is_walking():
+	# la linterna se enseña cuando ya caminó un poco (no todo junto al empezar)
+	if dark_level and _needs_tutorial("light") and dog.is_walking() and dog.position.x > 450.0:
 		return ["light", dog]
 	if dog.is_scared() and _needs_tutorial("pet"):
 		return ["pet", dog]
@@ -653,7 +496,7 @@ func _update_near_miss() -> void:
 				Engine.time_scale = 1.0
 			_near_miss_target = null
 		return
-	if near_miss_used or not enabled or dog == null or not dog.is_alive() or tutorial_power != "":
+	if Time.get_ticks_msec() < _near_miss_ready_at or not enabled or dog == null or not dog.is_alive() or tutorial_power != "":
 		return
 	for threat in get_tree().get_nodes_in_group("threats"):
 		if not threat.active or threat.pushed or threat.frozen:
@@ -668,11 +511,10 @@ func _update_near_miss() -> void:
 		elif threat.has_method("try_bridge"):
 			can_fix = "bridge" in unlocked
 		if can_fix:
-			near_miss_used = true
+			_near_miss_ready_at = Time.get_ticks_msec() + int(near_miss_every * 1000.0)
 			_near_miss_target = threat
 			_near_miss_end = Time.get_ticks_msec() + int(near_miss_time * 1000.0)
 			Engine.time_scale = near_miss_scale
-			big_miracle_used.emit("near_miss")
 			GameManager.play_sound("slowmo")
 			return
 
@@ -719,8 +561,13 @@ func _draw() -> void:
 			# Juegos de la plaza: si no pasa, la S para sentarlo y esperar
 			elif threat.side == "rhythm" and "sit" in unlocked and threat.in_reach(dog.global_position, reach) and threat.global_position.x > dog.global_position.x:
 				var safe: bool = threat.safe_to_cross(dog.global_position.x, dog.full_speed(), 0.0, dog.speed_factor)
-				if not safe and dog.is_walking():
-					KeyCap.draw_key(self, to_local(threat.global_position + Vector2(0, -120)), "CLIC_DER" if GameManager.control_mode == "mouse" else "S", 16.0 * pulse, 1.0 if cooldowns["sit"] <= 0.0 else 0.4, true)
+				if sitting and safe:
+					# "ya podés soltar"
+					var p := to_local(threat.global_position + Vector2(0, -120))
+					draw_circle(p, 14.0 * pulse, Color(0.2, 0.75, 0.3, 0.9))
+					draw_string(ThemeDB.fallback_font, p + Vector2(-11, 4), "¡YA!", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color.WHITE)
+				elif not safe and dog.is_walking() and not sitting:
+					KeyCap.draw_key(self, to_local(threat.global_position + Vector2(0, -120)), "S", 16.0 * pulse, 1.0 if cooldowns["sit"] <= 0.0 else 0.4, true)
 		# Reflectores: el mouse encima para taparlos
 		if "cover" in unlocked:
 			for light in get_tree().get_nodes_in_group("searchlights"):
@@ -736,6 +583,14 @@ func _draw() -> void:
 		for bone in get_tree().get_nodes_in_group("bones"):
 			if bone.state == 1:
 				KeyCap.draw_key(self, to_local(bone.global_position + Vector2(0, -28)), "CLIC", 13.0 * pulse)
+
+	# Freno: cuánto le queda antes de que se suelte solo
+	if sitting and dog.is_alive():
+		var c := to_local(dog.global_position + Vector2(0, -52))
+		var left := 1.0 - _sit_time / sit_duration
+		draw_arc(c, 9.0, 0.0, TAU, 24, Color(0, 0, 0, 0.5), 4.0)
+		draw_arc(c, 9.0, -PI / 2, -PI / 2 + TAU * left, 24, Color(1, 0.85, 0.3) if left > 0.3 else Color(1, 0.35, 0.25), 3.0)
+		KeyCap.draw_key(self, c, "S", 10.0, 1.0)
 
 	# Puente que se está trazando
 	if _bridge_from != null:

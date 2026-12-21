@@ -110,6 +110,11 @@ func retire() -> void:
 	set_deferred("monitoring", false)
 
 
+## Después de rebobinar unos segundos (lo llama el nivel).
+func after_rewind() -> void:
+	monitoring = not retired
+
+
 func is_dangerous() -> bool:
 	return active and not frozen and not pushed and _dangerous_now()
 

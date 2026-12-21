@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="Script" path="res://tests/shooter.gd" id="1"]
+[node name="Run" type="Node"]
+script = ExtResource("1")
+level = 0
+prefix = "A"
+mode = "perfect"
+times = Array[float]([12.0, 12.9, 13.4, 30.0, 42.3, 52.0])

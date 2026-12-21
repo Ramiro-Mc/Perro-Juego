@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="Script" path="res://tests/shooter.gd" id="1"]
+[node name="Run" type="Node"]
+script = ExtResource("1")
+level = 1
+prefix = "K"
+mode = "passive"
+control_mode = "normal"
+times = Array[float]([7.0, 9.0, 11.0])

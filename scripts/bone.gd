@@ -70,6 +70,11 @@ func hold_at(world_pos: Vector2) -> void:
 	global_position = world_pos
 
 
+func after_rewind() -> void:
+	if state == State.HELD:
+		state = State.FLOATING
+
+
 func release(_velocity: Vector2) -> void:
 	if state == State.HELD:
 		state = State.FLOATING

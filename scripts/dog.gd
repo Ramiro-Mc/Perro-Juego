@@ -53,6 +53,10 @@ var _sniff_timer := 0.0
 var _sniff_warn := 0.0
 var _scared := 0.0  # segundos que le quedan asustado (0 = tranquilo)
 var _hearts := 0.0
+## Nervioso: aviso de que si seguís usando poderes encima de él, se asusta.
+var _nervous := 0.0
+## Lo que se guarda para rebobinar unos segundos.
+var rewind_props: Array[String] = ["state", "_timer", "speed_factor", "braking", "_scared", "_sniff_timer", "_sniff_warn", "_hearts", "_nervous"]
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 
@@ -92,6 +96,12 @@ func scare() -> void:
 	if _scared <= 0.0:
 		GameManager.play_sound("dog_whimper")
 	_scared = scared_max_time
+
+
+## Aviso antes del susto: tiembla un poquito y aparece "?!".
+func make_nervous() -> void:
+	if is_alive() and not is_scared():
+		_nervous = 1.5
 
 
 func calm() -> void:
@@ -148,6 +158,15 @@ func start_rewind() -> void:
 	sprite.play_backwards("walk")
 
 
+## Después de rebobinar: vuelve a la animación que corresponde.
+func after_rewind() -> void:
+	braking = false
+	if state == State.REWIND or state == State.DEAD:
+		state = State.WALKING
+	sprite.speed_scale = maxf(speed_factor, 0.05)
+	_update_animation()
+
+
 func _physics_process(delta: float) -> void:
 	_anim_time += delta
 	if state == State.REWIND:
@@ -199,6 +218,7 @@ func _physics_process(delta: float) -> void:
 	if _scared > 0.0:
 		_scared = maxf(0.0, _scared - delta)
 	_hearts = maxf(0.0, _hearts - delta)
+	_nervous = maxf(0.0, _nervous - delta)
 	if state == State.WALKING or state == State.STOPPED or state == State.SNIFFING:
 		_check_danger()
 	_update_animation()
@@ -261,8 +281,8 @@ func _update_animation() -> void:
 		offset_y = absf(sin(_anim_time * 14.0)) * 2.0  # cabeceo provisorio
 	sprite.scale = Vector2(art_scale, art_scale * squash)
 	sprite.position.y = _sprite_base_y * squash + offset_y
-	if is_scared():
-		sprite.position.x = sin(_anim_time * 60.0) * 1.5  # tiembla
+	if is_scared() or _nervous > 0.0:
+		sprite.position.x = sin(_anim_time * 60.0) * (1.5 if is_scared() else 0.6)  # tiembla
 		sprite.modulate = Color(0.85, 0.9, 1.15)
 	else:
 		sprite.position.x = 0.0
@@ -327,6 +347,8 @@ func _draw() -> void:
 		# gotitas de susto
 		draw_circle(head + Vector2(-30, 6 + fmod(_anim_time * 20.0, 8.0)), 2.0, Color(0.6, 0.85, 1.0))
 		draw_circle(head + Vector2(-38, 2 + fmod(_anim_time * 20.0 + 4.0, 8.0)), 2.0, Color(0.6, 0.85, 1.0))
+	if _nervous > 0.0 and not is_scared():
+		draw_string(font, head + Vector2(-34, -2), "?!", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 0.8, 0.3))
 	if _hearts > 0.0:
 		_draw_heart(head + Vector2(-10, -10 - (1.2 - _hearts) * 20.0))
 	match state:

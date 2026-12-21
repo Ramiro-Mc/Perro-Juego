@@ -107,6 +107,8 @@ No hay pantalla de controles. La primera vez que aparece algo que se resuelve co
 En cada nivel aparecen 3 huesitos flotando. Hay que agarrarlos con el mouse y arrastrarlos hasta el perrito antes de que desaparezcan. Cada uno es más difícil que el anterior: dura menos y se mueve. Lo que ganás queda ganado. Con los 12 se desbloquea la slide secreta.
 
 ## 5. Lo pendiente
+- **Música a tempo (decidido, para más adelante):** que cosas del juego pasen al ritmo de la música, por ejemplo los juegos de la plaza al compás y los rayos en el golpe del bombo. Hace falta el BPM de cada tema, y que los músicos exporten cada tema en loop limpio, en .ogg, sin silencio al principio. Todavía no está implementado.
+- **Resolución:** el juego se arma sobre una grilla de 640 x 360 pero se dibuja a la resolución real de la pantalla (1080p, 1440p, 4K), y se adapta a cualquier forma de pantalla y al navegador (se ve un poco más de escenario en pantallas más anchas o más altas, sin bandas). Las ilustraciones de las slides van en 1920 x 1080.
 
 - **Camioneta del último nivel (sin confirmar):** la propuesta es que no se pueda empujar directamente. Para frenarla, hay que usar las otras amenazas en su contra: empujar bicis o carritos hacia atrás para que la choquen, soltarle macetas encima o dejar pasar granizo que le pegue. Hoy se empuja con A como cualquier amenaza.
 - **Elegir un esquema de controles** después de probar los 3 con gente.
@@ -170,8 +172,10 @@ El detalle completo está en `LEEME.md`, dentro del zip.
   - `v6_controles`: los 3 esquemas de control, la enseñanza en cámara lenta, el granizo y los reflectores nuevos.
   - `v7_feedback_equipo`: feedback del equipo: frenar fluido, oscuridad legible, reflectores separados, 1920×1080, nube más grande y los 3 huesitos en el aire.
   - `v8_auditoria`: pase de la auditoría de gameplay: rebobinar 5 s en vez de reiniciar, empujar al límite no asusta, alarma con un solo perrero, aviso antes del susto, granizo que crece y el bot guardado como test.
+  - `v9_checkpoints`: sobre la versión combinada: niveles divididos en secciones con puntos de control (banderitas), 2 perreros en la alarma, cartelitos que explican el susto, huesitos con riesgo (el perrito apura el paso mientras llevás uno), lo que cae se suelta solo al alejarlo, y la camioneta que no se empuja: se frena con bicis empujadas encima, macetas tiradas o granizo.
+  - `v10_resolucion_slides`: se adapta a cualquier pantalla y al navegador, y las 11 ilustraciones de las slides a pantalla completa.
 
   Cada carpeta tiene `perrito_prototipo.zip` (el proyecto de Godot), `perrito_web.zip` (la versión web ya exportada), `LEEME.md` y `ASSETS.md`.
-- **La actual es la del repo (rama `main`):** combina `v8_auditoria` con la v8 de choripan22: los juegos de la plaza se frenan con clic sostenido (ya no se frena al perrito con S), siguen los 3 esquemas de control, empujar al vacío no gasta recarga, flechitas de dirección y el nivel 1 presenta los poderes de a uno.
+- **La actual es la del repo (rama `main`), con v9 y v10 encima de la combinación.** La combinación junta `v8_auditoria` con la v8 de choripan22: los juegos de la plaza se frenan con clic sostenido (ya no se frena al perrito con S), siguen los 3 esquemas de control, empujar al vacío no gasta recarga, flechitas de dirección y el nivel 1 presenta los poderes de a uno.
 - **Versión web:** se sube `perrito_web.zip` a itch.io como juego HTML. La guía paso a paso está en `/mnt/project-files/guias/SUBIR_A_ITCH.md`. Para pasársela a alguien antes de la jam, la página puede quedar privada (Restricted, con contraseña o link secreto).
 - **Ojo:** si se manda solo el zip, el juego no anda con doble clic en `index.html`, porque el navegador bloquea los juegos web abiertos desde un archivo. Por eso conviene itch.io.

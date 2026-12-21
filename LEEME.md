@@ -118,7 +118,7 @@ scripts/
 - **Amenazas y familia:** abrí su escena en `scenes/objects/`, agregale un hijo `Sprite2D` con el PNG, y la forma provisoria deja de dibujarse sola. En el auto del fondo, el Sprite2D se agranda solo a medida que se acerca.
 - **Fondo:** hoy lo dibuja `background.gd`. Se reemplaza borrando ese script del nodo `Background` y poniendo adentro `Sprite2D` con los dibujos (idealmente dentro de nodos `Parallax2D`, así las casas de atrás se mueven más lento).
 
-- **Slides:** poné `art/slides/intro_1.png` … `intro_4.png`, `after_level_1_1.png`, `after_level_2_1.png`, `after_level_3_1.png`, `ending_1.png` … `ending_3.png` y `secret_1.png`. Mientras falten, se ve un recuadro con la descripción de qué dibujar.
+- **Slides:** ya están las 11 ilustraciones en `art/slides/` (jpg de 1920 x 1080, llenan la pantalla y el texto va abajo como subtítulo). Para cambiar una, reemplazá el archivo con el mismo nombre (`.png` o `.jpg`): `art/slides/intro_1.png` … `intro_4.png`, `after_level_1_1.png`, `after_level_2_1.png`, `after_level_3_1.png`, `ending_1.png` … `ending_3.png` y `secret_1.png`. Mientras falten, se ve un recuadro con la descripción de qué dibujar.
 - **Tarjeta de controles:** si existe `art/ui/controles_nivel_1.png` (hasta `_4`), se muestra esa imagen en lugar de la tarjeta armada por código.
 
 ### Cómo poner los sonidos
@@ -129,7 +129,7 @@ Copiá los archivos a `audio/` con los nombres de `audio/LEEME.txt` (por ejemplo
 
 1. En Godot: **Editor > Administrar plantillas de exportación > Descargar e instalar** (una sola vez).
 2. **Proyecto > Exportar**, elegí el preset **Web** y **Exportar proyecto**, guardalo como `build/web/index.html`.
-3. Comprimí el contenido de `build/web/` en un zip y subilo a itch.io como juego HTML (marcá "This file will be played in the browser"). Tamaño de la ventana: 1280 x 720.
+3. Comprimí el contenido de `build/web/` en un zip y subilo a itch.io como juego HTML (marcá "This file will be played in the browser"). Tamaño de la ventana: 1280 x 720, y marcá "Fullscreen button". El juego se adapta a cualquier forma de pantalla (16:9, ultrawide, 16:10, 4:3) y se dibuja a la resolución real del monitor: en pantallas más anchas o más altas se ve un poco más de escenario, sin bandas negras.
 
 El preset ya tiene **Thread Support desactivado**, que es lo que hace falta para que ande en itch.io y Safari sin configurar nada raro. El juego es solo para PC (teclado y mouse).
 

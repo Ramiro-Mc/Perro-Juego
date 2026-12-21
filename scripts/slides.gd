@@ -24,7 +24,10 @@ func _ready() -> void:
 func _show(index: int) -> void:
 	_index = index
 	var slide: Dictionary = _slides[index]
+	# la ilustración puede ser .png o .jpg (las de las slides van en 1920x1080)
 	var path := "res://art/slides/%s_%d.png" % [_group, index + 1]
+	if not ResourceLoader.exists(path):
+		path = path.get_basename() + ".jpg"
 	if ResourceLoader.exists(path):
 		picture.texture = load(path)
 		placeholder.visible = false

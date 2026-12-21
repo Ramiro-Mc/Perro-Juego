@@ -135,6 +135,8 @@ func set_rewinding(active: bool) -> void:
 
 
 func _process(delta: float) -> void:
+	if _bone_goals:
+		_bone_goals.position.x = get_viewport().get_visible_rect().size.x - 8.0 - _bone_goals.get_combined_minimum_size().x
 	if _message_timer > 0.0:
 		_message_timer -= delta
 		if _message_timer <= 0.0:
@@ -161,7 +163,7 @@ func set_frozen(active: bool) -> void:
 	freeze_overlay.visible = active
 
 
-## Oscuridad con linterna (nivel de la perrera). Posiciones en coordenadas de pantalla (640x360).
+## Oscuridad con linterna (nivel de la ciudad). Posiciones en coordenadas de pantalla (640x360 en 16:9).
 func set_darkness(active: bool, light_pos := Vector2.ZERO, dog_pos := Vector2.ZERO, amount := 0.93, light_radius := 75.0) -> void:
 	darkness.visible = active and amount > 0.01
 	if darkness.visible:
@@ -171,6 +173,8 @@ func set_darkness(active: bool, light_pos := Vector2.ZERO, dog_pos := Vector2.ZE
 		material.set_shader_parameter("dog_pos", dog_pos)
 		material.set_shader_parameter("darkness", amount)
 		material.set_shader_parameter("light_radius", light_radius)
+		# con pantallas de otra forma (ultrawide, 4:3) la vista lógica no es siempre 640x360
+		material.set_shader_parameter("screen_size", get_viewport().get_visible_rect().size)
 
 
 ## La oscuridad va en el mundo (no en la interfaz), justo debajo del dios: así las teclas, los avisos
@@ -224,7 +228,7 @@ func set_bone_goals(earned: Array) -> void:
 	label.text = "Huesitos %d/3: agarralos en el aire y llevalos al perrito\nEn total: %d/12 (con los 12 hay final secreto)" % [count, maxi(GameManager.total_bones(), _total_with(earned))]
 	label.add_theme_color_override("font_color", Color(1, 0.85, 0.35) if count == 3 else Color.WHITE)
 	_bone_goals.reset_size()
-	_bone_goals.position = Vector2(640.0 - 8.0 - _bone_goals.get_combined_minimum_size().x, 44.0)
+	_bone_goals.position = Vector2(get_viewport().get_visible_rect().size.x - 8.0 - _bone_goals.get_combined_minimum_size().x, 44.0)
 
 
 ## Total de huesitos del juego contando los de este intento.
@@ -257,6 +261,8 @@ func set_progress(amount: float, marks: Array = []) -> void:
 				_progress.draw_line(Vector2(x, -3), Vector2(x, _progress.size.y + 1), Color(1, 0.8, 0.25) if mark[1] else Color(1, 1, 1, 0.7), 2.0)
 			_progress.draw_circle(Vector2(_progress.size.x - 2, 3), 4.0, Color(1, 1, 1, 0.9)))
 		add_child(_progress)
+	var view := get_viewport().get_visible_rect().size
+	_progress.position = Vector2((view.x - _progress.size.x) / 2.0, view.y - 14.0)  # abajo al centro, en cualquier pantalla
 	_progress.set_meta("v", clampf(amount, 0.0, 1.0))
 	_progress.set_meta("marks", marks)
 	_progress.queue_redraw()

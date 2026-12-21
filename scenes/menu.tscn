@@ -1,7 +1,11 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/menu.gd" id="1_menu"]
 [ext_resource type="Texture2D" path="res://art/perro_quieto.png" id="2_dog"]
+[ext_resource type="Script" path="res://scripts/sketch_frames.gd" id="3_sketch"]
+[ext_resource type="Texture2D" path="res://art/ui/titulo/titulo_0.png" id="4_t0"]
+[ext_resource type="Texture2D" path="res://art/ui/titulo/titulo_1.png" id="5_t1"]
+[ext_resource type="Texture2D" path="res://art/ui/titulo/titulo_2.png" id="6_t2"]
 
 [node name="Menu" type="Control"]
 layout_mode = 3
@@ -44,13 +48,16 @@ custom_minimum_size = Vector2(260, 0)
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Title" type="Label" parent="Center/VBox"]
+[node name="Title" type="TextureRect" parent="Center/VBox"]
+custom_minimum_size = Vector2(307, 55)
 layout_mode = 2
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 36
-text = "Perrito Ciego"
-horizontal_alignment = 1
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("4_t0")
+expand_mode = 1
+stretch_mode = 5
+script = ExtResource("3_sketch")
+frames = Array[Texture2D]([ExtResource("4_t0"), ExtResource("5_t1"), ExtResource("6_t2")])
 
 [node name="Subtitle" type="Label" parent="Center/VBox"]
 layout_mode = 2

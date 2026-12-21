@@ -20,7 +20,7 @@
 script = ExtResource("level")
 level_name = "La perrera"
 intro_text = "Que no lo vean los reflectores. El agujero del alambrado está al fondo."
-powers = Array[String](["left", "right", "back", "sit", "freeze", "catch", "bridge", "light", "pet", "cover"])
+powers = Array[String](["left", "right", "back", "hold", "freeze", "catch", "bridge", "light", "pet", "cover"])
 new_powers = Array[String](["cover"])
 
 [node name="Background" type="Node2D" parent="."]

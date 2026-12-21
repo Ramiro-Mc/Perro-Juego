@@ -12,7 +12,7 @@ Todos los frames de una misma animación: **mismo tamaño de lienzo** (unos 512 
 |---|---|---|---|
 | `perro_quieto.png` | 1 (ya está) | quieto | listo |
 | `perro_caminar_01.png` … `_06.png` | 6 (mín. 4) | caminando | MVP |
-| `perro_sentado_01.png` … | 1 a 2 | sentado esperando (↓ / S) | extra |
+| `perro_sentado_01.png` … | 1 a 2 | sentado esperando (hoy no se usa: ya no se frena al perrito) | extra |
 | `perro_dormido_01.png` … | 2 a 4 | durmiendo (loop, respira) | MVP |
 | `perro_despertar_01.png` … | 4 a 8 | se despierta al empezar el nivel (se reproduce una vez) | MVP |
 | `perro_dormirse_01.png` … | 4 a 8 | se acuesta a dormir al llegar a la meta (una vez) | MVP |

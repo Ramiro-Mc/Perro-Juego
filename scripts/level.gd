@@ -10,8 +10,8 @@ extends Node2D
 @export var camera_lead := 35.0
 ## Altura a la que mira la cámara.
 @export var camera_y := 235.0
-## Poderes de este nivel. Teclado: "left", "right", "back", "sit", "freeze".
-## Mouse: "catch" (atrapar), "bridge" (puentes), "light" (linterna), "pet" (acariciar), "cloud" (nube).
+## Poderes de este nivel. Teclado: "left", "right", "back", "freeze".
+## Mouse: "hold" (frenar juegos de la plaza), "catch" (atrapar), "bridge" (puentes), "light" (linterna), "pet" (acariciar), "cloud" (nube).
 @export var powers: Array[String] = ["left", "right", "back"]
 ## Poderes que se presentan en este nivel (se muestran en la tarjeta de controles al empezar).
 @export var new_powers: Array[String] = []
@@ -32,8 +32,6 @@ extends Node2D
 @export var checkpoint_seconds := 5.0
 ## Cuánto tarda (en segundos reales) la animación de rebobinar.
 @export var rewind_time := 1.4
-## (ya no se usa; se deja para que las escenas viejas abran sin error)
-@export var sit_counts_as_miracle := true
 
 @onready var dog = $World/Dog
 @onready var goal = $World/Goal

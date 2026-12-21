@@ -59,8 +59,30 @@ func _process(delta: float) -> void:
 	if mode in ["perfect", "close", "realmouse", "nocover", "sloppy"]:
 		_play(god, scene)
 
+## Empuja como lo haría el jugador en el esquema de controles elegido.
 func _push(god, t) -> void:
-	god.use_hand(t.side, t)
+	match GameManager.control_mode:
+		"combo":
+			if god.cooldowns[t.side] > 0.0:
+				return
+			for key in god.combo_of(t)["keys"].duplicate():
+				var e := InputEventKey.new()
+				e.physical_keycode = OS.find_keycode_from_string(key)
+				e.keycode = e.physical_keycode
+				e.pressed = true
+				god._unhandled_input(e)
+		"mouse":
+			if _held != null or god.cooldowns[t.side] > 0.0:
+				return  # la única mano está ocupada
+			var from: Vector2 = t.visual_position()
+			_set_pointer(god, from)
+			god._mouse_press(from)
+			_set_pointer(god, from + god.SWIPE_DIRECTIONS[t.side] * 30.0)
+			god._update_swipe()
+			god._swipe_target = null
+			god._mouse_release(god.pointer_world())
+		_:
+			god.use_hand(t.side, t)
 
 
 func _win(world: Vector2) -> Vector2:
@@ -103,6 +125,21 @@ func _release(god, world: Vector2) -> void:
 		return
 	god._mouse_release(world)
 
+func _push_threats(god, dog) -> void:
+	for t in get_tree().get_nodes_in_group("threats"):
+		if not t.active or t.pushed or not t.side in ["left", "right", "back"]:
+			continue
+		var ok: bool = t.can_be_pushed() and t.in_reach(dog.global_position, god.reach - 30)
+		if t.side == "back":
+			ok = ok and t.depth >= 0.6
+		if mode == "sloppy" and not _died_near.has(t.name):
+			ok = false
+		if mode == "close":
+			ok = t.can_be_pushed() and t.in_close_zone(dog.global_position)
+		if ok:
+			_push(god, t)
+
+
 func _play(god, scene) -> void:
 	var dog = god.dog
 	if dog == null:
@@ -110,6 +147,7 @@ func _play(god, scene) -> void:
 	if not dog.is_alive():
 		if not _dead_logged:
 			_dead_logged = true
+			_bridged.clear()  # el rebobinado deshace los puentes
 			var near := []
 			for t in get_tree().get_nodes_in_group("threats"):
 				if t.active and absf(t.global_position.x - dog.global_position.x) < 120:
@@ -124,13 +162,23 @@ func _play(god, scene) -> void:
 		return
 	_dead_logged = false
 	var aim: Vector2 = dog.global_position + Vector2(0, -40)  # por defecto: nube/linterna sobre el perrito
+	if _held == null or _held.has_method("is_held"):
+		_push_threats(god, dog)
 	# lo que tenemos agarrado
+	if _held != null and is_instance_valid(_held) and god._held != _held:
+		_held = null  # lo soltó el rebobinado
 	if _held != null:
 		if not is_instance_valid(_held):
 			_held = null
 		else:
 			_held_t += get_process_delta_time()
-			if _held is Threat:
+			if _held.has_method("is_held"):
+				_set_pointer(god, _held.global_position + Vector2(0, -60))
+				if dog.global_position.x - _held.global_position.x > 60.0:
+					_release(god, god.pointer_world())
+					print("[%.1f] suelto %s" % [_t, _held.name])
+					_held = null
+			elif _held is Threat:
 				_set_pointer(god, dog.global_position + Vector2(-120 + 40 * _held_t, -120))
 				if _held_t > 0.25:
 					_release(god, god.pointer_world())
@@ -156,26 +204,17 @@ func _play(god, scene) -> void:
 	for t in get_tree().get_nodes_in_group("threats"):
 		if not t.active or t.pushed:
 			continue
-		if t.side in ["left", "right", "back"]:
-			var ok: bool = t.can_be_pushed() and t.in_reach(dog.global_position, god.reach - 30)
-			if t.side == "back":
-				ok = ok and t.depth >= 0.6
-			if mode == "sloppy" and not _died_near.has(t.name):
-				ok = false
-			if mode == "close":
-				ok = t.can_be_pushed() and t.in_close_zone(dog.global_position)
-			if ok:
-				_push(god, t)
-		elif t.side == "rhythm":
+		if t.side == "rhythm":
+			# juego de la plaza: agarrarlo antes de llegar y soltarlo después de pasar
 			var ahead: float = t.global_position.x - dog.global_position.x
-			if ahead > 25 and ahead < 110:
-				var safe: bool = t.safe_to_cross(dog.global_position.x, dog.full_speed(), 0.0, dog.speed_factor)
-				if not safe and dog.is_walking() and god.cooldowns["sit"] <= 0.0 and not god.sitting and (_brake_works(god, t, dog) or ahead < 40):
-					god.sit()
-					print("[%.1f] freno antes de %s (ahead %.0f)" % [_t, t.name, ahead])
-				elif safe and god.sitting:
-					god.release_sit()
-					print("[%.1f] suelto S" % _t)
+			if ahead > 0 and ahead < 80 and not (mode == "sloppy" and not _died_near.has(t.name)):
+				var grip: Vector2 = t.global_position + Vector2(0, -60)
+				_press(god, grip)
+				if god._held == t:
+					print("[%.1f] agarro %s (ahead %.0f)" % [_t, t.name, ahead])
+					_held = t
+					_held_t = 0.0
+					return
 		elif t.has_method("can_grab"):
 			if t.state == 0 and t._t > 0.3:
 				var p: Vector2 = t.visual_position()
@@ -235,14 +274,3 @@ func _play(god, scene) -> void:
 		print("[%.1f] calmado" % _t)
 		_scared_logged = false
 	_set_pointer(god, aim)
-
-
-## ¿Si freno ahora, hay algún momento antes de que se suelte solo en que pueda seguir sin que lo golpee?
-func _brake_works(god, t, dog) -> bool:
-	var stop_x: float = dog.global_position.x + dog.full_speed() * dog.speed_factor * 0.2
-	var d := 0.45
-	while d < god.sit_duration - 0.1:
-		if t.safe_to_cross(stop_x, dog.full_speed(), d, 0.0):
-			return true
-		d += 0.05
-	return false

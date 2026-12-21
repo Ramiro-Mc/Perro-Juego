@@ -44,11 +44,6 @@ var _anim_time := 0.0
 var _sprite_base_y := 0.0
 var _frames_info := {}  # animación -> cantidad de frames dibujados (0 = usa quieto)
 var sniff_enabled := true
-## Freno suave (S): 1 = camina normal, 0 = quieto.
-var speed_factor := 1.0
-var braking := false
-## Cuánto cambia speed_factor por segundo (2.5 = tarda 0.4 s en frenar o arrancar).
-@export var brake_rate := 2.5
 var _sniff_timer := 0.0
 var _sniff_warn := 0.0
 var _scared := 0.0  # segundos que le quedan asustado (0 = tranquilo)
@@ -56,7 +51,7 @@ var _hearts := 0.0
 ## Nervioso: aviso de que si seguís usando poderes encima de él, se asusta.
 var _nervous := 0.0
 ## Lo que se guarda para rebobinar unos segundos.
-var rewind_props: Array[String] = ["state", "_timer", "speed_factor", "braking", "_scared", "_sniff_timer", "_sniff_warn", "_hearts", "_nervous"]
+var rewind_props: Array[String] = ["state", "_timer", "_scared", "_sniff_timer", "_sniff_warn", "_hearts", "_nervous"]
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 
@@ -110,19 +105,9 @@ func calm() -> void:
 	GameManager.play_sound("dog_calm")
 
 
-## Velocidad a la que camina ahora (incluye el freno de S).
+## Velocidad a la que camina ahora (más rápido si está asustado).
 func current_speed() -> float:
-	return full_speed() * speed_factor
-
-
-## Velocidad sin frenar.
-func full_speed() -> float:
 	return walk_speed * (scared_speed_multiplier if is_scared() else 1.0)
-
-
-## S mantenida: el perrito frena de a poco hasta quedarse quieto; al soltar, vuelve a caminar de a poco.
-func set_braking(value: bool) -> void:
-	braking = value
 
 
 ## Frena al perrito un rato (por ejemplo, si el dios silba). Después sigue solo.
@@ -160,10 +145,8 @@ func start_rewind() -> void:
 
 ## Después de rebobinar: vuelve a la animación que corresponde.
 func after_rewind() -> void:
-	braking = false
 	if state == State.REWIND or state == State.DEAD:
 		state = State.WALKING
-	sprite.speed_scale = maxf(speed_factor, 0.05)
 	_update_animation()
 
 
@@ -184,8 +167,6 @@ func _physics_process(delta: float) -> void:
 				state = State.WALKING
 				woke_up.emit()
 		State.WALKING:
-			speed_factor = move_toward(speed_factor, 0.0 if braking else 1.0, brake_rate * delta)
-			sprite.speed_scale = maxf(speed_factor, 0.05)
 			position.x += current_speed() * delta
 			if sniff_enabled:
 				_sniff_timer -= delta

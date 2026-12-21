@@ -41,22 +41,22 @@ Sos un dios y protegés a un **perrito ciego** (un corgi, dibujo del equipo) que
 
 Los textos están en `scripts/story.gd` y se pueden editar libremente. Mientras no estén los dibujos, cada slide muestra la descripción de qué dibujar.
 
-## 4. Cómo se juega (versión 6)
+## 4. Cómo se juega (versión 8)
 
 - **Vista:** de costado. La cámara sigue al perrito, que queda un poco a la izquierda del centro.
 - **Inicio y final de nivel:** el perrito arranca durmiendo, se despierta y camina solo. Al llegar a la meta se vuelve a dormir.
 - **De dónde vienen las amenazas:** izquierda, derecha y del fondo (hacia la pantalla), más cosas que caen de arriba.
 - **Si algo lo lastima:**
   1. Cámara lenta.
-  2. **Rebobinado de todo el nivel:** el perrito, las amenazas, lo que cayó y el granizo vuelven para atrás hasta el principio.
-  3. Vuelve a arrancar el nivel.
-- **Recargas:** no hay barra de fe. Cada poder tiene su recarga, y si lo usás sin nada al alcance se gasta igual.
-- **Teclas en pantalla:** cuando hay que reaccionar, aparece la tecla (o el mouse) sobre la amenaza. La tecla se pone **dorada** en el último instante.
+  2. **Rebobinado:** el perrito, las amenazas, lo que cayó y el granizo vuelven 5 segundos para atrás.
+  3. Se sigue jugando desde ahí (no se repite el nivel).
+- **Recargas:** no hay barra de fe. Cada poder tiene su recarga, y el empujón solo la gasta si pega (al vacío, el círculo titila en rojo).
+- **Teclas en pantalla:** cuando hay que reaccionar, aparece la tecla (o el mouse) sobre la amenaza. La tecla se pone **dorada** en el último instante. Al lado va una flechita con la dirección del empujón (y la flecha del teclado, que también sirve). La primera vez de cada poder, el tutorial (celeste) muestra la tecla apretándose sola. El nivel 1 presenta los poderes de a uno: izquierda, derecha, fondo, frenar juego, atrapar.
 - **Se juega a dos manos.** Con la mano del teclado:
   - Empujar (A / D / W).
-  - Frenar al perrito: S mantenida (frena de a poco y vuelve a arrancar de a poco).
   - Congelar: Espacio.
 - **Con la mano del mouse:**
+  - Frenar los juegos de la plaza: clic sostenido sobre la hamaca, el subibaja o la calesita.
   - Atrapar lo que cae y tirarlo lejos.
   - Tender puentes sobre pozos.
   - Linterna.
@@ -65,13 +65,22 @@ Los textos están en `scripts/story.gd` y se pueden editar libremente. Mientras 
   - Deshacer granizo con clic.
 - **Olfateo al azar:** cada tanto el perrito se frena a oler ("snif?" avisa antes). No pasa cerca de los juegos de la plaza ni bajo el granizo.
 - **Perrito asustado:** se asusta si truena o si usás muchos poderes seguidos (con 3 en 2,5 s se pone nervioso y avisa con "?!"; con 5 se asusta). Empujar "al límite" ya no lo asusta. Mientras está asustado corre más rápido, hasta que lo acariciás.
-- **Rebobinado como punto de control:** al lastimarse, el tiempo vuelve 5 segundos para atrás y se sigue desde ahí. Una barra abajo muestra el avance del nivel.
-- **Frenar (S):** se suelta solo a los 2,5 s (con un círculo que lo muestra), y aparece "¡YA!" cuando puede pasar.
+- **Barra de avance:** abajo se ve cuánto falta del nivel (y cuánto se perdió al rebobinar).
+- **Al perrito no se lo frena:** no hay tecla para eso. Lo que se frena son los juegos de la plaza, con clic sostenido.
 - **Cámara lenta salvadora:** como mucho cada 20 segundos, si algo está por lastimarlo y todavía se puede evitar.
 
-### Un solo esquema de controles
+### Tres esquemas de controles (se eligen en el menú)
 
-Desde la v8 queda solo teclado + mouse. Los modos "solo mouse" y "combinaciones" se sacaron (triplicaban las pruebas).
+Están para probar cuál se siente mejor y después quedarnos con uno.
+
+1. **Teclado + mouse:** el de arriba.
+2. **Solo mouse (gestos):**
+   - Empujar: agarrar la amenaza y arrastrarla hacia donde tiene que salir.
+   - Congelar: rueda del mouse.
+3. **Teclado con combinaciones:**
+   - Cada amenaza pide una secuencia de 2 teclas: la de su lado y otra de Q, E, Z, X, C.
+   - Los perreros, el perro bravo y la camioneta piden 3.
+   - Una tecla equivocada borra lo que venías tocando. No hay recarga para empujar.
 
 ### Aprender jugando
 
@@ -81,7 +90,7 @@ No hay pantalla de controles. La primera vez que aparece algo que se resuelve co
 
 | Nivel | Regla especial | Poder nuevo | Meta |
 |---|---|---|---|
-| 1. El parque | **La plaza:** hamacas, sube y baja y calesita a ritmo fijo, que no se pueden empujar. Una franja roja en el piso marca dónde golpean. Hay que esperar el hueco con S mantenida. Cada juego es distinto y en varios pasa algo más mientras frenás (huesito, bici, skate). | Mano (A/D/W), sentarse, atrapar | Bajo un banco |
+| 1. El parque | **La plaza:** hamacas, sube y baja y calesita a ritmo fijo, que no se pueden empujar. Una franja roja en el piso marca dónde golpean. Hay que agarrarlos con el mouse para frenarlos mientras pasa. | Mano (A/D/W), frenar juegos, atrapar | Bajo un banco |
 | 2. La ciudad | **Noche de tormenta:** todo oscuro con una linterna chiquita. Los rayos iluminan todo un instante y los truenos asustan al perrito. | Congelar, puentes, linterna, acariciar | Caja de cartón |
 | 3. La perrera | **Reflectores:** grupos de 3 y 4 seguidos que barren el piso. Si la luz toca al perrito, sale un perrero de frente. Se tapa uno por vez con el mouse, y aunque esté tapado se ve adónde apunta. | Tapar reflectores | Agujero en el alambrado |
 | 4. El barrio | **Persecución + granizo:** la camioneta de la perrera lo sigue y se acerca de a poco. Además cae granizo lento en toda la pantalla, y hay que deshacer con clic solo las piedras que le van a pegar. | Granizo | Casa con la familia |
@@ -100,6 +109,7 @@ En cada nivel aparecen 3 huesitos flotando. Hay que agarrarlos con el mouse y ar
 ## 5. Lo pendiente
 
 - **Camioneta del último nivel (sin confirmar):** la propuesta es que no se pueda empujar directamente. Para frenarla, hay que usar las otras amenazas en su contra: empujar bicis o carritos hacia atrás para que la choquen, soltarle macetas encima o dejar pasar granizo que le pegue. Hoy se empuja con A como cualquier amenaza.
+- **Elegir un esquema de controles** después de probar los 3 con gente.
 - **Testeo con personas:** hasta ahora todo se probó con un bot (`tests/bot_niveles.gd`, ver `tests/LEEME.md`). Hay que hacer que lo jueguen 2 o 3 personas sin explicarles nada y mirar dónde se traban. Así sabemos si la dificultad está bien.
 - **Cantidad de poderes:** son muchos para una jam. Se podrían fusionar algunos, por ejemplo linterna y acariciar.
 - **Arte:** la lista completa con tamaños y nombres de archivo está en `ASSETS.md`. Lo prioritario:
@@ -129,7 +139,7 @@ scripts/
   story.gd          textos de la historia
   level.gd          cada nivel: cámara, rebobinado, huesitos, oscuridad y tormenta
   dog.gd            el perrito
-  god.gd            el jugador: controles, poderes, enseñanza, cámara lenta salvadora
+  god.gd            el jugador: los 3 esquemas de control, poderes, enseñanza, cámara lenta salvadora
   threat.gd         base de todas las amenazas (las demás hacen "extends Threat")
   side_runner.gd back_car.gd faller.gd pit.gd hail_zone.gd bone.gd
   playground.gd searchlight.gd van.gd
@@ -159,8 +169,9 @@ El detalle completo está en `LEEME.md`, dentro del zip.
   - `v5_niveles_especiales`: una regla especial por nivel y rebobinado de todo.
   - `v6_controles`: los 3 esquemas de control, la enseñanza en cámara lenta, el granizo y los reflectores nuevos.
   - `v7_feedback_equipo`: feedback del equipo: frenar fluido, oscuridad legible, reflectores separados, 1920×1080, nube más grande y los 3 huesitos en el aire.
-  - `v8_auditoria`: pase de la auditoría de gameplay: rebobinar 5 s en vez de reiniciar, empujar al límite no asusta, plaza con decisión, alarma con un solo perrero, aviso antes del susto, un solo esquema de controles, granizo que crece y el bot guardado como test. **Es la actual.**
+  - `v8_auditoria`: pase de la auditoría de gameplay: rebobinar 5 s en vez de reiniciar, empujar al límite no asusta, alarma con un solo perrero, aviso antes del susto, granizo que crece y el bot guardado como test.
 
   Cada carpeta tiene `perrito_prototipo.zip` (el proyecto de Godot), `perrito_web.zip` (la versión web ya exportada), `LEEME.md` y `ASSETS.md`.
+- **La actual es la del repo (rama `main`):** combina `v8_auditoria` con la v8 de choripan22: los juegos de la plaza se frenan con clic sostenido (ya no se frena al perrito con S), siguen los 3 esquemas de control, empujar al vacío no gasta recarga, flechitas de dirección y el nivel 1 presenta los poderes de a uno.
 - **Versión web:** se sube `perrito_web.zip` a itch.io como juego HTML. La guía paso a paso está en `/mnt/project-files/guias/SUBIR_A_ITCH.md`. Para pasársela a alguien antes de la jam, la página puede quedar privada (Restricted, con contraseña o link secreto).
 - **Ojo:** si se manda solo el zip, el juego no anda con doble clic en `index.html`, porque el navegador bloquea los juegos web abiertos desde un archivo. Por eso conviene itch.io.

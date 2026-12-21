@@ -64,7 +64,7 @@ func _land() -> void:
 
 ## Para el mouse
 func can_grab(world_pos: Vector2) -> bool:
-	return active and not frozen and state == State.FALLING and world_pos.distance_to(visual_position()) < 26.0
+	return active and state == State.FALLING and world_pos.distance_to(visual_position()) < 26.0
 
 
 func grab() -> void:

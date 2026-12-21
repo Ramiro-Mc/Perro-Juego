@@ -15,26 +15,23 @@ extends Area2D
 @export var trigger_x := 0.0
 ## false = no se puede empujar (por ejemplo, el perro bravo): hay que congelarla o esquivarla.
 @export var pushable := true
-## true = no aparece en el esquema "solo mouse" (por ejemplo, la bici que llega mientras frenás la hamaca:
-## con un solo mouse no se puede frenar y empujar a la vez).
-@export var keyboard_only := false
+## true = pesada (carritos, perros bravos, guardias, autos): Empuje (Q) no la mueve, hace falta Muro (E).
+@export var heavy := false
 
 var side := "left"
 var active := false
-var frozen := false
+## Velocidad del tiempo para esta amenaza (lo pone el dios: < 1 con el poder Lento de su lado).
+var slow := 1.0
 var pushed := false
 ## Si hay varias del mismo lado, la Mano empuja primero la de mayor prioridad (la camioneta tiene -1).
 var push_priority := 0
 ## true cuando ya salió de escena (se esconde en vez de borrarse, para poder rebobinar).
 var retired := false
 ## Variables que se guardan para rebobinar el nivel (cada amenaza suma las suyas).
-var rewind_props: Array[String] = ["active", "frozen", "pushed", "retired"]
+var rewind_props: Array[String] = ["active", "pushed", "retired"]
 
 
 func _ready() -> void:
-	if keyboard_only and GameManager.control_mode == "mouse":
-		queue_free()
-		return
 	add_to_group("threats")
 	add_to_group("hazards")
 	add_to_group("rewindable")
@@ -59,8 +56,8 @@ func _physics_process(delta: float) -> void:
 			visible = true
 			_on_activate(dog)
 		return
-	if not frozen:
-		_update(delta)
+	_update(delta * slow)
+	modulate = Color(0.7, 0.85, 1.3) if slow < 1.0 else Color.WHITE
 	queue_redraw()
 
 
@@ -127,7 +124,7 @@ func after_rewind() -> void:
 
 
 func is_dangerous() -> bool:
-	return active and not frozen and not pushed and _dangerous_now()
+	return active and not pushed and _dangerous_now()
 
 
 func can_be_pushed() -> bool:
@@ -139,9 +136,19 @@ func push() -> void:
 	_on_pushed()
 
 
-func set_frozen(value: bool) -> void:
-	frozen = value
-	modulate = Color(0.6, 0.85, 1.4) if frozen else Color.WHITE
+## Qué poder del teclado le sirve: Empuje si es liviana, Muro si es pesada.
+func needed_power() -> String:
+	return "wall" if heavy else "push"
+
+
+## true si llegó al muro que está a wall_distance del perrito (de su lado).
+func hits_wall(dog_position: Vector2, wall_distance: float) -> bool:
+	return absf(global_position.x - dog_position.x) < wall_distance + 6.0
+
+
+## Chocó contra el Muro: rebota (también lo pesado).
+func wall_hit() -> void:
+	push()
 
 
 func has_art() -> bool:

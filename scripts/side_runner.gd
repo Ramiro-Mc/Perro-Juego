@@ -2,8 +2,8 @@ extends Threat
 ## Amenaza que viene por la vereda desde la izquierda o la derecha.
 ## kind (dibujo provisorio y sonido): "bici", "skate", "carrito", "perrero" (con red), "perro_bravo",
 ## "guardia" (guardia de la perrera haciendo su ronda con linterna: aparece aunque tapes los reflectores).
-## Solución: empujarla con A (izquierda) o D (derecha) cuando entra al círculo, o congelar el tiempo.
-## El perro bravo es duro: hay que empujarlo DOS veces (la primera solo lo hace retroceder).
+## Solución: lo liviano (bici, skate, perrero) se saca con Empuje (Q + A/D). Lo pesado (carrito, perro bravo,
+## guardia) no se mueve con Empuje: hace falta el Muro (E + A/D), y rebota contra la pared.
 
 @export var from_right := false
 @export var speed := 140.0
@@ -12,6 +12,7 @@ extends Threat
 ## A qué distancia del perrito aparece (fuera de la pantalla).
 @export var spawn_distance := 320.0
 
+const HEAVY_KINDS := ["carrito", "perro_bravo", "guardia"]
 const SOUNDS := {"bici": "bike_bell", "skate": "skate_roll", "carrito": "cart_rattle", "perrero": "dogcatcher", "perro_bravo": "big_bark", "guardia": "dogcatcher"}
 
 var _velocity := Vector2.ZERO
@@ -28,8 +29,8 @@ func _init() -> void:
 func _ready() -> void:
 	super()
 	side = "right" if from_right else "left"
-	if kind == "perro_bravo":
-		_hits_left = 2
+	if kind in HEAVY_KINDS:
+		heavy = true
 
 
 func _on_activate(dog: Node2D) -> void:
@@ -142,5 +143,5 @@ func _draw() -> void:
 			draw_line(Vector2(-22 * flip, -26), Vector2(-32 * flip, -38), fur, 3.0)
 			draw_line(Vector2(26 * flip, -26), Vector2(34 * flip, -24), Color(1, 1, 1), 2.0)  # dientes
 			draw_circle(Vector2(27 * flip, -36), 2.0, Color(1, 0.2, 0.2))
-			if not frozen:
+			if slow >= 1.0:
 				draw_string(ThemeDB.fallback_font, Vector2(-10, -50), "GRR", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1, 0.3, 0.3))

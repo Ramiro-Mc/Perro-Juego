@@ -72,30 +72,48 @@ func _process(delta: float) -> void:
 	if mode in ["perfect", "close", "realmouse", "nocover", "sloppy"]:
 		_play(god, scene)
 
-## Empuja como lo haría el jugador en el esquema de controles elegido.
+## Usa el poder que le sirve a la amenaza, apretando las teclas como el jugador: poder y después dirección.
 func _push(god, t) -> void:
-	match GameManager.control_mode:
-		"combo":
-			if god.cooldowns[t.side] > 0.0:
-				return
-			for key in god.combo_of(t)["keys"].duplicate():
-				var e := InputEventKey.new()
-				e.physical_keycode = OS.find_keycode_from_string(key)
-				e.keycode = e.physical_keycode
-				e.pressed = true
-				god._unhandled_input(e)
-		"mouse":
-			if _held != null or god.cooldowns[t.side] > 0.0:
-				return  # la única mano está ocupada
-			var from: Vector2 = t.visual_position()
-			_set_pointer(god, from)
-			god._mouse_press(from)
-			_set_pointer(god, from + god.SWIPE_DIRECTIONS[t.side] * 30.0)
-			god._update_swipe()
-			god._swipe_target = null
-			god._mouse_release(god.pointer_world())
-		_:
-			god.use_hand(t.side, t)
+	var power: String = t.needed_power()
+	var side: String = god.power_side(t)
+	if power == "wall" and god.walls.has(side):
+		return  # ya hay muro de ese lado
+	if god.cooldowns[power] > 0.0:
+		# el muro se está recargando: ganar tiempo con Lento de ese lado
+		if power == "wall" and god.cooldowns["slow"] <= 0.0 and not god.slows.has(side):
+			_use(god, "slow", side)
+		return
+	_use(god, power, side)
+
+
+func _use(god, power: String, side: String) -> void:
+	if not power in god.unlocked:
+		return
+	god._arm(power)
+	god._direction(side)
+	if power != "push":
+		print("[%.1f] %s %s" % [_t, power, side])
+
+
+## Lento cuando vienen 3 o más del mismo lado.
+func _slow_crowds(god, dog) -> void:
+	if god.cooldowns["slow"] > 0.0 or not "slow" in god.unlocked:
+		return
+	var count := {}
+	for t in get_tree().get_nodes_in_group("threats"):
+		if t.active and not t.pushed and not t.retired and t.side in ["left", "right"] and t.in_reach(dog.global_position, god.reach * 2.2):
+			count[t.side] = count.get(t.side, 0) + 1
+	for side in count:
+		if count[side] >= 3 and not god.slows.has(side):
+			_use(god, "slow", side)
+			return
+
+
+## La camioneta: muro de la izquierda cuando se acerca.
+func _wall_van(god, dog) -> void:
+	for v in get_tree().get_nodes_in_group("hail_targets"):
+		if v.active and not v.retired and dog.global_position.x - v.global_position.x < 120.0 and god.cooldowns["wall"] <= 0.0 and not god.walls.has("left"):
+			_use(god, "wall", "left")
 
 
 func _win(world: Vector2) -> Vector2:
@@ -180,6 +198,8 @@ func _play(god, scene) -> void:
 	var aim: Vector2 = dog.global_position + Vector2(0, -40)  # por defecto: nube/linterna sobre el perrito
 	if _held == null or _held.has_method("is_held"):
 		_push_threats(god, dog)
+	_slow_crowds(god, dog)
+	_wall_van(god, dog)
 	# lo que tenemos agarrado
 	if _held != null and is_instance_valid(_held) and god._held != _held:
 		_held = null  # lo soltó el rebobinado
@@ -223,13 +243,13 @@ func _play(god, scene) -> void:
 	if god.tutorial_power != _last_tut:
 		print("[%.1f] enseñanza: '%s' x=%.0f" % [_t, god.tutorial_power, dog.global_position.x])
 		_last_tut = god.tutorial_power
-	if god.tutorial_power == "freeze":
-		god.activate_freeze()
 	if god.tutorial_power == "light":
 		_set_pointer(god, dog.global_position + Vector2(60 * sin(_t * 3.0), -60))
 		return
-	if god.tutorial_power in ["left", "right", "back"] and is_instance_valid(god._tutorial_target) and god._tutorial_target.can_be_pushed():
+	if god.tutorial_power in ["push", "wall"] and is_instance_valid(god._tutorial_target) and god._tutorial_target.can_be_pushed():
 		_push(god, god._tutorial_target)
+	if god.tutorial_power == "slow" and is_instance_valid(god._tutorial_target):
+		_use(god, "slow", god.power_side(god._tutorial_target))
 	for t in get_tree().get_nodes_in_group("threats"):
 		if not t.active or t.pushed:
 			continue
@@ -280,20 +300,13 @@ func _play(god, scene) -> void:
 	# reflectores: tapar el que va a tocar al perrito más pronto
 	var best_light = null
 	var best_t := 2.0
-	var soon := 0
 	for light in get_tree().get_nodes_in_group("searchlights"):
 		if mode == "nocover" or not light.threatening():
 			continue
 		var th: float = light.time_to_hit(dog.global_position.x, dog.current_speed())
-		if th < 0.6 and not light.frozen:
-			soon += 1
 		if th < best_t:
 			best_t = th
 			best_light = light
-	# dos reflectores juntos: no se pueden tapar los dos, congelar
-	if soon >= 2 and god.freeze_left <= 0.0 and god.cooldowns["freeze"] <= 0.0:
-		print("[%.1f] congelo: dos reflectores juntos x=%.0f" % [_t, dog.global_position.x])
-		god.activate_freeze()
 	if best_light != null:
 		_set_pointer(god, best_light.lamp_position())
 		return

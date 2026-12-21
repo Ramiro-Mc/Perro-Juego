@@ -21,7 +21,7 @@
 script = ExtResource("level")
 level_name = "El parque"
 intro_text = "Que llegue al banco del fondo a dormir la siesta. Ojo con los juegos de la plaza."
-powers = Array[String](["left", "right", "back", "hold", "catch"])
+powers = Array[String](["push", "wall", "slow", "hold", "catch"])
 
 [node name="Background" type="Node2D" parent="."]
 script = ExtResource("bg")
@@ -51,6 +51,14 @@ from_right = true
 kind = "skate"
 speed = 120.0
 color = Color(0.9, 0.5, 0.2, 1)
+
+[node name="Heavy1" parent="World" instance=ExtResource("runner")]
+position = Vector2(-500, 300)
+trigger_x = 820.0
+from_right = true
+kind = "carrito"
+speed = 100.0
+color = Color(0.6, 0.6, 0.65, 1)
 
 [node name="Back1" parent="World" instance=ExtResource("backcar")]
 position = Vector2(1050, 300)
@@ -86,7 +94,6 @@ period = 3.6
 position = Vector2(-500, 300)
 trigger_x = 2370.0
 speed = 170.0
-keyboard_only = true
 
 [node name="Play4" parent="World" instance=ExtResource("play")]
 position = Vector2(2450, 300)
@@ -95,13 +102,29 @@ kind = "hamaca"
 period = 4.2
 phase = 0.4
 
-[node name="Right2" parent="World" instance=ExtResource("runner")]
+[node name="Row1" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
-trigger_x = 2600.0
+trigger_x = 2560.0
 from_right = true
-kind = "skate"
-speed = 120.0
-color = Color(0.9, 0.5, 0.2, 1)
+kind = "bici"
+speed = 150.0
+spawn_distance = 320.0
+
+[node name="Row2" parent="World" instance=ExtResource("runner")]
+position = Vector2(-500, 300)
+trigger_x = 2560.0
+from_right = true
+kind = "bici"
+speed = 150.0
+spawn_distance = 390.0
+
+[node name="Row3" parent="World" instance=ExtResource("runner")]
+position = Vector2(-500, 300)
+trigger_x = 2560.0
+from_right = true
+kind = "bici"
+speed = 150.0
+spawn_distance = 460.0
 
 [node name="Back2" parent="World" instance=ExtResource("backcar")]
 position = Vector2(2800, 300)

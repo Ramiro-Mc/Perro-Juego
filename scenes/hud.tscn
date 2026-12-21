@@ -62,13 +62,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="FreezeOverlay" type="ColorRect" parent="."]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-color = Color(0.55, 0.8, 1, 0.2)
-
 [node name="Powers" type="HBoxContainer" parent="."]
 offset_left = 8.0
 offset_top = 6.0
@@ -104,7 +97,7 @@ grow_vertical = 0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 9
-text = "R: reiniciar  ·  Esc: pausa"
+text = "Esc: pausa"
 
 [node name="Message" type="Label" parent="."]
 anchors_preset = 15

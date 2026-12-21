@@ -5,5 +5,4 @@ script = ExtResource("1")
 level = 0
 prefix = "G"
 mode = "passive"
-control_mode = "mouse"
 times = Array[float]([9.0, 12.0])

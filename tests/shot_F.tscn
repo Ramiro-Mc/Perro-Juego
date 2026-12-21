@@ -5,5 +5,4 @@ script = ExtResource("1")
 level = 0
 prefix = "F"
 mode = "passive"
-control_mode = "normal"
 times = Array[float]([9.0, 12.0])

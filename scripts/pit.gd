@@ -21,10 +21,6 @@ func _dangerous_now() -> bool:
 	return false
 
 
-func set_frozen(_value: bool) -> void:
-	pass  # congelar el tiempo no tapa pozos
-
-
 func _update(_delta: float) -> void:
 	if bridged:
 		return

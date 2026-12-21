@@ -11,14 +11,11 @@ extends Node2D
 @export var camera_lead := 35.0
 ## Altura a la que mira la cámara.
 @export var camera_y := 235.0
-## Poderes de este nivel. Teclado: "left", "right", "back", "freeze".
+## Poderes de este nivel. Teclado: "push" (Q, Empuje), "wall" (E, Muro), "slow" (R, Lento); la dirección es A / W / D.
 ## Mouse: "hold" (frenar juegos de la plaza), "catch" (atrapar), "bridge" (puentes), "light" (linterna), "pet" (acariciar), "cloud" (nube).
 @export var powers: Array[String] = ["left", "right", "back"]
 ## Nivel oscuro: el cursor es una linterna.
 @export var dark := false
-## Cuánto dura congelar en este nivel (0 = lo normal de god.gd). En la perrera dura más:
-## hay tramos con dos reflectores juntos que se cruzan congelando uno y tapando el otro.
-@export var freeze_seconds := 0.0
 ## Linterna más chica o más grande (en píxeles de pantalla).
 @export var light_radius := 75.0
 ## Tormenta: cada tanto un rayo ilumina todo, y el trueno asusta al perrito.
@@ -71,10 +68,7 @@ func _ready() -> void:
 	dog.fell_asleep.connect(_on_dog_asleep)
 	god.dog = dog
 	god.unlocked = powers
-	if freeze_seconds > 0.0:
-		god.freeze_duration = freeze_seconds
 	god.dark_level = dark
-	god.freeze_changed.connect(hud.set_frozen)
 	god.hand_hit.connect(func(): _shake = 0.15)
 	hud.setup_powers(powers)
 	for bone in get_tree().get_nodes_in_group("bones"):
@@ -180,9 +174,7 @@ func _update_camera() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("restart"):
-		GameManager.restart_level()
-	elif event.is_action_pressed("back_to_menu"):
+	if event.is_action_pressed("back_to_menu"):
 		_open_pause()
 
 

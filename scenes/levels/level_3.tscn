@@ -20,9 +20,8 @@
 [node name="Level_3" type="Node2D"]
 script = ExtResource("level")
 level_name = "La perrera"
-freeze_seconds = 4.5
-intro_text = "Que no lo vean los reflectores: tapalos con el mouse.\nDonde hay dos juntos, congelá uno.\nEl agujero del alambrado está al fondo."
-powers = Array[String](["left", "right", "back", "hold", "freeze", "catch", "bridge", "light", "pet", "cover"])
+intro_text = "Que no lo vean los reflectores: tapalos con el mouse.\nSi lo ven, salta de todo.\nEl agujero del alambrado está al fondo."
+powers = Array[String](["push", "wall", "slow", "hold", "catch", "bridge", "light", "pet", "cover"])
 
 [node name="Background" type="Node2D" parent="."]
 script = ExtResource("bg")
@@ -43,22 +42,20 @@ color = Color(0.35, 0.45, 0.35, 1)
 
 [node name="Light1" parent="World" instance=ExtResource("light")]
 position = Vector2(620, 300)
+sweep = 100.0
 period = 5.40
 
 [node name="Light2" parent="World" instance=ExtResource("light")]
 position = Vector2(890, 300)
+sweep = 100.0
 period = 4.35
 phase = 0.5
 
 [node name="Light3" parent="World" instance=ExtResource("light")]
 position = Vector2(1160, 300)
+sweep = 100.0
 period = 4.95
 phase = 0.2
-
-[node name="Light3b" parent="World" instance=ExtResource("light")]
-position = Vector2(1255, 300)
-period = 3.90
-phase = 0.75
 
 [node name="Guard1" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
@@ -67,6 +64,14 @@ from_right = true
 kind = "guardia"
 speed = 75.0
 color = Color(0.25, 0.3, 0.45, 1)
+
+[node name="LightCatcher1" parent="World" instance=ExtResource("runner")]
+position = Vector2(-500, 300)
+trigger_x = 1100.0
+from_right = true
+kind = "perrero"
+speed = 110.0
+color = Color(0.35, 0.45, 0.35, 1)
 
 [node name="Right1" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
@@ -89,16 +94,19 @@ kind = "balde"
 
 [node name="Light4" parent="World" instance=ExtResource("light")]
 position = Vector2(1850, 300)
+sweep = 100.0
 period = 4.05
 phase = 0.7
 
 [node name="Light5" parent="World" instance=ExtResource("light")]
 position = Vector2(2120, 300)
+sweep = 100.0
 period = 4.80
 phase = 0.1
 
 [node name="Light6" parent="World" instance=ExtResource("light")]
 position = Vector2(2390, 300)
+sweep = 100.0
 period = 3.75
 phase = 0.45
 
@@ -128,13 +136,9 @@ color = Color(0.48, 0.35, 0.23, 1)
 
 [node name="Light7" parent="World" instance=ExtResource("light")]
 position = Vector2(2900, 300)
+sweep = 100.0
 period = 4.20
 phase = 0.3
-
-[node name="Light7b" parent="World" instance=ExtResource("light")]
-position = Vector2(2995, 300)
-period = 4.50
-phase = 0.05
 
 [node name="Right2" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
@@ -146,6 +150,7 @@ color = Color(0.35, 0.45, 0.35, 1)
 
 [node name="Light8" parent="World" instance=ExtResource("light")]
 position = Vector2(3170, 300)
+sweep = 100.0
 period = 3.60
 phase = 0.65
 

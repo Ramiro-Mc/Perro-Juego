@@ -3,7 +3,6 @@ extends Node2D
 ## y salta de todo: dos perreros (uno de cada lado), un perro bravo y un perro de las jaulas del fondo.
 ## Solución (MOUSE, "cover"): poner el cursor encima del reflector para taparlo con la mano. Solo uno por vez,
 ## y hay varios seguidos: aunque esté tapado se ve adónde apunta, así elegís cuál tapar y cuándo.
-## Congelar también los frena.
 
 ## Hasta dónde barre la luz a cada lado.
 @export var sweep := 110.0
@@ -22,7 +21,6 @@ const SEE_HALF_WIDTH := 34.0
 const RUNNER := preload("res://scenes/objects/side_runner.tscn")
 const BACK := preload("res://scenes/objects/back_car.tscn")
 
-var frozen := false
 var covered := false
 var alarmed := false
 var _clock := 0.0
@@ -30,7 +28,7 @@ var _seen := 0.0
 var _flash := 0.0
 ## Segundos que quedan del aviso "¡TE VIERON!" con las líneas hacia los bordes por donde entran los perreros.
 var _spotted := 0.0
-var rewind_props: Array[String] = ["frozen", "covered", "alarmed", "_clock", "_seen", "_flash", "_spotted"]
+var rewind_props: Array[String] = ["covered", "alarmed", "_clock", "_seen", "_flash", "_spotted"]
 const SPOTTED_TIME := 1.8
 const SPOTTED_SCALE := 0.12
 
@@ -40,10 +38,6 @@ func _ready() -> void:
 	add_to_group("searchlights")
 	add_to_group("rewindable")
 	_clock = phase * period
-
-
-func set_frozen(value: bool) -> void:
-	frozen = value
 
 
 func lamp_position() -> Vector2:
@@ -70,7 +64,7 @@ func time_to_hit(dog_x: float, speed: float) -> float:
 		return 99.0
 	var t := 0.0
 	while t < 3.0:
-		if absf(dog_x + speed * t - _spot_x_at(_clock + (0.0 if frozen else t))) < SEE_HALF_WIDTH + 2.0:
+		if absf(dog_x + speed * t - _spot_x_at(_clock + t)) < SEE_HALF_WIDTH + 2.0:
 			return t
 		t += 1.0 / 30.0
 	return 99.0
@@ -83,10 +77,8 @@ func _physics_process(delta: float) -> void:
 	var dog := get_tree().get_first_node_in_group("dog")
 	var god := get_tree().get_first_node_in_group("god")
 	covered = god != null and god.covers_light(lamp_position())
-	if not frozen:
-		_clock += delta
-	# congelado no ve (así, cuando hay dos reflectores juntos, Espacio salva al que no podés tapar)
-	if dog and dog.is_alive() and not frozen and dog.goal_x - dog.global_position.x > 20.0 and not covered and not alarmed and absf(dog.global_position.x - spot_x()) < SEE_HALF_WIDTH:
+	_clock += delta
+	if dog and dog.is_alive() and dog.goal_x - dog.global_position.x > 20.0 and not covered and not alarmed and absf(dog.global_position.x - spot_x()) < SEE_HALF_WIDTH:
 		_seen += delta
 		if _seen >= notice_time:
 			_alarm(dog)

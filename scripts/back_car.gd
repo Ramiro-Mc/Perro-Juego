@@ -3,9 +3,8 @@ extends Threat
 ## kind (dibujo provisorio): "auto", "pelota", "carro" (carro de limpieza) o "perro_jaula"
 ## (en la perrera: se abre una jaula del fondo y sale un perro corriendo hacia la vereda).
 ## Aviso: se ve chiquito al fondo con un "!" y va creciendo.
-## Soluciones: empujarlo de vuelta al fondo (flecha arriba / W o clic) cuando está cerca,
-## hacer que el perrito se siente (flecha abajo / S o clic en el perrito) para que pase adelante,
-## o congelar el tiempo.
+## Solución: lo liviano (pelota, perro de las jaulas) se manda al fondo con Empuje (Q + W).
+## Lo pesado (auto, carro de limpieza) necesita el Muro de atrás (E + W): choca con el techito y vuelve.
 
 ## Segundos que tarda desde que aparece al fondo hasta cruzar la vereda.
 @export var approach_time := 2.2
@@ -20,9 +19,19 @@ func _init() -> void:
 	rewind_props.append_array(["depth"])
 
 
+const HEAVY_KINDS := ["auto", "carro"]
+
+
 func _ready() -> void:
 	super()
 	side = "back"
+	if kind in HEAVY_KINDS:
+		heavy = true
+
+
+## El techito (muro de atrás) lo frena cuando ya está por llegar a la vereda.
+func hits_wall(dog_position: Vector2, _wall_distance: float) -> bool:
+	return depth >= 0.75 and absf(global_position.x - dog_position.x) < 70.0
 
 
 func _on_activate(_dog: Node2D) -> void:

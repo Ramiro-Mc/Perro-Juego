@@ -16,8 +16,7 @@ extends Node2D
 ## Qué tan cerca de la piedra hay que hacer clic.
 @export var click_radius := 20.0
 
-var frozen := false
-var rewind_props: Array[String] = ["frozen", "_stones", "_splashes", "_spawn_timer", "_count"]
+var rewind_props: Array[String] = ["_stones", "_splashes", "_spawn_timer", "_count"]
 var _stones: Array = []  # {"x": float, "t": float}
 var _spawn_timer := 0.0
 var _count := 0
@@ -29,10 +28,6 @@ func _ready() -> void:
 	add_to_group("hail_zones")
 	add_to_group("rewindable")
 	z_index = 20
-
-
-func set_frozen(value: bool) -> void:
-	frozen = value
 
 
 func is_active() -> bool:
@@ -47,7 +42,7 @@ func is_raining() -> bool:
 
 func _physics_process(delta: float) -> void:
 	var dog := get_tree().get_first_node_in_group("dog")
-	if dog == null or frozen:
+	if dog == null:
 		queue_redraw()
 		return
 	if is_active():

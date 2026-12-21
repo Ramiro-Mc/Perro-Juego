@@ -48,10 +48,6 @@ var retry := false
 var deaths := 0
 ## Controles que el jugador ya usó (no se vuelven a enseñar).
 var learned := {}
-## Esquema de controles elegido en el menú: "normal" (teclado + mouse), "mouse" (solo mouse con gestos)
-## o "combo" (teclado con combinaciones de teclas + mouse).
-var control_mode := "normal"
-const CONTROL_MODES := ["normal", "mouse", "combo"]
 var bones := {}  # nivel -> [huesito 1, 2, 3] (lo ganado queda ganado, también entre partidas)
 ## Niveles terminados alguna vez (el siguiente queda desbloqueado).
 var completed: Array = []
@@ -154,7 +150,6 @@ func save_progress() -> void:
 	cfg.set_value("progreso", "terminados", completed)
 	for level in best:
 		cfg.set_value("marcas", str(level), best[level])
-	cfg.set_value("opciones", "controles", control_mode)
 	cfg.set_value("opciones", "volumen_musica", music_volume)
 	cfg.set_value("opciones", "volumen_efectos", sfx_volume)
 	cfg.save(SAVE_PATH)
@@ -175,8 +170,6 @@ func load_progress() -> void:
 			best[int(key)] = cfg.get_value("marcas", key)
 	music_volume = clampf(cfg.get_value("opciones", "volumen_musica", music_volume), 0.0, 1.0)
 	sfx_volume = clampf(cfg.get_value("opciones", "volumen_efectos", sfx_volume), 0.0, 1.0)
-	# Los controles no se cargan: el juego arranca siempre con teclado + mouse (lo elegido para la jam).
-	# Los otros esquemas siguen en el código y se pueden probar desde la pausa, solo por esa sesión.
 
 
 ## Se llama cuando el perrito muere: el nivel vuelve a empezar desde el principio.
@@ -288,11 +281,13 @@ func _apply_volumes() -> void:
 
 ## Teclas del juego. Se crean por código para no tener que tocar la configuración del proyecto.
 func _setup_input() -> void:
-	_add_key_action("hand_left", [KEY_LEFT, KEY_A])
-	_add_key_action("hand_right", [KEY_RIGHT, KEY_D])
-	_add_key_action("hand_back", [KEY_UP, KEY_W])
-	_add_key_action("freeze_time", [KEY_SPACE])
-	_add_key_action("restart", [KEY_R])
+	# mano izquierda: primero el poder (Q, E, R) y después la dirección (A, W, D o las flechas)
+	_add_key_action("power_push", [KEY_Q])
+	_add_key_action("power_wall", [KEY_E])
+	_add_key_action("power_slow", [KEY_R])
+	_add_key_action("dir_left", [KEY_A, KEY_LEFT])
+	_add_key_action("dir_right", [KEY_D, KEY_RIGHT])
+	_add_key_action("dir_back", [KEY_W, KEY_UP])
 	_add_key_action("back_to_menu", [KEY_ESCAPE])
 
 

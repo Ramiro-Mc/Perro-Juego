@@ -3,11 +3,10 @@ extends CanvasLayer
 
 ## Cada poder: [id, teclas, nombre corto]
 const POWERS := [
-	["left", ["A", "LEFT"], "Mano"],
-	["right", ["D", "RIGHT"], "Mano"],
-	["back", ["W", "UP"], "Al fondo"],
+	["push", ["Q"], "Empuje"],
+	["wall", ["E"], "Muro"],
+	["slow", ["R"], "Lento"],
 	["hold", ["CLIC"], ""],
-	["freeze", ["ESPACIO"], "Congelar"],
 	["catch", ["CLIC"], ""],
 	["bridge", ["CLIC"], ""],
 	["light", ["CLIC"], ""],
@@ -16,12 +15,11 @@ const POWERS := [
 	["cloud", ["CLIC"], ""],
 ]
 ## Poderes de teclado que se muestran arriba con su recarga.
-const KEYBOARD_POWERS := ["left", "right", "back", "freeze"]
+const KEYBOARD_POWERS := ["push", "wall", "slow"]
 
 @onready var powers_box: HBoxContainer = $Powers
 @onready var level_label: Label = $LevelLabel
 @onready var message: Label = $Message
-@onready var freeze_overlay: ColorRect = $FreezeOverlay
 @onready var rewind_overlay: Control = $RewindOverlay
 @onready var darkness: ColorRect = $Darkness
 var _flash_rect: ColorRect
@@ -34,7 +32,6 @@ var _power_labels := {}
 
 func _ready() -> void:
 	message.text = ""
-	freeze_overlay.visible = false
 	rewind_overlay.visible = false
 	darkness.visible = false
 
@@ -50,10 +47,7 @@ func setup_powers(unlocked: Array) -> void:
 		var box := HBoxContainer.new()
 		box.add_theme_constant_override("separation", 2)
 		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var key_name: String = power[1][0]
-		if GameManager.control_mode == "mouse":
-			key_name = {"left": "CLIC", "right": "CLIC", "back": "CLIC", "freeze": "RUEDA"}[power[0]]
-		var cap := KeyCap.new(key_name)
+		var cap := KeyCap.new(power[1][0])
 		cap.custom_minimum_size *= 0.7
 		box.add_child(cap)
 		var label := Label.new()
@@ -64,6 +58,20 @@ func setup_powers(unlocked: Array) -> void:
 		box.add_child(label)
 		powers_box.add_child(box)
 		_power_labels[power[0]] = box
+	if not _power_labels.is_empty():
+		# y después la dirección
+		var dirs := HBoxContainer.new()
+		dirs.add_theme_constant_override("separation", 2)
+		dirs.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var then := Label.new()
+		then.text = "y "
+		then.add_theme_font_size_override("font_size", 10)
+		dirs.add_child(then)
+		for key in ["A", "W", "D"]:
+			var cap := KeyCap.new(key)
+			cap.custom_minimum_size *= 0.7
+			dirs.add_child(cap)
+		powers_box.add_child(dirs)
 
 
 func set_rewinding(active: bool) -> void:
@@ -93,10 +101,6 @@ func set_level_name(text: String) -> void:
 func show_message(text: String, seconds: float) -> void:
 	message.text = text
 	_message_timer = seconds
-
-
-func set_frozen(active: bool) -> void:
-	freeze_overlay.visible = active
 
 
 ## Oscuridad con linterna (nivel de la ciudad). Posiciones en coordenadas de pantalla (640x360 en 16:9).

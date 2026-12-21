@@ -21,7 +21,7 @@
 script = ExtResource("level")
 level_name = "El barrio"
 intro_text = "¡La camioneta de la perrera lo persigue! No se puede empujar: usá las otras cosas en su contra."
-powers = Array[String](["left", "right", "back", "hold", "freeze", "catch", "bridge", "light", "pet", "cover", "cloud"])
+powers = Array[String](["push", "wall", "slow", "hold", "catch", "bridge", "light", "pet", "cover", "cloud"])
 
 [node name="Background" type="Node2D" parent="."]
 script = ExtResource("bg")
@@ -96,6 +96,27 @@ from_right = true
 kind = "skate"
 speed = 120.0
 color = Color(0.9, 0.5, 0.2, 1)
+
+[node name="Row1" parent="World" instance=ExtResource("runner")]
+position = Vector2(-500, 300)
+trigger_x = 2450.0
+kind = "bici"
+speed = 165.0
+spawn_distance = 320.0
+
+[node name="Row2" parent="World" instance=ExtResource("runner")]
+position = Vector2(-500, 300)
+trigger_x = 2450.0
+kind = "bici"
+speed = 165.0
+spawn_distance = 390.0
+
+[node name="Row3" parent="World" instance=ExtResource("runner")]
+position = Vector2(-500, 300)
+trigger_x = 2450.0
+kind = "bici"
+speed = 165.0
+spawn_distance = 460.0
 
 [node name="Back2" parent="World" instance=ExtResource("backcar")]
 position = Vector2(2450, 300)

@@ -20,8 +20,22 @@ func _ready() -> void:
 			credits.visible = false)
 	# Volumen de música y efectos (provisorio, hasta que esté el parlantito dibujado)
 	var volume := VolumeControls.new(11)
-	volume.position = Vector2(12, 10)
-	add_child(volume)
+	for child in volume.get_children():
+		if child is Label:
+			child.add_theme_color_override("font_color", SignButton.INK)
+	var paper := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("fff8ec")
+	style.border_color = SignButton.INK
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(4)
+	style.set_content_margin_all(8)
+	paper.add_theme_stylebox_override("panel", style)
+	paper.add_child(volume)
+	diorama.add_child(paper)
+	diorama.move_child(paper, credits.get_index())  # debajo del cartel de créditos
+	paper.scale = Vector2(2.2, 2.2)
+	paper.position = Vector2(64, DIORAMA_SIZE.y - 64 - paper.get_combined_minimum_size().y * paper.scale.y)
 	resized.connect(_fit)
 	_fit()
 	$Diorama/CartelJugar.grab_focus.call_deferred()
@@ -34,6 +48,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _fit() -> void:
-	var s := minf(size.x / DIORAMA_SIZE.x, size.y / DIORAMA_SIZE.y)
+	var fit := size / DIORAMA_SIZE
+	var s := minf(fit.x, fit.y)
+	# Si la pantalla es casi 16:9, recorta apenas los bordes en vez de dejar franjas vacías.
+	if maxf(fit.x, fit.y) < s * 1.06:
+		s = maxf(fit.x, fit.y)
 	diorama.scale = Vector2(s, s)
 	diorama.position = (size - DIORAMA_SIZE * s) / 2.0

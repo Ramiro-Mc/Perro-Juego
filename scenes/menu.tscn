@@ -1,4 +1,4 @@
-[gd_scene load_steps=28 format=3]
+[gd_scene load_steps=36 format=3]
 
 [ext_resource type="Script" path="res://scripts/menu.gd" id="menu"]
 [ext_resource type="Texture2D" path="res://art/perro_quieto.png" id="dog"]
@@ -7,6 +7,13 @@
 [ext_resource type="Texture2D" path="res://art/ui/titulo/titulo_0.png" id="t0"]
 [ext_resource type="Texture2D" path="res://art/ui/titulo/titulo_1.png" id="t1"]
 [ext_resource type="Texture2D" path="res://art/ui/titulo/titulo_2.png" id="t2"]
+[ext_resource type="Texture2D" path="res://art/ui/menu/cielo.png" id="cielo"]
+[ext_resource type="Texture2D" path="res://art/ui/menu/nubes.png" id="nubes"]
+[ext_resource type="Texture2D" path="res://art/ui/menu/suelo.png" id="suelo"]
+[ext_resource type="Texture2D" path="res://art/ui/menu/arbol_2.png" id="arbol_2"]
+[ext_resource type="Texture2D" path="res://art/ui/menu/arbol_1.png" id="arbol_1"]
+[ext_resource type="Texture2D" path="res://art/ui/menu/pasto_frente.png" id="pasto_frente"]
+[ext_resource type="Shader" path="res://art/ui/menu/vaiven.gdshader" id="vaiven"]
 [ext_resource type="Texture2D" path="res://art/ui/menu/poste.png" id="poste"]
 [ext_resource type="Texture2D" path="res://art/ui/menu/madera_jugar.png" id="madera_jugar"]
 [ext_resource type="Texture2D" path="res://art/ui/menu/madera_controles.png" id="madera_controles"]
@@ -24,18 +31,6 @@
 [ext_resource type="Texture2D" path="res://art/ui/palabras/creditos_1.png" id="creditos1"]
 [ext_resource type="Texture2D" path="res://art/ui/palabras/creditos_2.png" id="creditos2"]
 
-[sub_resource type="StyleBoxFlat" id="st_plank"]
-bg_color = Color(0.953, 0.89, 0.78, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.353, 0.208, 0.133, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
 [sub_resource type="StyleBoxFlat" id="st_nota"]
 bg_color = Color(1, 0.973, 0.925, 1)
 border_width_left = 2
@@ -43,18 +38,6 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.353, 0.208, 0.133, 1)
-
-[sub_resource type="StyleBoxFlat" id="st_farol"]
-bg_color = Color(0, 0, 0, 0)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.929, 0.71, 0.369, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
 
 [sub_resource type="StyleBoxFlat" id="st_papel"]
 bg_color = Color(1, 0.973, 0.925, 1)
@@ -72,6 +55,27 @@ content_margin_top = 30.0
 content_margin_right = 40.0
 content_margin_bottom = 30.0
 
+[sub_resource type="ShaderMaterial" id="mat_nubes"]
+shader = ExtResource("vaiven")
+shader_parameter/arriba = 28.0
+shader_parameter/abajo = 28.0
+shader_parameter/velocidad = 0.12
+shader_parameter/desfase = 0.0
+
+[sub_resource type="ShaderMaterial" id="mat_arbol_1"]
+shader = ExtResource("vaiven")
+shader_parameter/arriba = 6.0
+shader_parameter/abajo = 0.0
+shader_parameter/velocidad = 0.9
+shader_parameter/desfase = 0.0
+
+[sub_resource type="ShaderMaterial" id="mat_arbol_2"]
+shader = ExtResource("vaiven")
+shader_parameter/arriba = 5.0
+shader_parameter/abajo = 0.0
+shader_parameter/velocidad = 0.75
+shader_parameter/desfase = 1.7
+
 [node name="Menu" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -85,7 +89,7 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-color = Color(0.169, 0.176, 0.322, 1)
+color = Color(0.624, 0.851, 0.831, 1)
 
 [node name="Diorama" type="Control" parent="."]
 offset_left = 0.0
@@ -94,77 +98,83 @@ offset_right = 1920.0
 offset_bottom = 1080.0
 mouse_filter = 2
 
-[node name="Cielo" type="ColorRect" parent="Diorama"]
+[node name="Cielo" type="TextureRect" parent="Diorama"]
 offset_left = 0.0
 offset_top = 0.0
 offset_right = 1920.0
-offset_bottom = 620.0
+offset_bottom = 800.0
 mouse_filter = 2
-color = Color(0.169, 0.176, 0.322, 1)
+texture = ExtResource("cielo")
+expand_mode = 1
 
-[node name="Arboles" type="ColorRect" parent="Diorama"]
-offset_left = 0.0
-offset_top = 380.0
-offset_right = 1920.0
-offset_bottom = 860.0
+[node name="Nubes" type="TextureRect" parent="Diorama"]
+material = SubResource("mat_nubes")
+offset_left = -40.0
+offset_top = -17.0
+offset_right = 1960.0
+offset_bottom = 834.0
 mouse_filter = 2
-color = Color(0.639, 0.722, 0.396, 0.18)
+texture = ExtResource("nubes")
+expand_mode = 1
 
-[node name="Suelo" type="ColorRect" parent="Diorama"]
+[node name="Suelo" type="TextureRect" parent="Diorama"]
 offset_left = 0.0
-offset_top = 760.0
+offset_top = 448.0
 offset_right = 1920.0
 offset_bottom = 1080.0
 mouse_filter = 2
-color = Color(0.231, 0.165, 0.165, 1)
+texture = ExtResource("suelo")
+expand_mode = 1
 
-[node name="Farol" type="Panel" parent="Diorama"]
-offset_left = 1180.0
-offset_top = 360.0
-offset_right = 1260.0
-offset_bottom = 900.0
+[node name="Arbol2" type="TextureRect" parent="Diorama"]
+material = SubResource("mat_arbol_2")
+offset_left = 276.0
+offset_top = 91.0
+offset_right = 976.0
+offset_bottom = 624.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("st_farol")
+texture = ExtResource("arbol_2")
+expand_mode = 1
 
-[node name="Luz" type="ColorRect" parent="Diorama/Farol"]
-offset_left = 10.0
-offset_top = 10.0
-offset_right = 70.0
-offset_bottom = 80.0
+[node name="Arbol1" type="TextureRect" parent="Diorama"]
+material = SubResource("mat_arbol_1")
+offset_left = 47.0
+offset_top = 91.0
+offset_right = 551.0
+offset_bottom = 700.0
 mouse_filter = 2
-color = Color(0.929, 0.71, 0.369, 0.6)
+texture = ExtResource("arbol_1")
+expand_mode = 1
+
+[node name="PastoFrente" type="TextureRect" parent="Diorama"]
+offset_left = 0.0
+offset_top = 510.0
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+texture = ExtResource("pasto_frente")
+expand_mode = 1
 
 [node name="Perro" type="TextureRect" parent="Diorama"]
-offset_left = 600.0
-offset_top = 600.0
-offset_right = 900.0
-offset_bottom = 900.0
+offset_left = 850.0
+offset_top = 582.0
+offset_right = 1210.0
+offset_bottom = 872.0
 mouse_filter = 2
 texture = ExtResource("dog")
 expand_mode = 1
 stretch_mode = 5
 
 [node name="Titulo" type="TextureRect" parent="Diorama"]
-offset_left = 501.0
-offset_top = 138.0
-offset_right = 1421.0
-offset_bottom = 303.0
+offset_left = 940.0
+offset_top = 150.0
+offset_right = 1860.0
+offset_bottom = 315.0
 mouse_filter = 2
 texture = ExtResource("t0")
 expand_mode = 1
 script = ExtResource("sketch")
 frames = Array[Texture2D]([ExtResource("t0"), ExtResource("t1"), ExtResource("t2")])
-
-[node name="Bajada" type="Label" parent="Diorama"]
-offset_left = 460.0
-offset_top = 322.0
-offset_right = 1460.0
-offset_bottom = 432.0
-theme_override_colors/font_color = Color(0.624, 0.851, 0.831, 1)
-theme_override_font_sizes/font_size = 34
-text = "Sos un dios. Él no lo sabe.
-Ayudalo a llegar con su familia."
-horizontal_alignment = 1
 
 [node name="Poste" type="TextureRect" parent="Diorama"]
 offset_left = 1470.0
@@ -281,10 +291,10 @@ script = ExtResource("sketch")
 frames = Array[Texture2D]([ExtResource("niveles0"), ExtResource("niveles1"), ExtResource("niveles2")])
 
 [node name="NotaCreditos" type="Button" parent="Diorama"]
-offset_left = 1540.0
-offset_top = 830.0
-offset_right = 1760.0
-offset_bottom = 940.0
+offset_left = 1392.0
+offset_top = 824.0
+offset_right = 1612.0
+offset_bottom = 934.0
 pivot_offset = Vector2(110, 4)
 script = ExtResource("sign")
 

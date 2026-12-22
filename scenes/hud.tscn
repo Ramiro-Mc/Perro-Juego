@@ -22,12 +22,18 @@ uniform vec2 screen_size = vec2(640.0, 360.0);
 uniform float light_radius = 75.0;
 uniform float dog_radius = 38.0;
 uniform float darkness = 0.93;
+// faroles: x, y (pantalla) y radio
+uniform vec3 lamps[8];
+uniform int lamp_count = 0;
 void fragment() {
 	vec2 p = SCREEN_UV * screen_size;
 	float l1 = smoothstep(light_radius, light_radius * 0.55, distance(p, light_pos));
 	float l2 = smoothstep(dog_radius, dog_radius * 0.4, distance(p, dog_pos)) * 0.6;
 	float light = max(l1, l2);
-	COLOR = vec4(0.02, 0.02, 0.06, darkness * (1.0 - light));
+	for (int i = 0; i < lamp_count; i++) {
+		light = max(light, 0.9 * smoothstep(lamps[i].z, lamps[i].z * 0.3, distance(p, lamps[i].xy)));
+	}
+	COLOR = vec4(0.008, 0.008, 0.025, darkness * (1.0 - light));
 }
 "
 
@@ -66,9 +72,9 @@ mouse_filter = 2
 offset_left = 8.0
 offset_top = 6.0
 offset_right = 420.0
-offset_bottom = 24.0
+offset_bottom = 50.0
 mouse_filter = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 10
 
 [node name="LevelLabel" type="Label" parent="."]
 anchors_preset = 1
@@ -97,7 +103,7 @@ grow_vertical = 0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 9
-text = "Esc: pausa"
+text = "Esc: pausa   ·   F: último checkpoint"
 
 [node name="Message" type="Label" parent="."]
 anchors_preset = 15

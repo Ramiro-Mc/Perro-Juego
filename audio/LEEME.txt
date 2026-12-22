@@ -50,3 +50,11 @@ Nuevos en la versión 12:
 wall             el Muro aparece (E + dirección)
 slow             el tiempo se pone lento de un lado (R + dirección)
 (freeze ya no se usa: se sacó congelar)
+
+Nuevos en la versión 14:
+lamp_on          se prende un farol
+cover            la mano tapa un reflector
+pigeons_fly      las palomas salen volando
+umbrella_hit     una piedra pega en el paraguas
+umbrella_break   se rompe el paraguas
+(whoosh ya no se usa)

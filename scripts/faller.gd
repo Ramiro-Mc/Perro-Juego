@@ -6,9 +6,9 @@ extends Threat
 ## "pina", "rama", "maceta" o "balde"
 @export var kind := "pina"
 ## Segundos que tarda en caer.
-@export var fall_time := 1.9
+@export var fall_time := 2.6
 ## Desde qué altura cae (píxeles sobre el piso).
-@export var height := 150.0
+@export var height := 230.0
 ## Corre el punto donde cae (0 = justo donde va a estar el perrito).
 @export var land_offset := 0.0
 
@@ -42,13 +42,20 @@ func _dangerous_now() -> bool:
 func _update(delta: float) -> void:
 	match state:
 		State.FALLING:
+			var old_height := height * (1.0 - _t * _t)
 			_t += delta / fall_time
 			_air_offset = Vector2(0, -height * (1.0 - _t * _t))
-			if _t >= 1.0:
+			var dog := get_dog()
+			if dog and dog.hit_from_above(global_position.x, old_height, -_air_offset.y):
+				GameManager.play_sound("crash")
+				dog.die()  # le pegó en el lomo
+				retire()
+			elif _t >= 1.0:
 				_land()
 		State.THROWN:
 			_velocity.y += 600.0 * delta
 			_air_offset += _velocity * delta
+			_hit_threats()
 			if _air_offset.y > 120.0:
 				retire()
 
@@ -57,32 +64,32 @@ func _land() -> void:
 	state = State.LANDED
 	_air_offset = Vector2.ZERO
 	GameManager.play_sound("crash")
-	var dog := get_dog()
-	if dog and dog.is_alive() and absf(dog.global_position.x - global_position.x) < 24.0:
-		dog.die()
 
 
 ## Para el mouse
 func can_grab(world_pos: Vector2) -> bool:
-	return active and state == State.FALLING and world_pos.distance_to(visual_position()) < 26.0
+	return active and state == State.FALLING and world_pos.distance_to(visual_position()) < 36.0
 
 
 func grab() -> void:
 	state = State.HELD
 	_held_time = 0.0
+	var dog := get_dog()
+	_grab_distance = absf(visual_position().x - dog.global_position.x) if dog else 0.0
 	GameManager.play_sound("grab")
 
 
 ## Si lo llevás lejos del perrito, se suelta solo y sale volando: así la mano queda libre enseguida.
 @export var auto_throw_distance := 95.0
 var _held_time := 0.0
+var _grab_distance := 0.0  # a qué distancia del perrito lo agarraste: si ya estaba lejos, no se suelta enseguida
 
 
 func hold_at(world_pos: Vector2) -> void:
 	_air_offset = world_pos - global_position
 	_held_time += get_physics_process_delta_time()
 	var dog := get_dog()
-	if dog and _held_time > 0.12 and absf(global_position.x + _air_offset.x - dog.global_position.x) > auto_throw_distance:
+	if dog and _held_time > 0.12 and absf(global_position.x + _air_offset.x - dog.global_position.x) > maxf(auto_throw_distance, _grab_distance + 45.0):
 		var god := get_tree().get_first_node_in_group("god")
 		if god:
 			god.drop_held()
@@ -100,7 +107,48 @@ func release(throw_velocity: Vector2) -> void:
 	else:
 		state = State.THROWN
 		_velocity = throw_velocity.limit_length(900.0) + Vector2(0, -80)
+		_aim(throw_velocity)
 		GameManager.play_sound("throw")
+
+
+## Ayuda para apuntar: si de ese lado hay una amenaza, el tiro va hacia ella.
+func _aim(throw_velocity: Vector2) -> void:
+	var target := throw_target(signf(throw_velocity.x) if absf(throw_velocity.x) > 40.0 else signf(_air_offset.x + global_position.x - get_dog().global_position.x))
+	if target == null:
+		return
+	const FLIGHT := 0.4  # segundos que tarda en llegar
+	var from := global_position + _air_offset
+	var to: Vector2 = target.visual_position()
+	if target.get("_velocity") != null:
+		to.x += target._velocity.x * FLIGHT * target.slow
+	_velocity = Vector2((to.x - from.x) / FLIGHT, (to.y - from.y) / FLIGHT - 0.5 * 600.0 * FLIGHT)
+
+
+## La amenaza más cercana de ese lado (dir: -1 izquierda, 1 derecha) a la que se le puede tirar algo.
+func throw_target(dir: float) -> Threat:
+	var dog := get_dog()
+	var best: Threat = null
+	var best_d := 330.0
+	for threat in get_tree().get_nodes_in_group("threats"):
+		if not threat.side in ["left", "right", "chase"] or not threat.active or threat.pushed or threat.retired:
+			continue
+		var dx: float = threat.global_position.x - dog.global_position.x
+		if signf(dx) == dir and absf(dx) < best_d:
+			best = threat
+			best_d = absf(dx)
+	return best
+
+
+## Lo que tirás saca a la amenaza que toca, también a las pesadas. (La camioneta lo revisa en van.gd.)
+func _hit_threats() -> void:
+	for threat in get_tree().get_nodes_in_group("threats"):
+		if not threat.side in ["left", "right"] or not threat.can_be_pushed():
+			continue
+		if threat.visual_position().distance_to(visual_position()) < 40.0:
+			threat.push()
+			GameManager.play_sound("crash")
+			retire()
+			return
 
 
 func blocks_checkpoint(dog: Node2D) -> bool:

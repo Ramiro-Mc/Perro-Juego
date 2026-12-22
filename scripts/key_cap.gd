@@ -20,7 +20,7 @@ func _draw() -> void:
 static func key_width(key_name: String) -> float:
 	if key_name == "ESPACIO":
 		return 78.0
-	if key_name in ["CLIC", "CLIC_DER", "RUEDA"]:
+	if key_name in ["CLIC", "CLIC_DER", "RUEDA", "MOUSE"]:
 		return 22.0
 	return 26.0
 
@@ -29,7 +29,7 @@ static func key_width(key_name: String) -> float:
 ## gold = true pinta la tecla dorada (momento "al límite").
 static func draw_key(ci: CanvasItem, center: Vector2, key_name: String, height: float, alpha := 1.0, gold := false) -> void:
 	var s := height / 26.0
-	if key_name in ["CLIC", "CLIC_DER", "RUEDA"]:
+	if key_name in ["CLIC", "CLIC_DER", "RUEDA", "MOUSE"]:
 		_draw_mouse(ci, center, s, alpha, key_name)
 		return
 	var w := key_width(key_name) * s

@@ -72,6 +72,25 @@ func setup(start_x: float, sleeping: bool) -> void:
 		state = State.WALKING
 
 
+## Se despierta dentro de estos segundos (cuando ya leyeron el texto del inicio).
+func wake_in(seconds: float) -> void:
+	if state == State.SLEEPING:
+		_timer = seconds
+
+
+## Dónde va a estar dentro de estos segundos si nada cambia (cuenta el susto y las paradas a oler).
+## La usan las amenazas del fondo para apuntarle.
+func predict_x(seconds: float) -> float:
+	var walking := seconds
+	if state == State.SNIFFING or state == State.STOPPED:
+		walking = maxf(0.0, seconds - _timer)
+	elif state != State.WALKING:
+		walking = 0.0
+	elif _sniff_warn > 0.0:  # está por frenarse a oler
+		walking = minf(seconds, _sniff_warn) + maxf(0.0, seconds - _sniff_warn - sniff_duration)
+	return minf(position.x + current_speed() * walking, goal_x)
+
+
 func is_alive() -> bool:
 	return state != State.DEAD
 
@@ -103,6 +122,26 @@ func calm() -> void:
 	_scared = 0.0
 	_hearts = 1.2
 	GameManager.play_sound("dog_calm")
+
+
+## Se frena a oler algo que encontró en el camino (las palomas).
+func smell(seconds: float) -> void:
+	if state == State.WALKING:
+		state = State.SNIFFING
+		_timer = seconds
+		_sniff_warn = 0.0
+		GameManager.play_sound("dog_sniff")
+
+
+## Lo que cae le pega cuando le toca el lomo, no cuando llega al piso: si no, parece que lo atraviesa
+## y se lastima después "sin razón". BACK_HEIGHT: altura del lomo. BODY_HALF: medio cuerpo, sin la cola ni el hocico.
+const BACK_HEIGHT := 36.0
+const BODY_HALF := 24.0
+
+
+## true si algo que baja de old_height a new_height (alturas sobre el piso) en world_x le toca el lomo.
+func hit_from_above(world_x: float, old_height: float, new_height: float) -> bool:
+	return is_alive() and old_height > BACK_HEIGHT and new_height <= BACK_HEIGHT and absf(world_x - global_position.x) < BODY_HALF
 
 
 ## Velocidad a la que camina ahora (más rápido si está asustado).
@@ -352,10 +391,10 @@ func _draw() -> void:
 		State.STOPPED:
 			draw_string(font, head + Vector2(4, -4), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)
 		State.SNIFFING:
-			draw_string(font, head + Vector2(2, -4), "snif snif", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color.WHITE)
+			draw_string(font, head + Vector2(2, -4), "snif snif", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color.WHITE)
 		State.WALKING:
 			if _sniff_warn > 0.0:
-				draw_string(font, head + Vector2(2, -4), "snif?", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(1, 1, 0.6))
+				draw_string(font, head + Vector2(2, -4), "snif?", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 1, 0.6))
 		State.DEAD:
 			var cloud := Color(0.9, 0.9, 0.95, 0.9)
 			for p in [Vector2(-10, -12), Vector2(0, -18), Vector2(10, -12), Vector2(0, -8)]:

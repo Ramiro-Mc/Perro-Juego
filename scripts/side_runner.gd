@@ -10,7 +10,7 @@ extends Threat
 @export var kind := "bici"
 @export var color := Color("3f7fd9")
 ## A qué distancia del perrito aparece (fuera de la pantalla).
-@export var spawn_distance := 320.0
+@export var spawn_distance := 420.0
 
 const HEAVY_KINDS := ["carrito", "perro_bravo", "guardia"]
 const SOUNDS := {"bici": "bike_bell", "skate": "skate_roll", "carrito": "cart_rattle", "perrero": "dogcatcher", "perro_bravo": "big_bark", "guardia": "dogcatcher"}

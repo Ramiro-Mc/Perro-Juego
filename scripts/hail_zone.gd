@@ -8,15 +8,20 @@ extends Node2D
 ## Cada cuántos segundos cae una piedra.
 @export var interval := 0.28
 ## Segundos que tarda una piedra en caer (más = más tiempo para reaccionar).
-@export var fall_time := 2.4
+@export var fall_time := 3.0
 ## Una de cada tantas piedras va justo adonde va a estar el perrito (las demás caen en cualquier lado).
 @export var aim_every := 3
 ## Desde qué altura caen.
-@export var height := 200.0
+@export var height := 270.0
 ## Qué tan cerca de la piedra hay que hacer clic.
-@export var click_radius := 20.0
+@export var click_radius := 28.0
 
 var rewind_props: Array[String] = ["_stones", "_splashes", "_spawn_timer", "_count"]
+## Al romperse el paraguas: hasta cuántos segundos de caída y a qué distancia limpia las piedras.
+const CLEAR_TIME := 2.0
+const CLEAR_WIDTH := 100.0
+const UMBRELLA := preload("res://scripts/umbrella.gd")
+var _umbrella: Node2D
 var _stones: Array = []  # {"x": float, "t": float}
 var _spawn_timer := 0.0
 var _count := 0
@@ -28,6 +33,9 @@ func _ready() -> void:
 	add_to_group("hail_zones")
 	add_to_group("rewindable")
 	z_index = 20
+	_umbrella = UMBRELLA.new()
+	_umbrella.zone = self
+	add_child(_umbrella)
 
 
 func is_active() -> bool:
@@ -52,17 +60,27 @@ func _physics_process(delta: float) -> void:
 			_count += 1
 			var x: float
 			if _count % aim_every == 0:
-				x = dog.global_position.x + dog.current_speed() * fall_time + randf_range(-6.0, 6.0)
+				x = dog.global_position.x + dog.current_speed() * _time_to_back(0.0, dog) + randf_range(-6.0, 6.0)
 			else:
 				# en cualquier lado de la pantalla (que se ve desde un poco antes hasta bastante después del perrito)
-				x = dog.global_position.x + randf_range(-170.0, 240.0)
+				x = dog.global_position.x + randf_range(-250.0, 330.0)
 			_stones.append({"x": x, "t": 0.0})
 	var god := get_tree().get_first_node_in_group("god")
 	for stone in _stones:
+		var old_height: float = height * (1.0 - stone["t"])
 		stone["t"] += delta / fall_time
-		if stone["t"] >= 1.0:
-			if dog.is_alive() and absf(stone["x"] - dog.global_position.x) < 16.0:
+		if _umbrella.blocks(stone["x"], global_position.y - old_height, _stone_y(stone["t"])):
+			_splashes.append({"x": stone["x"], "y": _stone_y(stone["t"]), "age": 0.0})
+			stone["t"] = 99.0
+		elif dog.hit_from_above(stone["x"], old_height, height * (1.0 - stone["t"])):
+			# le pegó en el lomo: la piedra se rompe ahí mismo, así se ve qué lo lastimó
+			_splashes.append({"x": stone["x"], "y": _stone_y(stone["t"]), "age": 0.0})
+			stone["t"] = 99.0
+			if _umbrella.protects():
+				_umbrella.take_hit()  # entró por el borde de la tela mientras el perrito avanzaba
+			else:
 				dog.die()
+		elif stone["t"] >= 1.0:
 			get_tree().call_group("hail_targets", "hit_by_hail", stone["x"])
 			_splashes.append({"x": stone["x"], "y": global_position.y, "age": 0.0})
 			stone["t"] = 99.0
@@ -93,6 +111,15 @@ func zap(world_pos: Vector2) -> bool:
 	return true
 
 
+## Al romperse, el paraguas se lleva las piedras que tenía justo encima: recién ahí se pondrían rojas
+## y no habría tiempo de deshacerlas.
+func clear_above(x: float) -> void:
+	for stone in _stones:
+		if stone["t"] < 1.0 and (1.0 - stone["t"]) * fall_time < CLEAR_TIME and absf(stone["x"] - x) < CLEAR_WIDTH:
+			_splashes.append({"x": stone["x"], "y": _stone_y(stone["t"]), "age": 0.0})
+			stone["t"] = 99.0
+
+
 func stone_position(stone: Dictionary) -> Vector2:
 	return Vector2(stone["x"], _stone_y(stone["t"]))
 
@@ -103,11 +130,21 @@ func dangerous_stone(dog: Node2D):
 	for stone in _stones:
 		if stone["t"] >= 1.0:
 			continue
-		var speed: float = dog.current_speed() if dog.is_walking() else 0.0
-		var landing_dog_x: float = dog.global_position.x + speed * (1.0 - stone["t"]) * fall_time
-		if absf(stone["x"] - landing_dog_x) < 22.0 and (best == null or stone["t"] > best["t"]):
+		if _will_hit(stone, dog) and (best == null or stone["t"] > best["t"]):
 			best = stone
 	return best
+
+
+## Segundos que le faltan a una piedra (que va por t) para llegar a la altura del lomo del perrito.
+func _time_to_back(t: float, dog: Node2D) -> float:
+	return (1.0 - dog.BACK_HEIGHT / height - t) * fall_time
+
+
+## true si, como camina ahora, esta piedra le va a pegar al perrito (con un poquito de margen).
+func _will_hit(stone: Dictionary, dog: Node2D) -> bool:
+	var left := _time_to_back(stone["t"], dog)
+	var offset: float = stone["x"] - dog.predict_x(left)
+	return left > 0.0 and absf(offset) < dog.BODY_HALF + 3.0 and not _umbrella.protects()
 
 
 ## Las piedras que todavía están cayendo (para el bot de prueba).
@@ -125,14 +162,21 @@ func _draw() -> void:
 		var dog := get_tree().get_first_node_in_group("dog")
 		var cx: float = to_local(dog.global_position).x
 		var ms := Time.get_ticks_msec() / 1000.0
-		for i in 40:
-			var x := cx - 220.0 + fmod(i * 37.0 + ms * 30.0, 440.0)
+		for i in 64:
+			var x := cx - 330.0 + fmod(i * 37.0 + ms * 30.0, 720.0)
 			var y := -height + fmod(i * 53.0 + ms * 400.0, height)
 			draw_line(Vector2(x, y), Vector2(x - 3, y + 10), Color(0.8, 0.85, 1.0, 0.35), 1.0)
+	var dog_now := get_tree().get_first_node_in_group("dog")
 	for stone in _stones:
 		var p := to_local(Vector2(stone["x"], _stone_y(stone["t"])))
-		draw_circle(p, 4.5, Color(0.9, 0.95, 1.0))
-		draw_circle(p, 4.5, Color(0.5, 0.6, 0.8), false, 1.0)
+		if dog_now != null and dog_now.is_alive() and _will_hit(stone, dog_now):
+			# las que le van a pegar se ven rojas: esas son las que hay que deshacer
+			draw_circle(p, 9.0, Color(1.0, 0.25, 0.2, 0.35))
+			draw_circle(p, 5.5, Color(1.0, 0.45, 0.4))
+			draw_circle(p, 5.5, Color(0.6, 0.1, 0.1), false, 1.5)
+		else:
+			draw_circle(p, 4.5, Color(0.9, 0.95, 1.0))
+			draw_circle(p, 4.5, Color(0.5, 0.6, 0.8), false, 1.0)
 		# sombra en el piso: marca dónde cae (se oscurece a medida que baja)
 		draw_set_transform(Vector2(p.x, 0), 0.0, Vector2(1.0, 0.35))
 		draw_circle(Vector2.ZERO, 3.0 + 7.0 * stone["t"], Color(0, 0, 0, 0.15 + 0.3 * stone["t"]))

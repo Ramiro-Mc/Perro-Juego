@@ -9,7 +9,7 @@ extends Threat
 ## Cuánto más rápido que el perrito avanza (píxeles por segundo).
 @export var chase_gain := 14.0
 ## A qué distancia arranca, detrás del perrito.
-@export var start_distance := 260.0
+@export var start_distance := 340.0
 ## Cuánto la hace retroceder un choque (bici o lo que cae) y una piedra de granizo.
 @export var crash_distance := 170.0
 @export var hail_distance := 35.0

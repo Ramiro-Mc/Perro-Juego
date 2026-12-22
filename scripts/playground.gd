@@ -1,9 +1,9 @@
 extends Threat
 ## Juegos de la plaza que se mueven con un ritmo fijo: no se pueden empujar.
-## Mientras se mueve, toda su zona golpea: hay que frenarlo con el mouse (clic sostenido) o congelar (Espacio) para cruzar.
+## Mientras se mueve, toda su zona golpea: hay que frenarlo con el mouse para cruzar.
+## Funciona como un juguete a cuerda: cuanto más lo sostenés, más tiempo queda quieto después de soltarlo.
+## Así se pueden dejar varios frenados y usar la mano en otra cosa.
 ## kind: "hamaca" (va y viene), "subeybaja" (un lado golpea el piso) o "calesita" (gira y barre el camino).
-## La calesita tiene envión: si la soltás enseguida (antes de SPIN_HOLD segundos) sale más rápido y abre
-## los brazos (golpea una zona más ancha) durante unos segundos.
 
 @export var kind := "hamaca"
 ## Segundos que tarda un ciclo completo.
@@ -12,21 +12,19 @@ extends Threat
 @export var phase := 0.0
 
 var _clock := 0.0
-var _spin := 1.0  # calesita: velocidad (1 = normal); sube si la soltás enseguida
-var _held_time := 0.0
+## Segundos que va a seguir quieto después de soltarlo (la "cuerda").
+var _brake := 0.0
+## Cuánta cuerda junta por segundo sostenido, y el máximo.
+@export var brake_per_second := 2.5
+@export var brake_max := 6.0
 var _held := false  # el mouse lo tiene agarrado: queda quieto
 var _grace := false  # se rebobinó con el perrito adentro o pegado: no le pega hasta que pase
 ## Hasta qué distancia (1 segundo caminando) se perdona después de rebobinar.
 const GRACE_MARGIN := 45.0
-## Calesita: si se suelta antes de esto, se acelera.
-const SPIN_HOLD := 0.8
-const SPIN_FAST := 2.2
-## Cuánto se abren los brazos (ancho de la zona) a toda velocidad.
-const SPIN_WIDEN := 0.8
 
 
 func _init() -> void:
-	rewind_props.append_array(["_clock", "_spin"])
+	rewind_props.append_array(["_clock", "_brake"])
 
 
 func _ready() -> void:
@@ -45,10 +43,11 @@ func _on_activate(_dog: Node2D) -> void:
 
 func _update(delta: float) -> void:
 	if _held:
-		_held_time += delta
+		_brake = minf(brake_max, _brake + brake_per_second * delta / maxf(Engine.time_scale, 0.25))
+	elif _brake > 0.0:
+		_brake = maxf(0.0, _brake - delta)
 	else:
-		_clock += delta * _spin
-		_spin = move_toward(_spin, 1.0, delta * 0.3)
+		_clock += delta
 	var dog := get_dog()
 	if _grace and (dog == null or not _in_zone(dog.global_position.x, GRACE_MARGIN)):
 		_grace = false
@@ -78,7 +77,6 @@ func can_grab(world: Vector2) -> bool:
 
 func grab() -> void:
 	_held = true
-	_held_time = 0.0
 	GameManager.play_sound("whistle")
 
 
@@ -88,12 +86,11 @@ func hold_at(_world: Vector2) -> void:
 
 func release(_velocity: Vector2) -> void:
 	_held = false
-	if kind == "calesita" and _held_time < SPIN_HOLD:
-		_spin = SPIN_FAST
-		GameManager.play_sound("whoosh")
-		var god := get_tree().get_first_node_in_group("god")
-		if god:
-			god._show_hint("hint_spin", "Si soltás la calesita enseguida, sale con envión:\ngira más rápido y abre los brazos", self)
+
+
+## Quieto: agarrado o con cuerda.
+func is_stopped() -> bool:
+	return _held or _brake > 0.0
 
 
 func is_held() -> bool:
@@ -105,9 +102,9 @@ const ZONES := {"hamaca": [0.0, 56.0], "subeybaja": [34.0, 40.0], "calesita": [0
 
 
 ## true si el juego golpea a un perrito parado en world_x. No depende del momento:
-## si se mueve, no hay hueco para pasar; solo frenado (agarrado) es seguro.
+## si se mueve, no hay hueco para pasar; solo frenado es seguro.
 func hits_at(world_x: float, margin := 0.0) -> bool:
-	return not _held and not _grace and _in_zone(world_x, margin)
+	return not is_stopped() and not _grace and _in_zone(world_x, margin)
 
 
 func _in_zone(world_x: float, margin := 0.0) -> bool:
@@ -116,17 +113,14 @@ func _in_zone(world_x: float, margin := 0.0) -> bool:
 
 
 func _zone_width() -> float:
-	var w: float = ZONES[kind][1]
-	if kind == "calesita":
-		w *= 1.0 + SPIN_WIDEN * clampf((_spin - 1.0) / (SPIN_FAST - 1.0), 0.0, 1.0)
-	return w
+	return ZONES[kind][1]
 
 
 ## Para el que planea (y para el bot de prueba): ¿si el perrito sigue caminando, pasa sin que lo golpee?
 func safe_to_cross(dog_x: float, speed: float) -> bool:
 	var x := dog_x
 	for i in 360:
-		if hits_at(x, 2.0):
+		if not _held and not _grace and i / 60.0 >= _brake and _in_zone(x, 2.0):
 			return false
 		if x - global_position.x > 70.0:
 			return true
@@ -173,7 +167,7 @@ func _carousel_angle(t: float) -> float:
 func _draw() -> void:
 	if has_art():
 		return
-	var metal := Color("9fc3e6") if _held else Color("6f7d8c")
+	var metal := Color("9fc3e6") if is_stopped() else Color("6f7d8c")
 	var t := _clock
 	match kind:
 		"hamaca":
@@ -190,7 +184,7 @@ func _draw() -> void:
 			var angle := lerpf(-0.32, 0.32, down)
 			draw_colored_polygon(PackedVector2Array([Vector2(-8, 0), Vector2(8, 0), Vector2(0, -22)]), metal)
 			var dir := Vector2(cos(angle), sin(angle))
-			draw_line(Vector2(0, -22) - dir * 46.0, Vector2(0, -22) + dir * 46.0, Color("9fc3e6") if _held else Color("e0a030"), 6.0)
+			draw_line(Vector2(0, -22) - dir * 46.0, Vector2(0, -22) + dir * 46.0, Color("9fc3e6") if is_stopped() else Color("e0a030"), 6.0)
 			_draw_ground_hint()
 		"calesita":
 			var a := _carousel_angle(t)
@@ -200,13 +194,24 @@ func _draw() -> void:
 			for i in 2:
 				var arm := a + i * PI
 				var depth := cos(arm)  # 1 = hacia la pantalla
-				var x := sin(arm) * 34.0 * (_zone_width() / 40.0)
+				var x := sin(arm) * 34.0
 				var col := Color("3b6ea5").lerp(Color("1b2e45"), 0.5 - depth * 0.5)
 				draw_line(Vector2(0, -40), Vector2(x, -40 + depth * 8.0), col, 3.0)
 				draw_rect(Rect2(Vector2(x - 7, -46 + depth * 8.0), Vector2(14, 12)), col)
 			_draw_ground_hint()
 	if _held:
 		_draw_held_hand()
+	if _brake > 0.0:
+		_draw_brake()
+
+
+## Reloj de la cuerda: cuánto le queda quieto. Se pone rojo cuando está por arrancar.
+func _draw_brake() -> void:
+	var c := Vector2(0, -112)
+	var ending := not _held and _brake < 1.5
+	var col := Color(1, 0.35, 0.25) if ending else Color(0.5, 0.85, 1.0)
+	draw_arc(c, 17.0, 0.0, TAU, 32, Color(0, 0, 0, 0.4), 6.0)
+	draw_arc(c, 17.0, -PI / 2.0, -PI / 2.0 + TAU * _brake / brake_max, 32, col, 5.0)
 
 
 ## La mano divina agarrando el juego: así se ve que está frenado (y que se mueve en cuanto soltás).
@@ -227,5 +232,5 @@ func _draw_ground_hint() -> void:
 	var zone: Array = [ZONES[kind][0], _zone_width()]
 	# roja y titilando mientras se mueve (golpea en cualquier momento), clara si está frenado
 	var pulse := 0.35 + 0.2 * sin(Time.get_ticks_msec() / 120.0)
-	var c := Color(1, 1, 1, 0.15) if _held or _grace else Color(1, 0.2, 0.2, pulse)
+	var c := Color(1, 1, 1, 0.15) if is_stopped() or _grace else Color(1, 0.2, 0.2, pulse)
 	draw_rect(Rect2(zone[0] - zone[1] / 2.0, -3, zone[1], 5), c)

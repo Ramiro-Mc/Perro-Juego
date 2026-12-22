@@ -1,21 +1,8 @@
 extends CanvasLayer
 ## Interfaz: poderes de teclado con su recarga, nombre del nivel, mensajes, huesitos y avance.
 
-## Cada poder: [id, teclas, nombre corto]
-const POWERS := [
-	["push", ["Q"], "Empuje"],
-	["wall", ["E"], "Muro"],
-	["slow", ["R"], "Lento"],
-	["hold", ["CLIC"], ""],
-	["catch", ["CLIC"], ""],
-	["bridge", ["CLIC"], ""],
-	["light", ["CLIC"], ""],
-	["pet", ["CLIC"], ""],
-	["cover", ["CLIC"], ""],
-	["cloud", ["CLIC"], ""],
-]
-## Poderes de teclado que se muestran arriba con su recarga.
-const KEYBOARD_POWERS := ["push", "wall", "slow"]
+## Poderes de teclado que se muestran arriba, en orden: [id, tecla]
+const KEYBOARD_POWERS := [["push", "Q"], ["wall", "E"], ["slow", "R"]]
 
 @onready var powers_box: HBoxContainer = $Powers
 @onready var level_label: Label = $LevelLabel
@@ -27,7 +14,7 @@ var _bone_goals: VBoxContainer
 @onready var bones_box: Control = $Bones
 
 var _message_timer := 0.0
-var _power_labels := {}
+var _power_icons := {}
 
 
 func _ready() -> void:
@@ -36,42 +23,20 @@ func _ready() -> void:
 	darkness.visible = false
 
 
-## Muestra en la barra de arriba solo los poderes de este nivel.
-func setup_powers(unlocked: Array) -> void:
+## Muestra arriba una ficha (dibujo + teclita) por cada poder de teclado desbloqueado.
+## new_power: el que se acaba de desbloquear (da un saltito).
+func setup_powers(unlocked: Array, new_power := "") -> void:
 	for child in powers_box.get_children():
 		child.queue_free()
-	_power_labels.clear()
-	for power in POWERS:
-		if not power[0] in unlocked or not power[0] in KEYBOARD_POWERS:
+	_power_icons.clear()
+	for power in KEYBOARD_POWERS:
+		if not power[0] in unlocked:
 			continue
-		var box := HBoxContainer.new()
-		box.add_theme_constant_override("separation", 2)
-		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var cap := KeyCap.new(power[1][0])
-		cap.custom_minimum_size *= 0.7
-		box.add_child(cap)
-		var label := Label.new()
-		label.text = power[2]
-		label.add_theme_font_size_override("font_size", 10)
-		label.add_theme_color_override("font_outline_color", Color.BLACK)
-		label.add_theme_constant_override("outline_size", 3)
-		box.add_child(label)
-		powers_box.add_child(box)
-		_power_labels[power[0]] = box
-	if not _power_labels.is_empty():
-		# y después la dirección
-		var dirs := HBoxContainer.new()
-		dirs.add_theme_constant_override("separation", 2)
-		dirs.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var then := Label.new()
-		then.text = "y "
-		then.add_theme_font_size_override("font_size", 10)
-		dirs.add_child(then)
-		for key in ["A", "W", "D"]:
-			var cap := KeyCap.new(key)
-			cap.custom_minimum_size *= 0.7
-			dirs.add_child(cap)
-		powers_box.add_child(dirs)
+		var icon := PowerIcon.new(power[0], power[1])
+		powers_box.add_child(icon)
+		_power_icons[power[0]] = icon
+		if power[0] == new_power:
+			icon.pop()
 
 
 func set_rewinding(active: bool) -> void:
@@ -87,11 +52,10 @@ func _process(delta: float) -> void:
 			message.text = ""
 
 
-## Pinta cada poder: blanco si está listo, gris mientras se recarga.
-func set_cooldowns(cooldowns: Dictionary, maxima: Dictionary) -> void:
-	for key in _power_labels:
-		var ready: bool = cooldowns.get(key, 0.0) <= 0.0
-		_power_labels[key].modulate = Color.WHITE if ready else Color(1, 1, 1, 0.35)
+## Actualiza cada ficha: cuál está elegida y cuánto le falta a la recarga.
+func set_power_state(selected: String, cooldowns: Dictionary, maxima: Dictionary) -> void:
+	for power in _power_icons:
+		_power_icons[power].set_state(power == selected, clampf(cooldowns.get(power, 0.0) / maxima[power], 0.0, 1.0))
 
 
 func set_level_name(text: String) -> void:
@@ -103,8 +67,37 @@ func show_message(text: String, seconds: float) -> void:
 	_message_timer = seconds
 
 
+var _intro_prompt: Label
+
+
+## Texto del inicio del nivel: queda hasta que el jugador aprieta algo (lo maneja el nivel).
+func show_intro(text: String) -> void:
+	show_message(text, INF)
+	_intro_prompt = Label.new()
+	_intro_prompt.text = "Apretá cualquier tecla o hacé clic para empezar"
+	_intro_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_intro_prompt.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_intro_prompt.offset_top = -58.0
+	_intro_prompt.offset_bottom = -38.0
+	_intro_prompt.add_theme_font_size_override("font_size", 13)
+	_intro_prompt.add_theme_color_override("font_color", Color(1, 0.85, 0.35))
+	_intro_prompt.add_theme_color_override("font_outline_color", Color.BLACK)
+	_intro_prompt.add_theme_constant_override("outline_size", 5)
+	add_child(_intro_prompt)
+	var tween := _intro_prompt.create_tween().set_loops()
+	tween.tween_property(_intro_prompt, "modulate:a", 0.35, 0.6)
+	tween.tween_property(_intro_prompt, "modulate:a", 1.0, 0.6)
+
+
+func hide_intro() -> void:
+	show_message("", 0.0)
+	if _intro_prompt:
+		_intro_prompt.queue_free()
+		_intro_prompt = null
+
+
 ## Oscuridad con linterna (nivel de la ciudad). Posiciones en coordenadas de pantalla (640x360 en 16:9).
-func set_darkness(active: bool, light_pos := Vector2.ZERO, dog_pos := Vector2.ZERO, amount := 0.93, light_radius := 75.0) -> void:
+func set_darkness(active: bool, light_pos := Vector2.ZERO, dog_pos := Vector2.ZERO, amount := 0.93, light_radius := 75.0, lamps: Array = []) -> void:
 	darkness.visible = active and amount > 0.01
 	if darkness.visible:
 		_place_darkness_in_world()
@@ -113,6 +106,11 @@ func set_darkness(active: bool, light_pos := Vector2.ZERO, dog_pos := Vector2.ZE
 		material.set_shader_parameter("dog_pos", dog_pos)
 		material.set_shader_parameter("darkness", amount)
 		material.set_shader_parameter("light_radius", light_radius)
+		var spots := PackedVector3Array()  # el shader siempre recibe 8
+		for i in 8:
+			spots.append(lamps[i] if i < lamps.size() else Vector3.ZERO)
+		material.set_shader_parameter("lamps", spots)
+		material.set_shader_parameter("lamp_count", mini(lamps.size(), 8))
 		# con pantallas de otra forma (ultrawide, 4:3) la vista lógica no es siempre 640x360
 		material.set_shader_parameter("screen_size", get_viewport().get_visible_rect().size)
 
@@ -128,8 +126,11 @@ func _place_darkness_in_world() -> void:
 		darkness.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	var canvas := get_viewport().get_canvas_transform()
 	var view := get_viewport().get_visible_rect().size
-	darkness.position = canvas.affine_inverse() * Vector2.ZERO - Vector2(4, 4)
-	darkness.size = view / canvas.get_scale() + Vector2(8, 8)
+	# Se pasa una pantalla entera de cada lado: al rebobinar la cámara corre rápido y, si fuera justo del
+	# tamaño de la pantalla, quedaría una franja sin tapar. El círculo de luz no depende de este tamaño.
+	var world_view := view / canvas.get_scale()
+	darkness.position = canvas.affine_inverse() * Vector2.ZERO - world_view
+	darkness.size = world_view * 3.0
 
 
 ## Destello blanco del rayo (0 = nada, 1 = pantalla blanca).
@@ -165,7 +166,7 @@ func set_bone_goals(earned: Array) -> void:
 		_bone_goals.add_child(new_label)
 	var label: Label = _bone_goals.get_child(0)
 	var count := earned.count(true)
-	label.text = "Huesitos %d/3: agarralos en el aire y llevalos al perrito\nEn total: %d/12 (con los 12 hay final secreto)" % [count, maxi(GameManager.total_bones(), _total_with(earned))]
+	label.text = "Huesitos %d/12" % maxi(GameManager.total_bones(), _total_with(earned))
 	label.add_theme_color_override("font_color", Color(1, 0.85, 0.35) if count == 3 else Color.WHITE)
 	_bone_goals.reset_size()
 	_bone_goals.position = Vector2(get_viewport().get_visible_rect().size.x - 8.0 - _bone_goals.get_combined_minimum_size().x, 44.0)

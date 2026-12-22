@@ -48,6 +48,10 @@ var retry := false
 var deaths := 0
 ## Controles que el jugador ya usó (no se vuelven a enseñar).
 var learned := {}
+## Niveles cuyo texto inicial ya se leyó en esta partida (no se vuelve a mostrar).
+var intro_seen := {}
+## Poderes de teclado cuyo cartel de "¡Nuevo poder!" ya se vio en esta partida (no se repite al reiniciar).
+var powers_shown := {}
 var bones := {}  # nivel -> [huesito 1, 2, 3] (lo ganado queda ganado, también entre partidas)
 ## Niveles terminados alguna vez (el siguiente queda desbloqueado).
 var completed: Array = []
@@ -74,6 +78,8 @@ func _ready() -> void:
 func start_game() -> void:
 	deaths = 0
 	learned.clear()
+	intro_seen.clear()
+	powers_shown.clear()
 	_step = -1
 	next_step()
 
@@ -288,6 +294,7 @@ func _setup_input() -> void:
 	_add_key_action("dir_left", [KEY_A, KEY_LEFT])
 	_add_key_action("dir_right", [KEY_D, KEY_RIGHT])
 	_add_key_action("dir_back", [KEY_W, KEY_UP])
+	_add_key_action("retry_checkpoint", [KEY_F])
 	_add_key_action("back_to_menu", [KEY_ESCAPE])
 
 

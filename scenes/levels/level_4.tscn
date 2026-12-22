@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scripts/level.gd" id="level"]
 [ext_resource type="Script" path="res://scripts/background.gd" id="bg"]
@@ -16,11 +16,12 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/searchlight.tscn" id="light"]
 [ext_resource type="PackedScene" path="res://scenes/objects/van.tscn" id="van"]
 [ext_resource type="PackedScene" path="res://scenes/objects/checkpoint.tscn" id="check"]
+[ext_resource type="PackedScene" path="res://scenes/objects/pigeons.tscn" id="pigeons"]
 
 [node name="Level_4" type="Node2D"]
 script = ExtResource("level")
 level_name = "El barrio"
-intro_text = "¡La camioneta de la perrera lo persigue! No se puede empujar: usá las otras cosas en su contra."
+intro_text = "¡La camioneta lo persigue!"
 powers = Array[String](["push", "wall", "slow", "hold", "catch", "bridge", "light", "pet", "cover", "cloud"])
 
 [node name="Background" type="Node2D" parent="."]
@@ -46,41 +47,45 @@ aim_every = 4
 
 [node name="Left1" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
-trigger_x = 650.0
-speed = 150.0
+trigger_x = 547.0
+speed = 120.0
+spawn_distance = 400.0
 
 [node name="Right1" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
-trigger_x = 800.0
+trigger_x = 762.0
 from_right = true
 kind = "carrito"
 speed = 75.0
 color = Color(0.85, 0.45, 0.2, 1)
+spawn_distance = 420.0
 
 [node name="Back1" parent="World" instance=ExtResource("backcar")]
 position = Vector2(1000, 300)
-trigger_x = 910.0
+trigger_x = 865.0
 
 [node name="Left2" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
-trigger_x = 1150.0
+trigger_x = 1065.0
 kind = "skate"
-speed = 120.0
+speed = 110.0
 color = Color(0.9, 0.5, 0.2, 1)
+spawn_distance = 400.0
 
 [node name="Pit1" parent="World" instance=ExtResource("pit")]
 position = Vector2(1400, 300)
-trigger_x = 1070.0
+trigger_x = 980.0
 
 [node name="Fall1" parent="World" instance=ExtResource("faller")]
 position = Vector2(-500, 300)
-trigger_x = 1650.0
+trigger_x = 1618.5
 kind = "maceta"
 
 [node name="Left3" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
-trigger_x = 1900.0
-speed = 150.0
+trigger_x = 1797.0
+speed = 120.0
+spawn_distance = 400.0
 
 [node name="Hail2" parent="World" instance=ExtResource("hail")]
 position = Vector2(0, 300)
@@ -91,46 +96,48 @@ aim_every = 3
 
 [node name="Right2" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
-trigger_x = 2150.0
+trigger_x = 2115.0
 from_right = true
 kind = "skate"
-speed = 120.0
+speed = 110.0
 color = Color(0.9, 0.5, 0.2, 1)
+spawn_distance = 420.0
 
 [node name="Row1" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
-trigger_x = 2450.0
+trigger_x = 2353.0
 kind = "bici"
-speed = 165.0
-spawn_distance = 320.0
+speed = 132.0
+spawn_distance = 400.0
 
 [node name="Row2" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
-trigger_x = 2450.0
+trigger_x = 2353.0
 kind = "bici"
-speed = 165.0
-spawn_distance = 390.0
+speed = 132.0
+spawn_distance = 490.0
 
 [node name="Row3" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
-trigger_x = 2450.0
+trigger_x = 2353.0
 kind = "bici"
-speed = 165.0
-spawn_distance = 460.0
+speed = 132.0
+spawn_distance = 580.0
 
 [node name="Back2" parent="World" instance=ExtResource("backcar")]
 position = Vector2(2450, 300)
-trigger_x = 2360.0
-approach_time = 2.0
+trigger_x = 2315.0
+approach_time = 3.0
 
 [node name="Left4" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
-trigger_x = 2650.0
-speed = 150.0
+trigger_x = 2547.0
+speed = 120.0
+spawn_distance = 400.0
 
 [node name="Fall2" parent="World" instance=ExtResource("faller")]
 position = Vector2(-500, 300)
-trigger_x = 2900.0
+trigger_x = 2868.5
 kind = "maceta"
 
 [node name="Hail3" parent="World" instance=ExtResource("hail")]
@@ -139,17 +146,18 @@ from_x = 3100.0
 to_x = 3350.0
 interval = 0.24
 aim_every = 2
-fall_time = 2.6
+fall_time = 3.2
 
 [node name="Back3" parent="World" instance=ExtResource("backcar")]
 position = Vector2(3250, 300)
-trigger_x = 3160.0
+trigger_x = 3115.0
 color = Color(0.3, 0.55, 0.85, 1)
 
 [node name="Left5" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
-trigger_x = 3150.0
-speed = 150.0
+trigger_x = 3047.0
+speed = 120.0
+spawn_distance = 400.0
 
 [node name="Check1" parent="World" instance=ExtResource("check")]
 position = Vector2(1250, 300)
@@ -177,6 +185,24 @@ life = 2.3
 spawn_offset = Vector2(230, -115)
 drift = Vector2(-15, -12)
 
+[node name="Pigeons1" parent="World" instance=ExtResource("pigeons")]
+position = Vector2(1200, 300)
+
+[node name="Pigeons2" parent="World" instance=ExtResource("pigeons")]
+position = Vector2(1830, 300)
+
+[node name="Pigeons3" parent="World" instance=ExtResource("pigeons")]
+position = Vector2(2720, 300)
+
+[node name="Heavy1" parent="World" instance=ExtResource("runner")]
+position = Vector2(-500, 300)
+trigger_x = 1670.0
+from_right = true
+kind = "carrito"
+speed = 100.0
+spawn_distance = 420.0
+color = Color(0.6, 0.6, 0.65, 1)
+
 [node name="Goal" parent="World" instance=ExtResource("goal")]
 position = Vector2(3600, 300)
 style = "familia"
@@ -188,8 +214,8 @@ end_text = "¡Está en casa!"
 position = Vector2(300, 300)
 
 [node name="Camera2D" type="Camera2D" parent="."]
-position = Vector2(320, 235)
-zoom = Vector2(1.6, 1.6)
+position = Vector2(320, 196)
+zoom = Vector2(1, 1)
 position_smoothing_enabled = true
 position_smoothing_speed = 6.0
 

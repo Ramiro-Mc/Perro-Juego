@@ -22,12 +22,12 @@ func _draw() -> void:
 
 
 func _sky(color: Color) -> void:
-	draw_rect(Rect2(-400, -200, length + 800, ground_y + 200), color)
+	draw_rect(Rect2(-400, -400, length + 800, ground_y + 400), color)
 
 
 func _ground(top: Color, bottom: Color, top_h := 22.0) -> void:
 	draw_rect(Rect2(-400, ground_y - top_h, length + 800, top_h), top)
-	draw_rect(Rect2(-400, ground_y, length + 800, 80), bottom)
+	draw_rect(Rect2(-400, ground_y, length + 800, 300), bottom)
 
 
 func _draw_park() -> void:

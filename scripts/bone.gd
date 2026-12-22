@@ -59,7 +59,7 @@ func _physics_process(delta: float) -> void:
 
 
 func can_grab(world_pos: Vector2) -> bool:
-	return state == State.FLOATING and world_pos.distance_to(global_position) < 24.0
+	return state == State.FLOATING and world_pos.distance_to(global_position) < 34.0
 
 
 func grab() -> void:

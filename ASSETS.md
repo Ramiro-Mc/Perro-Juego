@@ -1,12 +1,12 @@
 # Lista de assets para el arte
 
-Todo en **PNG con fondo transparente**. El juego se ve a **1920 x 1080** (por dentro usa una grilla de 640 x 360 agrandada 3 veces). Los tamaños de abajo son en esa grilla de 640 x 360: **multiplíquenlos por 3** para saber cuánto ocupan en pantalla a 1080p, y dibujen a ese tamaño o más grande (se achica sin problema). El perrito, por ejemplo, ocupa unos 320 x 257 px a 1080p.
+Todo en **PNG con fondo transparente**. El juego se ve a **1920 x 1080** (por dentro usa una grilla de 640 x 360 agrandada 3 veces). Los tamaños de abajo son en esa grilla de 640 x 360: **multiplíquenlos por 3** para saber cuánto ocupan en pantalla a 1080p, y dibujen a ese tamaño o más grande (se achica sin problema). El perrito, por ejemplo, ocupa unos 200 x 161 px a 1080p (400 x 322 en 4K).
 
 Perspectiva: todo de costado (como el perrito). El perrito camina sobre la vereda, a la altura y = 300 de la pantalla de 640 x 360.
 
 ## 1. El perrito (prioridad máxima)
 
-Todos los frames de una misma animación: **mismo tamaño de lienzo** (unos 512 px de ancho, como `perro_quieto.png`), el perrito en el mismo lugar, las patas a la misma altura, **mirando a la derecha**. En pantalla mide unos 50 px de ancho: chequeen que se lea achicado.
+Todos los frames de una misma animación: **mismo tamaño de lienzo** (unos 512 px de ancho, como `perro_quieto.png`), el perrito en el mismo lugar, las patas a la misma altura, **mirando a la derecha**. El lienzo es de 512 x 412 px. En pantalla a 1080p mide unos 200 px de ancho (el 39%): chequeen que se lea achicado, y que las líneas importantes tengan 5 px o más en el lienzo.
 
 | Archivo | Frames | Para qué | Prioridad |
 |---|---|---|---|
@@ -50,6 +50,9 @@ Se ponen en `art/` con esos nombres y el juego los usa solo.
 | Granizo y nube divina | piedras ~6 px, nube ~85 x 30 px | | extra |
 | Huesito dorado | ~24 x 12 px | flotando + brillo | MVP |
 | Hamaca, sube y baja, calesita (parque) | ~80 x 100 px | piezas que se mueven por separado: asiento, tabla, brazos | MVP |
+| Farol de la calle (ciudad) | ~20 x 116 px | apagado y prendido; la luz la dibuja el juego | MVP |
+| Palomas (todos los niveles) | ~25 x 20 px cada una, van de a 4 | paradas 2 frames, volando 2 frames | MVP |
+| Paraguas (barrio): `art/paraguas.png` | 68 x 51 px, la tela arriba y el mango al centro | 1 frame | MVP |
 | Reflector con poste (perrera) | ~30 x 130 px | la luz la dibuja el juego | MVP |
 | Mano divina tapando el reflector | ~40 x 30 px | | extra |
 | Camioneta de la perrera (barrio) | ~80 x 50 px | de costado, mirando a la derecha; sirena 2 frames | MVP |
@@ -89,6 +92,7 @@ Tiras de ~1280 x 250 que se puedan repetir para lo lejano y piezas sueltas (~120
 |---|---|---|
 | Logo / título del juego | ~400 x 120 px | MVP |
 | Fondo del menú | 1280 x 720 | MVP |
+| Íconos de los poderes: `art/ui/poderes/empuje.png`, `muro.png`, `lento.png` | 256 x 256 (se ven a unos 114 px a 1080p). La teclita y el borde dorado los pone el juego | MVP |
 | Ícono de huesito para el HUD | 24 x 12 | extra |
 | Portada para itch.io | 630 x 500 | MVP |
 | Cursores de la mano divina | 48 x 48 (PNG transparente) | MVP |

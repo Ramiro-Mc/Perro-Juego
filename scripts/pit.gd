@@ -61,7 +61,7 @@ func blocks_checkpoint(dog: Node2D) -> bool:
 
 
 func in_reach(dog_position: Vector2, reach: float) -> bool:
-	return not bridged and global_position.x - dog_position.x < reach * 1.6 and global_position.x > dog_position.x - width
+	return not bridged and global_position.x - dog_position.x < reach * 1.1 and global_position.x > dog_position.x - width
 
 
 func visual_position() -> Vector2:

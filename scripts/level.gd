@@ -10,14 +10,21 @@ extends Node2D
 ## Cuánto más a la derecha que el perrito mira la cámara (perrito "un toquecito" a la izquierda).
 @export var camera_lead := 35.0
 ## Altura a la que mira la cámara.
-@export var camera_y := 235.0
+@export var camera_y := 196.0
+## Qué tan cerca está la cámara (menos = más lejos, se ve más). Con 1.0 el perrito mide unos 200 x 161 px a 1080p.
+## Si se cambia, revisar que las amenazas aparezcan fuera de la pantalla (spawn_distance y trigger_x).
+@export var camera_zoom := 1.0
 ## Poderes de este nivel. Teclado: "push" (Q, Empuje), "wall" (E, Muro), "slow" (R, Lento); la dirección es A / W / D.
 ## Mouse: "hold" (frenar juegos de la plaza), "catch" (atrapar), "bridge" (puentes), "light" (linterna), "pet" (acariciar), "cloud" (nube).
 @export var powers: Array[String] = ["left", "right", "back"]
+## Poderes de teclado que se desbloquean durante el nivel: poder -> x del perrito donde aparece el cartel.
+@export var unlocks: Dictionary = {}
 ## Nivel oscuro: el cursor es una linterna.
 @export var dark := false
 ## Linterna más chica o más grande (en píxeles de pantalla).
 @export var light_radius := 75.0
+## Qué tan oscuro es fuera de la luz (1 = negro total).
+@export var darkness_amount := 0.985
 ## Tormenta: cada tanto un rayo ilumina todo, y el trueno asusta al perrito.
 @export var storm := false
 @export var lightning_every_min := 5.0
@@ -37,6 +44,8 @@ extends Node2D
 @onready var hud = $HUD
 
 var _finished := false
+## true cuando el perrito llegó a la meta (ahí se prende la luz en los niveles oscuros).
+var _arrived := false
 ## Para rebobinar: cada pocos frames se guarda una "foto" de todo lo que se mueve en el nivel.
 var _history: Array = []  # [{nodo: {propiedad: valor}}]
 var _record_tick := 0
@@ -52,25 +61,32 @@ var _lightning := 0.0  # 1 = recién cayó el rayo, baja hasta 0
 var _thunder_in := -1.0
 ## Para el tiempo de la pantalla final: cuándo se despertó el perrito (ms).
 var _start_msec := 0
+## true mientras se muestra el texto del inicio (la primera vez): el perrito duerme hasta que aprietan algo.
+var _waiting_intro := false
+var _intro_shown_msec := 0
+## Tiempo mínimo del texto (ms): así no lo saltea el mismo clic que abrió el nivel.
+const INTRO_MIN_MSEC := 400
 var _pause: PauseMenu = null
 
 
 func _ready() -> void:
 	dog.goal_x = goal.position.x + goal.sleep_offset
 	dog.sniff_enabled = random_sniff
-	# El texto del inicio queda según lo largo que sea, y el perrito duerme hasta que se va.
-	var intro_time := intro_seconds()
-	_start_msec = Time.get_ticks_msec() + int(intro_time * 1000.0)
-	dog.sleep_time_at_start = intro_time + 0.2
+	# La primera vez, el texto del inicio queda hasta que aprietan algo, y el perrito duerme mientras tanto.
+	_waiting_intro = not GameManager.intro_seen.has(GameManager.current_level)
+	_start_msec = Time.get_ticks_msec()
+	dog.sleep_time_at_start = INF if _waiting_intro else WAKE_DELAY
 	dog.setup($World/Start.position.x, true)
 	dog.add_to_group("rewindable")
 	dog.died.connect(_on_dog_died)
 	dog.fell_asleep.connect(_on_dog_asleep)
 	god.dog = dog
-	god.unlocked = powers
+	god.unlocked = _starting_powers()
+	god.select_first()
+	camera.zoom = Vector2.ONE * camera_zoom
 	god.dark_level = dark
 	god.hand_hit.connect(func(): _shake = 0.15)
-	hud.setup_powers(powers)
+	hud.setup_powers(god.unlocked)
 	for bone in get_tree().get_nodes_in_group("bones"):
 		var i: int = bone.index
 		bone.collected.connect(func(): bones[i] = true; _update_bones(); hud.show_message("¡Huesito %d de 3!" % (i + 1), 1.2))
@@ -80,19 +96,33 @@ func _ready() -> void:
 	_update_camera()
 	camera.reset_smoothing()
 	hud.set_level_name("Nivel %d: %s" % [GameManager.current_level + 1, level_name])
-	# Se muestra siempre al empezar o reiniciar el nivel (al volver a una banderita, no).
-	hud.show_message(level_name + "\n" + intro_text, intro_time)
+	if _waiting_intro:
+		god.enabled = false
+		_intro_shown_msec = Time.get_ticks_msec()
+		hud.show_intro(level_name + "\n" + intro_text)
 
 
-## Cuánto queda el texto del inicio: unas 14 letras por segundo, como mínimo 4 segundos.
-func intro_seconds() -> float:
-	return clampf((level_name.length() + intro_text.length()) / 16.0 + 1.5, 4.0, 10.0)
+## Cuánto duerme el perrito cuando ya no hay texto que leer.
+const WAKE_DELAY := 0.3
+
+
+## Apretaron algo: se va el texto y el perrito se despierta.
+func _close_intro() -> void:
+	_waiting_intro = false
+	GameManager.intro_seen[GameManager.current_level] = true
+	hud.hide_intro()
+	god.enabled = true
+	_start_msec = Time.get_ticks_msec()
+	dog.wake_in(WAKE_DELAY)
 
 
 func _physics_process(_delta: float) -> void:
 	if _rewinding:
 		return
 	if not dog.is_alive():
+		return
+	# Se graba desde que empieza a caminar: al volver al principio no se repite el texto ni la siesta.
+	if _history.is_empty() and not dog.is_walking():
 		return
 	_record_tick += 1
 	if _record_tick % RECORD_EVERY == 0:
@@ -129,14 +159,63 @@ func _restore(frame: Dictionary) -> void:
 
 func _process(_delta: float) -> void:
 	_update_camera()
-	hud.set_cooldowns(god.cooldowns, god.cooldown_max())
-	if storm:
+	hud.set_power_state(god.armed, god.cooldowns, god.cooldown_max())
+	_check_unlocks()
+	if storm and not _waiting_intro:
 		_update_storm(_delta)
 	if dark:
 		var canvas := get_viewport().get_canvas_transform()
 		# Después del rayo se ve todo un instante y la oscuridad vuelve de a poco.
 		var lit := clampf(_lightning * 1.6, 0.0, 1.0)
-		hud.set_darkness(not _finished or _rewinding, god.pointer_screen, canvas * (dog.global_position + Vector2(0, -25)), 0.86 * (1.0 - lit), light_radius)
+		hud.set_darkness(not _arrived, god.pointer_screen, canvas * (dog.global_position + Vector2(0, -25)), darkness_amount * (1.0 - lit), light_radius, _lamp_spots(canvas))
+
+
+## Los poderes con los que arranca: los del nivel, más los que se desbloquean acá si el cartel ya se vio
+## en esta partida (al reiniciar o repetir el nivel no se vuelven a bloquear).
+func _starting_powers() -> Array:
+	var result: Array = powers.duplicate()
+	for power in unlocks:
+		if GameManager.powers_shown.has(power):
+			result.append(power)
+	return result
+
+
+## Cuando el perrito llega al lugar de un poder nuevo, se frena todo y se muestra el cartel.
+func _check_unlocks() -> void:
+	if _finished or _rewinding or not dog.is_walking() or get_tree().paused or god.tutorial_power != "":
+		return
+	for power in unlocks:
+		if not power in god.unlocked and dog.position.x >= unlocks[power]:
+			_unlock(power)
+			return
+
+
+func _unlock(power: String) -> void:
+	get_tree().paused = true
+	god.release_all()
+	var card := PowerUnlock.new()
+	add_child(card)
+	card.setup(power, god.POWER_KEYS[power], god.POWER_ACTIONS[power])
+	await card.done
+	GameManager.powers_shown[power] = true
+	god.unlocked.append(power)
+	god.armed = power
+	hud.setup_powers(god.unlocked, power)
+	get_tree().paused = false
+
+
+## Faroles prendidos en pantalla, para el filtro de oscuridad: (x, y, radio).
+func _lamp_spots(canvas: Transform2D) -> Array:
+	var spots := []
+	var width := get_viewport().get_visible_rect().size.x
+	for lamp in get_tree().get_nodes_in_group("street_lamps"):
+		if not lamp.is_on():
+			continue
+		var p: Vector2 = canvas * (lamp.global_position + Vector2(0, -50))
+		var radius: float = lamp.light_radius * lamp.brightness() * canvas.get_scale().x
+		if p.x > -radius and p.x < width + radius:
+			spots.append(Vector3(p.x, p.y, radius))
+	return spots
 
 
 func _update_storm(delta: float) -> void:
@@ -176,6 +255,34 @@ func _update_camera() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("back_to_menu"):
 		_open_pause()
+	elif _waiting_intro and _is_press(event) and Time.get_ticks_msec() - _intro_shown_msec >= INTRO_MIN_MSEC:
+		get_viewport().set_input_as_handled()
+		_close_intro()
+	elif event.is_action_pressed("retry_checkpoint"):
+		_retry_from_checkpoint()
+
+
+## F: vuelve al último punto de control sin esperar a que el perrito se lastime. Cuenta como una vuelta a banderita.
+func _retry_from_checkpoint() -> void:
+	if _finished or _rewinding or _waiting_intro or _history.is_empty() or not dog.is_alive():
+		return
+	if dog.state in [dog.State.GOING_TO_SLEEP, dog.State.ASLEEP_AT_GOAL]:
+		return  # ya llegó
+	_finished = true
+	god.enabled = false
+	GameManager.run_returns += 1
+	Engine.time_scale = 1.0
+	await _rewind()
+	_resume()
+
+
+## Cualquier tecla o clic (sin contar la repetición de una tecla que quedó apretada, ni la ruedita).
+func _is_press(event: InputEvent) -> bool:
+	if event is InputEventKey:
+		return event.pressed and not event.echo
+	if event is InputEventMouseButton:
+		return event.pressed and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]
+	return false
 
 
 ## Esc: pausa (no durante la pantalla final, que ya tiene sus botones).
@@ -286,6 +393,7 @@ func _on_dog_asleep() -> void:
 	if _finished:
 		return
 	_finished = true
+	_arrived = true
 	god.enabled = false
 	_update_bones()
 	var level := GameManager.current_level

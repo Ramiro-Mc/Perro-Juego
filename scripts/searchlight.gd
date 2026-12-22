@@ -1,8 +1,8 @@
 extends Node2D
 ## Reflector de la perrera: su luz barre el piso (lento). Si ilumina al perrito, "¡TE VIERON!", suena la alarma
 ## y salta de todo: dos perreros (uno de cada lado), un perro bravo y un perro de las jaulas del fondo.
-## Solución (MOUSE, "cover"): poner el cursor encima del reflector para taparlo con la mano. Solo uno por vez,
-## y hay varios seguidos: aunque esté tapado se ve adónde apunta, así elegís cuál tapar y cuándo.
+## Solución (MOUSE, "cover"): un clic en el reflector lo tapa cover_time segundos. Hay varios a la vez y se destapan
+## solos: aunque esté tapado se ve adónde apunta, así elegís cuál tapar y cuándo.
 
 ## Hasta dónde barre la luz a cada lado.
 @export var sweep := 110.0
@@ -22,13 +22,16 @@ const RUNNER := preload("res://scenes/objects/side_runner.tscn")
 const BACK := preload("res://scenes/objects/back_car.tscn")
 
 var covered := false
+## Segundos que queda tapado con un clic.
+@export var cover_time := 3.0
+var _cover_left := 0.0
 var alarmed := false
 var _clock := 0.0
 var _seen := 0.0
 var _flash := 0.0
 ## Segundos que quedan del aviso "¡TE VIERON!" con las líneas hacia los bordes por donde entran los perreros.
 var _spotted := 0.0
-var rewind_props: Array[String] = ["covered", "alarmed", "_clock", "_seen", "_flash", "_spotted"]
+var rewind_props: Array[String] = ["covered", "_cover_left", "alarmed", "_clock", "_seen", "_flash", "_spotted"]
 const SPOTTED_TIME := 1.8
 const SPOTTED_SCALE := 0.12
 
@@ -38,6 +41,13 @@ func _ready() -> void:
 	add_to_group("searchlights")
 	add_to_group("rewindable")
 	_clock = phase * period
+
+
+## Clic en la lámpara: la tapa un rato.
+func cover() -> void:
+	_cover_left = cover_time
+	covered = true
+	GameManager.play_sound("cover")
 
 
 func lamp_position() -> Vector2:
@@ -62,8 +72,8 @@ func threatening() -> bool:
 func time_to_hit(dog_x: float, speed: float) -> float:
 	if alarmed:
 		return 99.0
-	var t := 0.0
-	while t < 3.0:
+	var t := _cover_left  # mientras está tapado no ve
+	while t < _cover_left + 3.0:
 		if absf(dog_x + speed * t - _spot_x_at(_clock + t)) < SEE_HALF_WIDTH + 2.0:
 			return t
 		t += 1.0 / 30.0
@@ -75,8 +85,8 @@ func _physics_process(delta: float) -> void:
 	if _spotted > 0.0:
 		_spotted = maxf(0.0, _spotted - delta / maxf(Engine.time_scale, 0.01))
 	var dog := get_tree().get_first_node_in_group("dog")
-	var god := get_tree().get_first_node_in_group("god")
-	covered = god != null and god.covers_light(lamp_position())
+	_cover_left = maxf(0.0, _cover_left - delta)
+	covered = _cover_left > 0.0
 	_clock += delta
 	if dog and dog.is_alive() and dog.goal_x - dog.global_position.x > 20.0 and not covered and not alarmed and absf(dog.global_position.x - spot_x()) < SEE_HALF_WIDTH:
 		_seen += delta
@@ -96,8 +106,7 @@ func _alarm(dog: Node2D) -> void:
 	# líneas hasta los bordes por donde entran, y la primera vez un aviso que lo explica.
 	var god := get_tree().get_first_node_in_group("god")
 	if god:
-		var what := "lo atrapan" if catch_on_sight else "salta de todo: perreros y perros"
-		god._show_hint("hint_light", "Si la luz toca al perrito, %s.\nTapala con el mouse o congelala" % what, self)
+		god._show_hint("hint_light", "Tapá la luz", self)
 	if catch_on_sight:
 		# lo atrapan: el tiempo se frena un instante con "¡TE VIERON!" y después vuelve a la banderita
 		Engine.time_scale = SPOTTED_SCALE
@@ -155,6 +164,9 @@ func _draw() -> void:
 		draw_circle(lamp + Vector2(0, -4), 18.0, Color(1, 0.95, 0.75, 0.85))
 		for i in 4:
 			draw_circle(lamp + Vector2(-12 + i * 8, -20), 5.0, Color(1, 0.95, 0.75, 0.85))
+		# cuánto falta para que se destape
+		var ring := Color(1, 0.35, 0.25) if _cover_left < 1.0 else Color(0.5, 0.85, 1.0)
+		draw_arc(lamp + Vector2(0, -6), 27.0, -PI / 2.0, -PI / 2.0 + TAU * _cover_left / cover_time, 32, ring, 4.0)
 		return
 	var on_dog := _seen > 0.0
 	var col := Color(1, 0.3, 0.2, 0.35) if (on_dog or alarmed) else Color(1, 1, 0.75, 0.25)

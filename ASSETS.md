@@ -11,14 +11,14 @@ Todos los frames de una misma animación: **mismo tamaño de lienzo** (unos 512 
 | Archivo | Frames | Para qué | Prioridad |
 |---|---|---|---|
 | `perro_quieto.png` | 1 (ya está) | quieto | listo |
-| `perro_caminar_01.png` … `_06.png` | 6 (mín. 4) | caminando | MVP |
+| `perro_caminar_01.png` … `_08.png` | 8 (ya están) | caminando, a 6 dibujos por segundo; también en el menú | listo |
 | `perro_sentado_01.png` … | 1 a 2 | sentado esperando (hoy no se usa: ya no se frena al perrito) | extra |
 | `perro_dormido_01.png` … | 2 a 4 | durmiendo (loop, respira) | MVP |
 | `perro_despertar_01.png` … | 4 a 8 | se despierta al empezar el nivel (se reproduce una vez) | MVP |
 | `perro_dormirse_01.png` … | 4 a 8 | se acuesta a dormir al llegar a la meta (una vez) | MVP |
 | `perro_uy_01.png` … | 1 a 2 | cuando se lastima (nubecita, nada explícito) | MVP |
-| `perro_olfatear_01.png` … | 2 a 4 | se frena a olfatear (loop) | extra |
-| `perro_asustado_01.png` … | 4 a 6 | caminando asustado, más rápido (si no está, se usa caminar temblando) | extra |
+| `perro_olfatear_01.png` | 1 (ya está) | se frena a olfatear; si se suman `_02`, `_03`…, se anima solo | listo |
+| `perro_asustado_01.png` … | 4 a 6 | quieto, asustado y temblando (si no está, se usa quieto temblando) | extra |
 | `perro_quieto_01.png` … | 2 a 4 | respirando quieto (reemplaza al de 1 frame) | extra |
 
 Se ponen en `art/` con esos nombres y el juego los usa solo.
@@ -50,7 +50,7 @@ Se ponen en `art/` con esos nombres y el juego los usa solo.
 | Granizo y nube divina | piedras ~6 px, nube ~85 x 30 px | | extra |
 | Huesito dorado | ~24 x 12 px | flotando + brillo | MVP |
 | Hamaca, sube y baja, calesita (parque) | ~80 x 100 px | piezas que se mueven por separado: asiento, tabla, brazos | MVP |
-| Farol de la calle (ciudad) | ~20 x 116 px | apagado y prendido; la luz la dibuja el juego | MVP |
+| Farol de la calle (ciudad) | ~20 x 182 px | apagado y prendido; la luz la dibuja el juego | MVP |
 | Palomas (todos los niveles) | ~25 x 20 px cada una, van de a 4 | paradas 2 frames, volando 2 frames | MVP |
 | Paraguas (barrio): `art/paraguas.png` | 68 x 51 px, la tela arriba y el mango al centro | 1 frame | MVP |
 | Reflector con poste (perrera) | ~30 x 130 px | la luz la dibuja el juego | MVP |

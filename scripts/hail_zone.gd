@@ -1,7 +1,8 @@
 extends Node2D
 ## Zona de granizo: mientras el perrito camina entre from_x y to_x, cae granizo lento en toda la pantalla.
 ## Algunas piedras le van a pegar al perrito y otras pasan de largo: cada una tiene su sombra en el piso
-## que marca dónde cae. Solución (MOUSE): hacé clic en las piedras que le van a pegar para deshacerlas.
+## que marca dónde cae. Todas se ven iguales: darse cuenta de cuál le va a pegar es el juego.
+## Solución (MOUSE): hacé clic en las piedras que le van a pegar para deshacerlas.
 
 @export var from_x := 500.0
 @export var to_x := 1100.0
@@ -60,7 +61,7 @@ func _physics_process(delta: float) -> void:
 			_count += 1
 			var x: float
 			if _count % aim_every == 0:
-				x = dog.global_position.x + dog.current_speed() * _time_to_back(0.0, dog) + randf_range(-6.0, 6.0)
+				x = dog.predict_x(_time_to_back(0.0, dog)) + randf_range(-6.0, 6.0)
 			else:
 				# en cualquier lado de la pantalla (que se ve desde un poco antes hasta bastante después del perrito)
 				x = dog.global_position.x + randf_range(-250.0, 330.0)
@@ -111,8 +112,8 @@ func zap(world_pos: Vector2) -> bool:
 	return true
 
 
-## Al romperse, el paraguas se lleva las piedras que tenía justo encima: recién ahí se pondrían rojas
-## y no habría tiempo de deshacerlas.
+## Al romperse, el paraguas se lleva las piedras que tenía justo encima:
+## no habría tiempo de deshacerlas.
 func clear_above(x: float) -> void:
 	for stone in _stones:
 		if stone["t"] < 1.0 and (1.0 - stone["t"]) * fall_time < CLEAR_TIME and absf(stone["x"] - x) < CLEAR_WIDTH:
@@ -166,17 +167,10 @@ func _draw() -> void:
 			var x := cx - 330.0 + fmod(i * 37.0 + ms * 30.0, 720.0)
 			var y := -height + fmod(i * 53.0 + ms * 400.0, height)
 			draw_line(Vector2(x, y), Vector2(x - 3, y + 10), Color(0.8, 0.85, 1.0, 0.35), 1.0)
-	var dog_now := get_tree().get_first_node_in_group("dog")
 	for stone in _stones:
 		var p := to_local(Vector2(stone["x"], _stone_y(stone["t"])))
-		if dog_now != null and dog_now.is_alive() and _will_hit(stone, dog_now):
-			# las que le van a pegar se ven rojas: esas son las que hay que deshacer
-			draw_circle(p, 9.0, Color(1.0, 0.25, 0.2, 0.35))
-			draw_circle(p, 5.5, Color(1.0, 0.45, 0.4))
-			draw_circle(p, 5.5, Color(0.6, 0.1, 0.1), false, 1.5)
-		else:
-			draw_circle(p, 4.5, Color(0.9, 0.95, 1.0))
-			draw_circle(p, 4.5, Color(0.5, 0.6, 0.8), false, 1.0)
+		draw_circle(p, 4.5, Color(0.9, 0.95, 1.0))
+		draw_circle(p, 4.5, Color(0.5, 0.6, 0.8), false, 1.0)
 		# sombra en el piso: marca dónde cae (se oscurece a medida que baja)
 		draw_set_transform(Vector2(p.x, 0), 0.0, Vector2(1.0, 0.35))
 		draw_circle(Vector2.ZERO, 3.0 + 7.0 * stone["t"], Color(0, 0, 0, 0.15 + 0.3 * stone["t"]))

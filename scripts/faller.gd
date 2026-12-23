@@ -30,7 +30,7 @@ func _ready() -> void:
 
 
 func _on_activate(dog: Node2D) -> void:
-	global_position = Vector2(dog.global_position.x + dog.current_speed() * fall_time + land_offset, dog.global_position.y)
+	global_position = Vector2(dog.predict_x(fall_time) + land_offset, dog.global_position.y)
 	_t = 0.0
 	GameManager.play_sound("falling")
 

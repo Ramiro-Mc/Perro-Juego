@@ -14,7 +14,7 @@ extends Node2D
 ## Qué tan cerca está la cámara (menos = más lejos, se ve más). Con 1.0 el perrito mide unos 200 x 161 px a 1080p.
 ## Si se cambia, revisar que las amenazas aparezcan fuera de la pantalla (spawn_distance y trigger_x).
 @export var camera_zoom := 1.0
-## Poderes de este nivel. Teclado: "push" (Q, Empuje), "wall" (E, Muro), "slow" (R, Lento); la dirección es A / W / D.
+## Poderes de este nivel. Teclado: "push" (Q, Empuje), "wall" (E, Muro), "slow" (F, Lento); la dirección es A / W / D.
 ## Mouse: "hold" (frenar juegos de la plaza), "catch" (atrapar), "bridge" (puentes), "light" (linterna), "pet" (acariciar), "cloud" (nube).
 @export var powers: Array[String] = ["left", "right", "back"]
 ## Poderes de teclado que se desbloquean durante el nivel: poder -> x del perrito donde aparece el cartel.
@@ -50,6 +50,7 @@ var _arrived := false
 var _history: Array = []  # [{nodo: {propiedad: valor}}]
 var _record_tick := 0
 const RECORD_EVERY := 2  # frames de física entre fotos
+const STREET_LAMP := preload("res://scripts/street_lamp.gd")
 var _rewinding := false
 ## Huesitos de este intento (los 3 se agarran en el aire).
 var bones := [false, false, false]
@@ -167,7 +168,7 @@ func _process(_delta: float) -> void:
 		var canvas := get_viewport().get_canvas_transform()
 		# Después del rayo se ve todo un instante y la oscuridad vuelve de a poco.
 		var lit := clampf(_lightning * 1.6, 0.0, 1.0)
-		hud.set_darkness(not _arrived, god.pointer_screen, canvas * (dog.global_position + Vector2(0, -25)), darkness_amount * (1.0 - lit), light_radius, _lamp_spots(canvas))
+		hud.set_darkness(not _arrived, god.pointer_screen, canvas * (dog.global_position + Vector2(0, -25)), darkness_amount * (1.0 - lit), light_radius, _lamp_spots(canvas), STREET_LAMP.HEIGHT * canvas.get_scale().y)
 
 
 ## Los poderes con los que arranca: los del nivel, más los que se desbloquean acá si el cartel ya se vio
@@ -204,17 +205,17 @@ func _unlock(power: String) -> void:
 	get_tree().paused = false
 
 
-## Faroles prendidos en pantalla, para el filtro de oscuridad: (x, y, radio).
+## Faroles prendidos en pantalla, para el filtro de oscuridad: (x e y del foco, medio ancho de la luz en el piso, brillo).
 func _lamp_spots(canvas: Transform2D) -> Array:
 	var spots := []
 	var width := get_viewport().get_visible_rect().size.x
 	for lamp in get_tree().get_nodes_in_group("street_lamps"):
 		if not lamp.is_on():
 			continue
-		var p: Vector2 = canvas * (lamp.global_position + Vector2(0, -50))
-		var radius: float = lamp.light_radius * lamp.brightness() * canvas.get_scale().x
+		var p: Vector2 = canvas * (lamp.bulb_position())
+		var radius: float = lamp.light_radius * canvas.get_scale().x
 		if p.x > -radius and p.x < width + radius:
-			spots.append(Vector3(p.x, p.y, radius))
+			spots.append(Vector4(p.x, p.y, radius, lamp.brightness()))
 	return spots
 
 
@@ -226,7 +227,7 @@ func _update_storm(delta: float) -> void:
 		if _thunder_in < 0.0:
 			GameManager.play_sound("thunder")
 			if "pet" in powers and dog.is_walking():
-				dog.scare()
+				dog.hear_thunder()
 	if _finished:
 		return
 	_lightning_timer -= delta
@@ -262,7 +263,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_retry_from_checkpoint()
 
 
-## F: vuelve al último punto de control sin esperar a que el perrito se lastime. Cuenta como una vuelta a banderita.
+## R: vuelve al último punto de control sin esperar a que el perrito se lastime. Cuenta como una vuelta a banderita.
 func _retry_from_checkpoint() -> void:
 	if _finished or _rewinding or _waiting_intro or _history.is_empty() or not dog.is_alive():
 		return
@@ -303,8 +304,7 @@ func _update_bones() -> void:
 	var shown := GameManager.bones_of(GameManager.current_level)
 	for i in shown.size():
 		shown[i] = shown[i] or bones[i]
-	hud.set_bones(shown, false)
-	hud.set_bone_goals(shown)
+	hud.set_bones(shown)
 
 
 ## Cuando el perrito se lastima: cámara lenta, y después el tiempo vuelve unos segundos para atrás
@@ -340,11 +340,13 @@ func _rewind() -> void:
 	var index := float(_history.size() - 1)
 	while index > target:
 		_restore(_history[int(index)])
+		dog.animate_rewind()
 		index -= step
 		await get_tree().physics_frame
 	if not _history.is_empty():
 		_restore(_history[target])
 		_history.resize(target + 1)
+	dog.sprite.pause()  # ya llegó: patas quietas hasta que sigue el juego
 	_rewind_target_frame = _history.back() if not _history.is_empty() else {}
 	await get_tree().create_timer(0.15).timeout
 

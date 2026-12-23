@@ -8,6 +8,8 @@ extends Threat
 
 ## Cuánto más rápido que el perrito avanza (píxeles por segundo).
 @export var chase_gain := 14.0
+## Con el perrito asustado (quieto) avanza más despacio: tiene que dar tiempo a acariciarlo.
+@export var scared_chase_speed := 32.0
 ## A qué distancia arranca, detrás del perrito.
 @export var start_distance := 340.0
 ## Cuánto la hace retroceder un choque (bici o lo que cae) y una piedra de granizo.
@@ -70,7 +72,7 @@ func _update(delta: float) -> void:
 		_knockback -= delta
 		global_position.x -= _knock_speed * delta
 		return
-	global_position.x += (dog.walk_speed + chase_gain) * delta
+	global_position.x += (scared_chase_speed if dog.is_scared() else dog.walk_speed + chase_gain) * delta
 	if dog.is_alive() and dog.global_position.x - global_position.x < 34.0:
 		dog.die()
 

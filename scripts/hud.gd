@@ -2,7 +2,7 @@ extends CanvasLayer
 ## Interfaz: poderes de teclado con su recarga, nombre del nivel, mensajes, huesitos y avance.
 
 ## Poderes de teclado que se muestran arriba, en orden: [id, tecla]
-const KEYBOARD_POWERS := [["push", "Q"], ["wall", "E"], ["slow", "R"]]
+const KEYBOARD_POWERS := [["push", "Q"], ["wall", "E"], ["slow", "F"]]
 
 @onready var powers_box: HBoxContainer = $Powers
 @onready var level_label: Label = $LevelLabel
@@ -10,8 +10,7 @@ const KEYBOARD_POWERS := [["push", "Q"], ["wall", "E"], ["slow", "R"]]
 @onready var rewind_overlay: Control = $RewindOverlay
 @onready var darkness: ColorRect = $Darkness
 var _flash_rect: ColorRect
-var _bone_goals: VBoxContainer
-@onready var bones_box: Control = $Bones
+@onready var bones_box: BoneRow = $Bones
 
 var _message_timer := 0.0
 var _power_icons := {}
@@ -44,8 +43,6 @@ func set_rewinding(active: bool) -> void:
 
 
 func _process(delta: float) -> void:
-	if _bone_goals:
-		_bone_goals.position.x = get_viewport().get_visible_rect().size.x - 8.0 - _bone_goals.get_combined_minimum_size().x
 	if _message_timer > 0.0:
 		_message_timer -= delta
 		if _message_timer <= 0.0:
@@ -97,7 +94,7 @@ func hide_intro() -> void:
 
 
 ## Oscuridad con linterna (nivel de la ciudad). Posiciones en coordenadas de pantalla (640x360 en 16:9).
-func set_darkness(active: bool, light_pos := Vector2.ZERO, dog_pos := Vector2.ZERO, amount := 0.93, light_radius := 75.0, lamps: Array = []) -> void:
+func set_darkness(active: bool, light_pos := Vector2.ZERO, dog_pos := Vector2.ZERO, amount := 0.93, light_radius := 75.0, lamps: Array = [], lamp_height := 170.0) -> void:
 	darkness.visible = active and amount > 0.01
 	if darkness.visible:
 		_place_darkness_in_world()
@@ -106,10 +103,11 @@ func set_darkness(active: bool, light_pos := Vector2.ZERO, dog_pos := Vector2.ZE
 		material.set_shader_parameter("dog_pos", dog_pos)
 		material.set_shader_parameter("darkness", amount)
 		material.set_shader_parameter("light_radius", light_radius)
-		var spots := PackedVector3Array()  # el shader siempre recibe 8
+		var spots := PackedVector4Array()  # el shader siempre recibe 8
 		for i in 8:
-			spots.append(lamps[i] if i < lamps.size() else Vector3.ZERO)
+			spots.append(lamps[i] if i < lamps.size() else Vector4.ZERO)
 		material.set_shader_parameter("lamps", spots)
+		material.set_shader_parameter("lamp_height", lamp_height)
 		material.set_shader_parameter("lamp_count", mini(lamps.size(), 8))
 		# con pantallas de otra forma (ultrawide, 4:3) la vista lógica no es siempre 640x360
 		material.set_shader_parameter("screen_size", get_viewport().get_visible_rect().size)
@@ -145,42 +143,10 @@ func set_flash(amount: float) -> void:
 	_flash_rect.visible = amount > 0.01
 
 
-## Huesitos del nivel: [1, 2, 3] (true = agarrado).
-func set_bones(earned: Array, clean_pending: bool) -> void:
+## Huesitos del nivel: [1, 2, 3] (true = agarrado, con borde dorado).
+func set_bones(earned: Array) -> void:
 	bones_box.earned = earned
-	bones_box.clean_pending = clean_pending
 	bones_box.queue_redraw()
-
-
-## Lista de cómo se gana cada huesito, debajo de los íconos (dorado = ganado, gris = perdido en este intento).
-func set_bone_goals(earned: Array) -> void:
-	if _bone_goals == null:
-		_bone_goals = VBoxContainer.new()
-		_bone_goals.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(_bone_goals)
-		var new_label := Label.new()
-		new_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		new_label.add_theme_font_size_override("font_size", 9)
-		new_label.add_theme_color_override("font_outline_color", Color.BLACK)
-		new_label.add_theme_constant_override("outline_size", 3)
-		_bone_goals.add_child(new_label)
-	var label: Label = _bone_goals.get_child(0)
-	var count := earned.count(true)
-	label.text = "Huesitos %d/12" % maxi(GameManager.total_bones(), _total_with(earned))
-	label.add_theme_color_override("font_color", Color(1, 0.85, 0.35) if count == 3 else Color.WHITE)
-	_bone_goals.reset_size()
-	_bone_goals.position = Vector2(get_viewport().get_visible_rect().size.x - 8.0 - _bone_goals.get_combined_minimum_size().x, 44.0)
-
-
-## Total de huesitos del juego contando los de este intento.
-func _total_with(earned: Array) -> int:
-	var total := 0
-	for i in GameManager.LEVELS.size():
-		if i == GameManager.current_level:
-			total += earned.count(true)
-		else:
-			total += GameManager.bones_of(i).count(true)
-	return total
 
 
 var _progress: Control

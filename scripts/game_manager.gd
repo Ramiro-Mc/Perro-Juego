@@ -287,14 +287,14 @@ func _apply_volumes() -> void:
 
 ## Teclas del juego. Se crean por código para no tener que tocar la configuración del proyecto.
 func _setup_input() -> void:
-	# mano izquierda: primero el poder (Q, E, R) y después la dirección (A, W, D o las flechas)
+	# mano izquierda: primero el poder (Q, E, F) y después la dirección (A, W, D o las flechas)
 	_add_key_action("power_push", [KEY_Q])
 	_add_key_action("power_wall", [KEY_E])
-	_add_key_action("power_slow", [KEY_R])
+	_add_key_action("power_slow", [KEY_F])
 	_add_key_action("dir_left", [KEY_A, KEY_LEFT])
 	_add_key_action("dir_right", [KEY_D, KEY_RIGHT])
 	_add_key_action("dir_back", [KEY_W, KEY_UP])
-	_add_key_action("retry_checkpoint", [KEY_F])
+	_add_key_action("retry_checkpoint", [KEY_R])
 	_add_key_action("back_to_menu", [KEY_ESCAPE])
 
 

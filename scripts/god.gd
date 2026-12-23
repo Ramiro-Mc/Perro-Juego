@@ -4,7 +4,7 @@ extends Node2D
 ## Mano izquierda (teclado): primero el PODER y después la DIRECCIÓN.
 ##   Q  Empuje: saca lo liviano (bicis, skates, pelotas, perreros). Lo pesado no se mueve.
 ##   E  Muro: una pared de ese lado unos segundos; lo que choca rebota (también lo pesado).
-##   R  Lento: todo lo que viene de ese lado va más lento unos segundos.
+##   F  Lento: todo lo que viene de ese lado va más lento unos segundos.
 ##   A / W / D (o las flechas)  izquierda / fondo / derecha.
 ##   El poder elegido queda activo hasta que elegís otro: con Q elegido, cada dirección empuja.
 ##   Los poderes se desbloquean de a uno (unlocks de cada nivel).
@@ -27,7 +27,7 @@ signal hand_hit  ## la Mano empujó algo (para el temblorcito de cámara)
 
 ## Teclas de dirección (lados de donde vienen las amenazas).
 const KEYS := {"left": "A", "right": "D", "back": "W"}
-const POWER_KEYS := {"push": "Q", "wall": "E", "slow": "R"}
+const POWER_KEYS := {"push": "Q", "wall": "E", "slow": "F"}
 const POWER_ACTIONS := {"push": "power_push", "wall": "power_wall", "slow": "power_slow"}
 const DIRECTIONS := {"left": Vector2.LEFT, "right": Vector2.RIGHT, "back": Vector2.UP}
 const TUTORIAL_COLOR := Color(0.45, 0.85, 1.0)
@@ -202,7 +202,7 @@ func select_first() -> void:
 			return
 
 
-## Elegir un poder (Q, E o R): queda activo hasta que se elige otro.
+## Elegir un poder (Q, E o F): queda activo hasta que se elige otro.
 func _arm(power: String) -> void:
 	if not power in unlocked:
 		return
@@ -428,7 +428,7 @@ func _count_power() -> void:
 	var now := Time.get_ticks_msec() / 1000.0
 	_recent_powers.append(now)
 	_recent_powers = _recent_powers.filter(func(t): return now - t < POWER_WINDOW)
-	if not "pet" in unlocked:
+	if not "pet" in unlocked or dog.is_scared():
 		return
 	if _recent_powers.size() >= SCARED_AT:
 		dog.scare()
@@ -604,14 +604,14 @@ const ALWAYS := ["bone", "lamp", "umbrella", "pigeons"]
 const TUTORIAL := {
 	"push": ["Q", "¡Empujalo!"],
 	"wall": ["E", "¡Pesado! Usá Muro"],
-	"slow": ["R", "¡El Muro se recarga! Frenalo"],
+	"slow": ["F", "¡El Muro se recarga! Frenalo"],
 	"hold": ["CLIC", "Sostenelo: después queda quieto"],
 	"catch": ["CLIC", "Agarralo y tiralo lejos"],
 	"bridge": ["CLIC", "Uní los dos bordes"],
 	"light": ["CLIC", "Es tu linterna"],
 	"pet": ["CLIC", "¡Se asustó! Acaricialo"],
 	"cover": ["CLIC", "Clic: la tapás un rato"],
-	"cloud": ["CLIC", "Rompé las rojas"],
+	"cloud": ["CLIC", "Rompé las que le van a pegar"],
 	"bone": ["CLIC", "¡Llevaselo!"],
 	"lamp": ["CLIC", "Prendelo antes de que pase"],
 	"umbrella": ["CLIC", "Ponéselo al perrito"],
@@ -669,7 +669,7 @@ func _update_tutorial() -> void:
 			tutorial_power = ""
 			_tutorial_target = null
 		elif tutorial_power == "cloud" and _tutorial_target.dangerous_stone(dog) == null:
-			_end_tutorial()  # le pusieron el paraguas: ya no hay piedra roja, se enseña con la próxima
+			_end_tutorial()  # le pusieron el paraguas: ya no hay peligro, se enseña con la próxima
 		elif gone:
 			_end_tutorial()
 		elif tutorial_power == "light" and pointer_screen.distance_to(_tutorial_pointer) > 40.0:
@@ -829,11 +829,11 @@ func _draw_hint() -> void:
 	var anchor: Vector2 = _hint_target.global_position + Vector2(0, -45)
 	if _hint_target.has_method("visual_position"):
 		anchor = _hint_target.visual_position()
-	_draw_callout(anchor, _hint_text, "?!")
+	_draw_callout(anchor, _hint_text)
 
 
-## Cartelito con una línea que apunta a algo del mundo y una tecla arriba.
-func _draw_callout(anchor_world: Vector2, text: String, key: String, push_side := "") -> void:
+## Cartelito con una línea que apunta a algo del mundo y, si hay, una tecla arriba.
+func _draw_callout(anchor_world: Vector2, text: String, key := "", push_side := "") -> void:
 	var anchor := to_local(anchor_world)
 	var canvas := get_viewport().get_canvas_transform()
 	# que el cartel no se salga de la pantalla
@@ -855,6 +855,8 @@ func _draw_callout(anchor_world: Vector2, text: String, key: String, push_side :
 	draw_rect(rect, TUTORIAL_COLOR, false, 1.5)
 	for i in lines.size():
 		draw_string(font, rect.position + Vector2(8, 16 + 16 * i), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color.WHITE)
+	if key == "":
+		return
 	# la tecla se "aprieta" sola, para que se entienda sin leer
 	var pressed := fmod(Time.get_ticks_msec() / 1000.0, 0.8) < 0.25
 	var key_pos := box_center + Vector2(-15 if push_side != "" else 0, -12 + (3 if pressed else 0))

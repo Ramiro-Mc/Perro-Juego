@@ -24,20 +24,20 @@ La primera vez tarda unos segundos porque importa las imágenes.
   - Los poderes **se desbloquean de a uno**, con un cartel que frena el juego hasta que apretás su tecla: Empuje al empezar el parque, Muro en el último tramo del parque y Lento al empezar la perrera.
   - **Q · Empuje:** saca lo **liviano** (bicis, skates, pelotas, perreros, perros de las jaulas). Lo pesado no se mueve ("¡pesado! Muro (E)"). Solo alcanza lo que está dentro del **círculo**. Recarga de 0,8 segundos, y solo se gasta si pega.
   - **E · Muro:** una pared de ese lado durante 3,5 segundos (con W, un techito detrás del perrito). Lo que choca rebota, **también lo pesado** (carritos, perros bravos, guardias, autos y carros del fondo), y la camioneta choca y retrocede. Recarga de 5 segundos.
-  - **R · Lento:** todo lo que viene de ese lado va al 30% durante 4 segundos. No saca nada: mantiene a raya a un pesado mientras se recarga el Muro (en ese momento la amenaza muestra la R). Recarga de 8 segundos.
+  - **F · Lento:** todo lo que viene de ese lado va al 30% durante 4 segundos. No saca nada: mantiene a raya a un pesado mientras se recarga el Muro (en ese momento la amenaza muestra la F). Recarga de 8 segundos.
   - Sobre cada amenaza se ve la tecla de dirección (y antes la del poder, si hay que cambiarlo), y se ponen doradas en el último instante.
-  - **F:** vuelve al último punto de control en cualquier momento (cuenta como una vuelta a banderita).
+  - **R:** vuelve al último punto de control en cualquier momento (cuenta como una vuelta a banderita).
 - **Mano derecha (mouse):**
   - **Frenar juegos** (nivel 1): clic sostenido sobre la hamaca, el subibaja o la calesita. Funciona a cuerda: cada segundo que lo sostenés son 2,5 segundos quieto después de soltarlo (máximo 6). El reloj de arriba muestra cuánto queda.
   - **Palomas** (todos los niveles): se espantan pasando el mouse rápido por encima. Si no, el perrito se frena a olerlas.
-  - **Faroles** (nivel 2): un clic los prende 6 segundos. Si el perrito pasa por uno apagado, se asusta.
+  - **Faroles** (nivel 2): un clic los prende 6 segundos; después se apagan, se recargan 2,5 segundos y se pueden volver a prender las veces que haga falta. La lucecita del foco avisa: verde = listo, roja con anillo = recargando. Si el perrito pasa por uno apagado, se asusta.
   - **Reflectores** (nivel 3): un clic los tapa 3 segundos. Hay más de uno a la vez.
   - **Paraguas** (nivel 4): mientras graniza aparece uno; se arrastra al perrito, aguanta 3 golpes y se rompe. Al rato aparece otro.
   - **Tirar cosas**: lo que cae se puede tirar contra una amenaza (también las pesadas y la camioneta). El tiro se acomoda solo hacia la amenaza de ese lado.
   - **Atrapar** (nivel 1): las piñas, ramas, macetas y baldes avisan con una sombra que crece. Clic sostenido sobre el objeto y arrastralo lejos del perrito: cuando ya está lejos se suelta solo y sale volando (así la mano queda libre enseguida). Si lo soltás cerca del perrito, vuelve a caer.
   - **Puentes** (nivel 2): en los pozos de obra, mantené el clic en un borde y soltá en el otro para tender una tabla. La enseñanza marca los dos bordes y muestra una mano haciendo el gesto.
   - **Linterna** (nivel 2): la ciudad está a oscuras; el cursor ilumina un poquito.
-  - **Acariciar** (nivel 2): si truena o si usás muchos poderes seguidos (con 3 seguidos se pone nervioso y aparece "?!"; con 5 se asusta), el perrito se asusta y corre más rápido. La primera vez que pasa, un cartelito explica por qué, y el nivel 2 lo avisa al empezar. Pasale el mouse por encima de un lado al otro para calmarlo.
+  - **Acariciar** (nivel 2): si truena o si usás muchos poderes seguidos (con 3 seguidos se pone nervioso y aparece "?!"; con 5 se asusta), el perrito se asusta: retrocede un poco y se queda quieto temblando hasta que lo acaricies (o hasta 6 segundos). La primera vez que pasa, un cartelito explica por qué, y el nivel 2 lo avisa al empezar. Pasale el mouse por encima de un lado al otro para calmarlo.
   - **Granizo** (nivel 4): las piedras caen lento en toda la pantalla, cada una con su sombra en el piso. Hacé clic en las que le van a pegar al perrito para deshacerlas; las demás dejalas pasar.
 - **La regla especial de cada nivel:**
   1. **El parque: la plaza.** Hamacas, sube y baja y calesita se mueven con ritmo fijo y no se pueden empujar. Una franja en el piso se pone roja donde golpean. Agarralos con el mouse (clic sostenido) para frenarlos mientras pasa el perrito. Cada uno pide algo distinto: la primera hamaca sola para aprender, **dos sube y baja seguidos** (soltar uno y agarrar el otro), la **calesita con envión** (si la soltás enseguida sale más rápido y abre los brazos un rato), una **hamaca con una bici que llega de atrás** mientras la frenás y un **sube y baja rápido** al final.

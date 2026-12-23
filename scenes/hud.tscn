@@ -1,6 +1,7 @@
 [gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/hud.gd" id="1_hud"]
+[ext_resource type="Script" path="res://scripts/bone_row.gd" id="2_bones"]
 
 [sub_resource type="GDScript" id="GDScript_rewind"]
 script/source = "extends Control
@@ -22,8 +23,9 @@ uniform vec2 screen_size = vec2(640.0, 360.0);
 uniform float light_radius = 75.0;
 uniform float dog_radius = 38.0;
 uniform float darkness = 0.93;
-// faroles: x, y (pantalla) y radio
-uniform vec3 lamps[8];
+// faroles: x, y del foco (pantalla), medio ancho de la luz en el piso y brillo
+uniform vec4 lamps[8];
+uniform float lamp_height = 170.0;
 uniform int lamp_count = 0;
 void fragment() {
 	vec2 p = SCREEN_UV * screen_size;
@@ -31,7 +33,13 @@ void fragment() {
 	float l2 = smoothstep(dog_radius, dog_radius * 0.4, distance(p, dog_pos)) * 0.6;
 	float light = max(l1, l2);
 	for (int i = 0; i < lamp_count; i++) {
-		light = max(light, 0.9 * smoothstep(lamps[i].z, lamps[i].z * 0.3, distance(p, lamps[i].xy)));
+		// cono desde el foco hasta el piso, más un halo alrededor del foco
+		vec2 d = p - lamps[i].xy;
+		float down = d.y / lamp_height;
+		float half_width = lamps[i].z * mix(0.12, 1.0, clamp(down, 0.0, 1.0));
+		float cone = smoothstep(half_width, half_width * 0.6, abs(d.x)) * smoothstep(-0.02, 0.06, down) * smoothstep(1.4, 1.05, down);
+		float halo = smoothstep(lamp_height * 0.3, 0.0, length(d));
+		light = max(light, 0.92 * lamps[i].w * max(cone, halo));
 	}
 	COLOR = vec4(0.008, 0.008, 0.025, darkness * (1.0 - light));
 }
@@ -39,22 +47,6 @@ void fragment() {
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_dark"]
 shader = SubResource("Shader_dark")
-
-[sub_resource type="GDScript" id="GDScript_bones"]
-script/source = "extends Control
-## Los 3 huesitos del nivel: en el aire, al límite, sin milagros grandes.
-var earned := [false, false, false]
-var clean_pending := true
-func _draw():
-	for i in 3:
-		var c := Vector2(12 + i * 26, 10)
-		var col := Color(1, 0.85, 0.35) if earned[i] else Color(1, 1, 1, 0.25)
-		if i == 2 and not earned[i] and clean_pending:
-			col = Color(1, 0.85, 0.35, 0.45)
-		draw_rect(Rect2(c + Vector2(-7, -2), Vector2(14, 4)), col)
-		for p in [Vector2(-8, -3), Vector2(-8, 3), Vector2(8, -3), Vector2(8, 3)]:
-			draw_circle(c + p, 3.0, col)
-"
 
 [node name="HUD" type="CanvasLayer"]
 process_mode = 3
@@ -91,20 +83,6 @@ theme_override_font_sizes/font_size = 12
 text = "Nivel"
 horizontal_alignment = 2
 
-[node name="HelpLabel" type="Label" parent="."]
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 8.0
-offset_top = -18.0
-offset_right = 540.0
-offset_bottom = -4.0
-grow_vertical = 0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 3
-theme_override_font_sizes/font_size = 9
-text = "Esc: pausa   ·   F: último checkpoint"
-
 [node name="Message" type="Label" parent="."]
 anchors_preset = 15
 anchor_right = 1.0
@@ -138,4 +116,4 @@ offset_top = 24.0
 offset_right = -8.0
 offset_bottom = 44.0
 mouse_filter = 2
-script = SubResource("GDScript_bones")
+script = ExtResource("2_bones")

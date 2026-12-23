@@ -1,7 +1,14 @@
-[gd_scene load_steps=36 format=3]
+[gd_scene load_steps=43 format=3]
 
 [ext_resource type="Script" path="res://scripts/menu.gd" id="menu"]
-[ext_resource type="Texture2D" path="res://art/perro_quieto.png" id="dog"]
+[ext_resource type="Texture2D" path="res://art/perro_caminar_01.png" id="perro1"]
+[ext_resource type="Texture2D" path="res://art/perro_caminar_02.png" id="perro2"]
+[ext_resource type="Texture2D" path="res://art/perro_caminar_03.png" id="perro3"]
+[ext_resource type="Texture2D" path="res://art/perro_caminar_04.png" id="perro4"]
+[ext_resource type="Texture2D" path="res://art/perro_caminar_05.png" id="perro5"]
+[ext_resource type="Texture2D" path="res://art/perro_caminar_06.png" id="perro6"]
+[ext_resource type="Texture2D" path="res://art/perro_caminar_07.png" id="perro7"]
+[ext_resource type="Texture2D" path="res://art/perro_caminar_08.png" id="perro8"]
 [ext_resource type="Script" path="res://scripts/sketch_frames.gd" id="sketch"]
 [ext_resource type="Script" path="res://scripts/sign_button.gd" id="sign"]
 [ext_resource type="Texture2D" path="res://art/ui/titulo/titulo_0.png" id="t0"]
@@ -161,9 +168,11 @@ offset_top = 582.0
 offset_right = 1210.0
 offset_bottom = 872.0
 mouse_filter = 2
-texture = ExtResource("dog")
+texture = ExtResource("perro1")
 expand_mode = 1
 stretch_mode = 5
+script = ExtResource("sketch")
+frames = Array[Texture2D]([ExtResource("perro1"), ExtResource("perro2"), ExtResource("perro3"), ExtResource("perro4"), ExtResource("perro5"), ExtResource("perro6"), ExtResource("perro7"), ExtResource("perro8")])
 
 [node name="Titulo" type="TextureRect" parent="Diorama"]
 offset_left = 940.0

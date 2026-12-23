@@ -10,6 +10,7 @@ const DIORAMA_SIZE := Vector2(1920, 1080)
 
 
 func _ready() -> void:
+	GameManager.play_ambience("parque")
 	credits.visible = false
 	$Diorama/CartelJugar.pressed.connect(GameManager.start_game)
 	$Diorama/CartelNiveles.pressed.connect(GameManager.go_to_level_select)

@@ -62,6 +62,8 @@ var run_returns := 0  # veces que volvió a una banderita
 var run_saves := 0  # empujones en el último instante (tecla dorada)
 
 var _music: AudioStreamPlayer
+var _ambience: AudioStreamPlayer
+var _ambience_name := ""
 ## Volumen de 0 a 1, por separado para la música y los efectos (se guarda con el progreso).
 var music_volume := 0.8
 var sfx_volume := 0.8
@@ -73,6 +75,7 @@ func _ready() -> void:
 	_apply_volumes()
 	_setup_input()
 	_start_music()
+	get_tree().node_added.connect(_add_button_sounds)
 
 
 func start_game() -> void:
@@ -256,6 +259,37 @@ func _start_music() -> void:
 	add_child(_music)
 	_music.finished.connect(_music.play)  # loop
 	_music.play()
+
+
+## Sonido de fondo del lugar, en loop: res://audio/ambiente_<lugar>.ogg. Si ya suena ese, sigue de largo.
+func play_ambience(place: String) -> void:
+	if place == _ambience_name:
+		return
+	_ambience_name = place
+	if _ambience:
+		var old := _ambience
+		_ambience = null
+		var fade_out := create_tween()
+		fade_out.tween_property(old, "volume_db", -50.0, 0.8)
+		fade_out.tween_callback(old.queue_free)
+	var stream := _load_audio("ambiente_" + place)
+	if stream == null:
+		return
+	_ambience = AudioStreamPlayer.new()
+	_ambience.stream = stream
+	_ambience.volume_db = -40.0
+	_ambience.bus = "Efectos"
+	add_child(_ambience)
+	_ambience.finished.connect(_ambience.play)  # loop
+	_ambience.play()
+	create_tween().tween_property(_ambience, "volume_db", -12.0, 0.8)
+
+
+## Todos los botones del juego suenan igual, sin tener que conectarlos uno por uno.
+func _add_button_sounds(node: Node) -> void:
+	if node is Button and not node.pressed.is_connected(play_sound.bind("ui_click")):
+		node.pressed.connect(play_sound.bind("ui_click"))
+		node.mouse_entered.connect(func(): if not node.disabled: play_sound("ui_hover"))
 
 
 ## Dos buses de audio (además de Master): "Musica" y "Efectos", para tener volúmenes separados.

@@ -71,6 +71,7 @@ var _pause: PauseMenu = null
 
 
 func _ready() -> void:
+	GameManager.play_ambience($Background.scenery)
 	dog.goal_x = goal.position.x + goal.sleep_offset
 	dog.sniff_enabled = random_sniff
 	# La primera vez, el texto del inicio queda hasta que aprietan algo, y el perrito duerme mientras tanto.

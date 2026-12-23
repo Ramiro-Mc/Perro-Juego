@@ -5,6 +5,7 @@ extends Control
 
 
 func _ready() -> void:
+	GameManager.play_ambience("parque")
 	var background := ColorRect.new()
 	background.color = Color(0.25, 0.35, 0.55)
 	background.set_anchors_preset(Control.PRESET_FULL_RECT)

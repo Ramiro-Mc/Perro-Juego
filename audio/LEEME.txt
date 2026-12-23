@@ -58,3 +58,15 @@ pigeons_fly      las palomas salen volando
 umbrella_hit     una piedra pega en el paraguas
 umbrella_break   se rompe el paraguas
 (whoosh ya no se usa)
+
+Interfaz (suenan solos en todos los botones):
+ui_hover         el mouse pasa por un botón
+ui_click         se aprieta un botón
+
+Ambiente (en loop, cambia solo según el lugar):
+ambiente_parque  menú, elegir nivel y nivel 1
+ambiente_ciudad  nivel 2 (noche con tormenta)
+ambiente_perrera nivel 3
+ambiente_barrio  nivel 4
+
+El perrito va sin sonidos: dejá sin archivo los que empiezan con dog_ y big_bark.

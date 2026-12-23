@@ -50,7 +50,7 @@ Los textos están en `scripts/story.gd` y se pueden editar libremente. Mientras 
   1. Cámara lenta.
   2. **Rebobinado:** el perrito, las amenazas, lo que cayó y el granizo vuelven 5 segundos para atrás.
   3. Se sigue jugando desde ahí (no se repite el nivel).
-- **Recargas:** no hay barra de fe. Cada poder tiene su recarga, y el empujón solo la gasta si pega (al vacío, el círculo titila en rojo).
+- **Recargas:** no hay barra de fe. Cada poder tiene su recarga, y la del empujón vuelve al instante si pega; si erra, la gasta (al vacío, además, el círculo titila en rojo).
 - **Teclas en pantalla:** cuando hay que reaccionar, aparece la tecla (o el mouse) sobre la amenaza. La tecla se pone **dorada** en el último instante. Al lado va una flechita con la dirección del empujón (y la flecha del teclado, que también sirve). La primera vez de cada poder, el tutorial (celeste) muestra la tecla apretándose sola. El nivel 1 presenta los poderes de a uno: izquierda, derecha, fondo, frenar juego, atrapar.
 - **Se juega a dos manos.** Con la mano del teclado:
   - Empujar (A / D / W).

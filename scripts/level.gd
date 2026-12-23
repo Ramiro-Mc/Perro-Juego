@@ -44,8 +44,19 @@ extends Node2D
 @onready var hud = $HUD
 
 var _finished := false
-## true cuando el perrito llegó a la meta (ahí se prende la luz en los niveles oscuros).
-var _arrived := false
+## Final del nivel: la cámara se acerca al perrito y lo deja en el centro de la mitad izquierda; el menú va a la derecha.
+## Cuánto dura el acercamiento (segundos). Empieza cuando se acuesta, así se ve la animación de cerca.
+const END_ZOOM_TIME := 1.6
+## Pausa entre que se durmió y aparece el menú.
+const END_MENU_DELAY := 0.5
+## Pedazo del nivel que entra en la mitad izquierda (ancho x alto): el perrito y la meta. Más chico = más cerca.
+const END_VIEW := Vector2(115, 130)
+## A qué altura de la pantalla queda el piso (0 = arriba, 1 = abajo).
+const END_GROUND := 0.72
+## Cuánto va del acercamiento: -1 = todavía no llegó, 1 = terminado.
+var _end_zoom := -1.0
+var _end_from_zoom := 1.0
+var _end_from_screen := Vector2.ZERO  # dónde estaba el perrito en la pantalla al empezar
 ## Para rebobinar: cada pocos frames se guarda una "foto" de todo lo que se mueve en el nivel.
 var _history: Array = []  # [{nodo: {propiedad: valor}}]
 var _record_tick := 0
@@ -160,7 +171,12 @@ func _restore(frame: Dictionary) -> void:
 
 
 func _process(_delta: float) -> void:
-	_update_camera()
+	if _end_zoom < 0.0 and dog.state in [dog.State.GOING_TO_SLEEP, dog.State.ASLEEP_AT_GOAL]:
+		_start_end_zoom()
+	if _end_zoom >= 0.0:
+		_update_end_zoom(_delta)
+	else:
+		_update_camera()
 	hud.set_power_state(god.cooldowns, god.cooldown_max())
 	_check_unlocks()
 	if storm and not _waiting_intro:
@@ -169,7 +185,7 @@ func _process(_delta: float) -> void:
 		var canvas := get_viewport().get_canvas_transform()
 		# Después del rayo se ve todo un instante y la oscuridad vuelve de a poco.
 		var lit := clampf(_lightning * 1.6, 0.0, 1.0)
-		hud.set_darkness(not _arrived, god.pointer_screen, canvas * (dog.global_position + Vector2(0, -25)), darkness_amount * (1.0 - lit), light_radius, _lamp_spots(canvas), STREET_LAMP.HEIGHT * canvas.get_scale().y)
+		hud.set_darkness(_end_zoom < 1.0, god.pointer_screen, canvas * (dog.global_position + Vector2(0, -25)), darkness_amount * (1.0 - lit) * (1.0 - _end_ease()), light_radius, _lamp_spots(canvas), STREET_LAMP.HEIGHT * canvas.get_scale().y)
 
 
 ## Los poderes con los que arranca: los del nivel, más los que se desbloquean acá si el cartel ya se vio
@@ -252,6 +268,39 @@ func _update_camera() -> void:
 	for checkpoint in get_tree().get_nodes_in_group("checkpoints"):
 		marks.append([inverse_lerp(start_x, dog.goal_x, checkpoint.position.x), checkpoint.taken])
 	hud.set_progress(inverse_lerp(start_x, dog.goal_x, dog.position.x), marks)
+
+
+## El perrito llegó y se está acostando: ya no hay nada que hacer, la cámara se acerca y se va la interfaz.
+func _start_end_zoom() -> void:
+	_end_zoom = 0.0
+	if god.tutorial_power != "":
+		god._end_tutorial()  # si no, sin poderes quedaría en cámara lenta
+	god.enabled = false
+	Engine.time_scale = 1.0
+	hud.fade_out(END_ZOOM_TIME * 0.4)
+	create_tween().tween_property(god, "modulate:a", 0.0, END_ZOOM_TIME * 0.2)  # carteles y efectos que hayan quedado
+	goal.member_name = ""  # el menú taparía el cartelito por la mitad
+	camera.offset = Vector2.ZERO
+	_end_from_zoom = camera.zoom.x
+	_end_from_screen = get_viewport().get_canvas_transform() * dog.global_position
+	camera.position_smoothing_enabled = false
+
+
+## 0 a 1, arrancando y frenando suave.
+func _end_ease() -> float:
+	return smoothstep(0.0, 1.0, _end_zoom)
+
+
+## Se calcula con el tamaño real de la vista: sirve para cualquier forma de pantalla, aunque cambie en el momento.
+func _update_end_zoom(delta: float) -> void:
+	_end_zoom = minf(1.0, _end_zoom + delta / END_ZOOM_TIME)
+	var t := _end_ease()
+	var view := get_viewport().get_visible_rect().size
+	var close := minf(view.x * 0.5 / END_VIEW.x, view.y / END_VIEW.y)
+	var zoom := lerpf(_end_from_zoom, close, t)
+	var on_screen := _end_from_screen.lerp(Vector2(view.x * 0.25, view.y * END_GROUND), t)
+	camera.zoom = Vector2.ONE * zoom
+	camera.global_position = dog.global_position - (on_screen - view * 0.5) / zoom
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -396,16 +445,14 @@ func _on_dog_asleep() -> void:
 	if _finished:
 		return
 	_finished = true
-	_arrived = true
 	god.enabled = false
 	_update_bones()
 	var level := GameManager.current_level
 	var before := GameManager.bones_of(level)
 	var seconds := maxf(0.0, (Time.get_ticks_msec() - _start_msec) / 1000.0)
 	var improved := GameManager.finish_level(level, bones, seconds)
-	hud.show_message(goal.end_text, 1.5)
-	await get_tree().create_timer(1.5).timeout
-	# Pantalla final: huesitos, vueltas a banderitas, tiempo y salvadas al límite.
+	await get_tree().create_timer(END_MENU_DELAY).timeout
+	# Pantalla final (mitad derecha): huesitos, vueltas a banderitas, tiempo y salvadas al límite.
 	var end := LevelEnd.new()
 	add_child(end)
 	end.setup(level_name, goal.end_text, bones, before, seconds, GameManager.run_returns, GameManager.run_saves, improved,

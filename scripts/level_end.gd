@@ -1,7 +1,11 @@
 class_name LevelEnd
 extends CanvasLayer
 ## Pantalla final de cada nivel: huesitos, vueltas a banderitas, tiempo y salvadas al límite,
-## con botones para seguir, repetir o volver al menú. La agrega level.gd cuando el perrito llega.
+## con botones para seguir, repetir o volver al menú. La agrega level.gd cuando el perrito se durmió.
+## Ocupa la mitad derecha: en la izquierda queda el perrito durmiendo, de cerca (el zoom lo hace level.gd).
+
+## Cuánto se corre el menú al entrar.
+const SLIDE := 60.0
 
 var _first_button: Button
 
@@ -9,13 +13,18 @@ var _first_button: Button
 func setup(level_name: String, end_text: String, bones_now: Array, bones_before: Array, seconds: float, returns: int, saves: int, improved: Dictionary, is_last: bool) -> void:
 	layer = 20
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	var shade := ColorRect.new()
-	shade.color = Color(0, 0, 0, 0.55)
-	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(shade)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.anchor_left = 0.5
 	add_child(center)
+	# entra desde la derecha
+	center.modulate.a = 0.0
+	center.offset_left = SLIDE
+	center.offset_right = SLIDE
+	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_property(center, "modulate:a", 1.0, 0.3)
+	tween.tween_property(center, "offset_left", 0.0, 0.4)
+	tween.tween_property(center, "offset_right", 0.0, 0.4)
 	var panel := PanelContainer.new()
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.1, 0.12, 0.18, 1.0)

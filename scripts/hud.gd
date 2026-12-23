@@ -64,6 +64,14 @@ func show_message(text: String, seconds: float) -> void:
 	_message_timer = seconds
 
 
+## Final del nivel: se va toda la interfaz, para que quede el perrito y después el menú.
+func fade_out(seconds: float) -> void:
+	var tween := create_tween().set_parallel()
+	for item in [powers_box, level_label, bones_box, message, _progress]:
+		if item:
+			tween.tween_property(item, "modulate:a", 0.0, seconds)
+
+
 var _intro_prompt: Label
 
 

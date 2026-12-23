@@ -6,7 +6,7 @@ extends Area2D
 ##   perro_quieto.png                      quieto
 ##   perro_caminar_01.png ... _08.png      caminando
 ##   perro_dormido_01.png ...              durmiendo (loop)
-##   perro_despertar_01.png ...            despertándose (una vez)
+##   perro_despertar_01.png ...            despertándose (una vez; si no está, usa dormirse al revés)
 ##   perro_dormirse_01.png ...             acostándose a dormir (una vez)
 ##   perro_sentado_01.png ...              sentado esperando (cuando el dios lo hace sentar)
 ##   perro_uy_01.png ...                   cuando se lastima
@@ -36,7 +36,7 @@ enum State { SLEEPING, WAKING, WALKING, STOPPED, SNIFFING, DEAD, GOING_TO_SLEEP,
 ## Si nadie lo calma, se le pasa solo después de estos segundos (en total, contando el retroceso).
 @export var scared_max_time := 6.0
 @export var animation_fps := 10.0
-## Velocidad de la caminata (la del dibujo original: 6 dibujos por segundo). Si apura el paso, se acelera sola.
+## Velocidad de la caminata y de acostarse (la del dibujo original: 6 dibujos por segundo). Si apura el paso, se acelera sola.
 @export var walk_fps := 6.0
 
 var state := State.SLEEPING
@@ -317,11 +317,20 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
-## Empieza un estado que dura lo que dure su animación (o wake_duration si no hay dibujo).
+## Empieza un estado que dura lo que dure su animación (o wake_duration si no hay dibujos).
 func _start_timed(new_state: State, anim: String) -> void:
 	state = new_state
-	var count: int = _frames_info.get(anim, 0)
-	_timer = count / animation_fps if count > 1 else wake_duration
+	_timer = wake_duration
+	if _frames_info.get(anim, 0) > 1:
+		_timer = _anim_units(sprite.sprite_frames, anim) / sprite.sprite_frames.get_animation_speed(anim)
+
+
+## Suma de lo que dura cada dibujo de una animación (1 = un cuadro normal).
+func _anim_units(frames: SpriteFrames, anim: String) -> float:
+	var total := 0.0
+	for i in frames.get_frame_count(anim):
+		total += frames.get_frame_duration(anim, i)
+	return total
 
 
 func _check_danger() -> void:
@@ -366,6 +375,8 @@ func _update_animation() -> void:
 		State.SLEEPING, State.ASLEEP_AT_GOAL:
 			if _frames_info.get("dormido", 0) == 0:
 				squash = 0.75 + 0.03 * sin(_anim_time * 2.0)  # respira
+			elif _frames_info["dormido"] == 1:
+				squash = 1.0 + 0.03 * sin(_anim_time * 2.0)  # con un solo dibujo, respira por código
 		State.WAKING:
 			if _frames_info.get("despertar", 0) == 0:
 				squash = lerpf(0.75, 1.0, progress)
@@ -403,14 +414,25 @@ func _build_animations() -> void:
 	}
 	for anim in sources:
 		var textures := _load_frames(sources[anim][0])
+		var reversed := false
+		if anim == "despertar" and textures.is_empty():
+			# Se levanta con los dibujos de acostarse al revés. El primero (oliendo) no va: termina parado.
+			textures = _load_frames("perro_dormirse").slice(1)
+			textures.reverse()
+			reversed = true
 		_frames_info[anim] = textures.size()
 		if textures.is_empty():
 			textures = idle_textures
 		frames.add_animation(anim)
-		frames.set_animation_speed(anim, walk_fps if anim == "walk" else animation_fps)
+		frames.set_animation_speed(anim, walk_fps if anim in ["walk", "dormirse"] else animation_fps)
 		frames.set_animation_loop(anim, sources[anim][1])
-		for texture in textures:
-			frames.add_frame(anim, texture)
+		for i in textures.size():
+			# Al acostarse, el último dibujo (ya echado) se queda el doble, como en el original.
+			var held: bool = textures.size() > 1 and ((anim == "dormirse" and i == textures.size() - 1) or (reversed and i == 0))
+			frames.add_frame(anim, textures[i], 2.0 if held else 1.0)
+		if reversed and textures.size() > 1:
+			# Despertarse tarda siempre wake_duration, para no cambiar el ritmo del nivel.
+			frames.set_animation_speed(anim, _anim_units(frames, anim) / wake_duration)
 	sprite.sprite_frames = frames
 	if not idle_textures.is_empty():
 		# El origen del perrito está en sus patas: subimos el dibujo para que apoye en el piso.

@@ -21,7 +21,8 @@ extends Node2D
 ##   mover el mouse encima del perrito    acariciarlo cuando está asustado ("pet")
 ##   clic en las piedras de granizo        deshacerlas ("cloud")
 ##
-## Cada poder de teclado tiene su recarga. El empujón solo la gasta si pega.
+## Cada poder de teclado tiene su recarga. La del Empuje vuelve al instante si empujó algo; errar la gasta
+## (push_refund = false vuelve a la regla anterior: la gasta el que pega y errar es gratis).
 
 signal hand_hit  ## la Mano empujó algo (para el temblorcito de cámara)
 
@@ -36,6 +37,8 @@ const SLOW_COLOR := Color(0.5, 0.75, 1.0)
 ## Distancia al perrito dentro de la cual la Mano divina alcanza a una amenaza.
 @export var reach := 200.0
 @export var push_cooldown := 0.8
+## true: empujar algo devuelve la recarga y errar la gasta. false: al revés (la regla anterior).
+@export var push_refund := true
 @export var wall_cooldown := 5.0
 ## Cuánto dura el muro (segundos de juego).
 @export var wall_time := 3.5
@@ -305,8 +308,7 @@ func unlocked_sides() -> Array:
 func _push(side: String) -> void:
 	var target := _closest_threat(side, false)
 	if target and target.in_reach(dog.global_position, reach):
-		# Solo un empujón que pega gasta la recarga: apretar al vacío no castiga.
-		cooldowns["push"] = push_cooldown
+		cooldowns["push"] = 0.0 if push_refund else push_cooldown  # acertar devuelve la recarga
 		_count_power()
 		_learn("push")
 		_effects.append({"pos": target.visual_position(), "age": 0.0, "ok": true})
@@ -316,6 +318,10 @@ func _push(side: String) -> void:
 		hand_hit.emit()
 		_hitstop()
 		return
+	# Errar (al vacío o contra algo pesado) gasta la recarga. En las enseñanzas no: el tiempo va muy lento
+	# y la recarga duraría varios segundos reales.
+	if push_refund and tutorial_power == "":
+		cooldowns["push"] = push_cooldown
 	var heavy := _closest_threat(side, true)
 	var offsets := {"left": Vector2(-60, -20), "right": Vector2(60, -20), "back": Vector2(0, -50)}
 	if heavy and heavy.in_reach(dog.global_position, reach):

@@ -335,6 +335,44 @@ expand_mode = 1
 script = ExtResource("sketch")
 frames = Array[Texture2D]([ExtResource("creditos0"), ExtResource("creditos1"), ExtResource("creditos2")])
 
+[node name="NotaDificultad" type="Button" parent="Diorama"]
+offset_left = 1640.0
+offset_top = 836.0
+offset_right = 1880.0
+offset_bottom = 946.0
+pivot_offset = Vector2(120, 4)
+script = ExtResource("sign")
+
+[node name="Contenido" type="Control" parent="Diorama/NotaDificultad"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Madera" type="Panel" parent="Diorama/NotaDificultad/Contenido"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+rotation = -0.034907
+pivot_offset = Vector2(120.0, 55.0)
+mouse_filter = 2
+theme_override_styles/panel = SubResource("st_nota")
+
+[node name="Palabra" type="Label" parent="Diorama/NotaDificultad/Contenido"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+rotation = -0.034907
+pivot_offset = Vector2(120.0, 55.0)
+theme_override_font_sizes/font_size = 32
+text = "Dificultad:
+Normal"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="CreditosPanel" type="ColorRect" parent="Diorama"]
 offset_left = 0.0
 offset_top = 0.0

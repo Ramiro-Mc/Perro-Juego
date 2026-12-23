@@ -12,6 +12,15 @@ const LEVELS := [
 ]
 ## Nombres para la pantalla de elegir nivel (los mismos que level_name de cada escena).
 const LEVEL_NAMES := ["El parque", "La ciudad", "La perrera", "El barrio"]
+## Dificultades. Los niveles de cada una están en scenes/levels/ (Normal) o en su subcarpeta.
+## Muy difícil se abre al terminar los 4 niveles; Límite, al juntar los 12 huesitos (ver difficulty_unlocked).
+enum Difficulty { NORMAL, VERY_HARD, LIMIT }
+const DIFFICULTIES := [
+	{"name": "Normal", "folder": "", "text": "La aventura del perrito.", "unlock": ""},
+	{"name": "Muy difícil", "folder": "muy_dificil/", "text": "Muchas más cosas a la vez.", "unlock": "Terminá el juego"},
+	{"name": "Límite", "folder": "limite/", "text": "Lo más difícil que se puede pasar.", "unlock": "Juntá los 12 huesitos\nen una misma dificultad"},
+]
+const DIFFICULTY_SCENE := "res://scenes/difficulty_select.tscn"
 const MENU_SCENE := "res://scenes/menu.tscn"
 const LEVEL_SELECT_SCENE := "res://scenes/level_select.tscn"
 ## Progreso guardado: huesitos, niveles terminados, mejores marcas y controles elegidos.
@@ -39,6 +48,10 @@ const SEQUENCE := [
 const BONES_PER_LEVEL := 3
 const AUDIO_FOLDER := "res://audio/"
 
+## Dificultad elegida. Cada una guarda sus propios huesitos, niveles terminados y marcas:
+## bones, completed y best son siempre los de la elegida.
+var difficulty: int = Difficulty.NORMAL
+var _progress: Array = []  # por dificultad: {"bones": {}, "completed": [], "best": {}}
 var current_level := 0
 var current_slides := ""
 var _step := -1
@@ -110,7 +123,7 @@ func load_level(index: int) -> void:
 	current_level = index
 	retry = false
 	_reset_run()
-	get_tree().change_scene_to_file(LEVELS[index])
+	get_tree().change_scene_to_file(level_path(index))
 
 
 ## Desde la pantalla de elegir nivel: juega ese nivel y después sigue la historia desde ahí.
@@ -125,6 +138,42 @@ func replay_level() -> void:
 	load_level(current_level)
 
 
+## Escena del nivel en la dificultad elegida.
+func level_path(index: int) -> String:
+	return LEVELS[index].replace("levels/", "levels/" + DIFFICULTIES[difficulty]["folder"])
+
+
+func set_difficulty(value: int) -> void:
+	if not difficulty_unlocked(value):
+		return
+	_use_difficulty(value)
+	save_progress()
+
+
+func _use_difficulty(value: int) -> void:
+	difficulty = value
+	bones = _progress[value]["bones"]
+	completed = _progress[value]["completed"]
+	best = _progress[value]["best"]
+
+
+## Cuenta lo logrado en cualquier dificultad: lo que se abrió no se vuelve a cerrar.
+func difficulty_unlocked(value: int) -> bool:
+	match value:
+		Difficulty.VERY_HARD:
+			return _progress.any(func(p): return p["completed"].size() >= LEVELS.size())
+		Difficulty.LIMIT:
+			return _progress.any(func(p): return _count_bones(p["bones"]) >= LEVELS.size() * BONES_PER_LEVEL)
+	return true
+
+
+func _count_bones(by_level: Dictionary) -> int:
+	var total := 0
+	for level in by_level:
+		total += by_level[level].count(true)
+	return total
+
+
 func is_unlocked(index: int) -> bool:
 	return index == 0 or completed.has(index - 1)
 
@@ -136,6 +185,7 @@ func _reset_run() -> void:
 
 ## El perrito llegó: guarda que el nivel está terminado y las mejores marcas. Devuelve qué marcas mejoró.
 func finish_level(level: int, earned_bones: Array, seconds: float) -> Dictionary:
+	var open_before := range(DIFFICULTIES.size()).filter(difficulty_unlocked)
 	save_bones(level, earned_bones)
 	if not completed.has(level):
 		completed.append(level)
@@ -148,35 +198,51 @@ func finish_level(level: int, earned_bones: Array, seconds: float) -> Dictionary
 		improved["returns"] = record.has("returns")
 		record["returns"] = run_returns
 	best[level] = record
+	# dificultades que se acaban de abrir (las muestra la pantalla final del nivel)
+	improved["difficulties"] = range(DIFFICULTIES.size()).filter(func(i): return difficulty_unlocked(i) and not open_before.has(i))
 	save_progress()
 	return improved
 
 
 func save_progress() -> void:
 	var cfg := ConfigFile.new()
-	for level in bones:
-		cfg.set_value("huesitos", str(level), bones[level])
-	cfg.set_value("progreso", "terminados", completed)
-	for level in best:
-		cfg.set_value("marcas", str(level), best[level])
+	for i in _progress.size():
+		var suffix := _section_suffix(i)
+		for level in _progress[i]["bones"]:
+			cfg.set_value("huesitos" + suffix, str(level), _progress[i]["bones"][level])
+		cfg.set_value("progreso" + suffix, "terminados", _progress[i]["completed"])
+		for level in _progress[i]["best"]:
+			cfg.set_value("marcas" + suffix, str(level), _progress[i]["best"][level])
+	cfg.set_value("opciones", "dificultad", difficulty)
 	cfg.set_value("opciones", "volumen_musica", music_volume)
 	cfg.set_value("opciones", "volumen_efectos", sfx_volume)
 	cfg.save(SAVE_PATH)
 
 
+## Normal usa las secciones de siempre (las partidas viejas siguen valiendo); las demás, "huesitos_1", etc.
+func _section_suffix(i: int) -> String:
+	return "" if i == Difficulty.NORMAL else "_%d" % i
+
+
 func load_progress() -> void:
+	_progress.clear()
+	for i in DIFFICULTIES.size():
+		_progress.append({"bones": {}, "completed": [], "best": {}})
+	_use_difficulty(Difficulty.NORMAL)
 	var cfg := ConfigFile.new()
 	if cfg.load(SAVE_PATH) != OK:
 		return
-	bones.clear()
-	if cfg.has_section("huesitos"):
-		for key in cfg.get_section_keys("huesitos"):
-			bones[int(key)] = cfg.get_value("huesitos", key)
-	completed = cfg.get_value("progreso", "terminados", [])
-	best.clear()
-	if cfg.has_section("marcas"):
-		for key in cfg.get_section_keys("marcas"):
-			best[int(key)] = cfg.get_value("marcas", key)
+	for i in _progress.size():
+		var suffix := _section_suffix(i)
+		if cfg.has_section("huesitos" + suffix):
+			for key in cfg.get_section_keys("huesitos" + suffix):
+				_progress[i]["bones"][int(key)] = cfg.get_value("huesitos" + suffix, key)
+		_progress[i]["completed"] = cfg.get_value("progreso" + suffix, "terminados", [])
+		if cfg.has_section("marcas" + suffix):
+			for key in cfg.get_section_keys("marcas" + suffix):
+				_progress[i]["best"][int(key)] = cfg.get_value("marcas" + suffix, key)
+	var chosen: int = clampi(cfg.get_value("opciones", "dificultad", Difficulty.NORMAL), 0, DIFFICULTIES.size() - 1)
+	_use_difficulty(chosen if difficulty_unlocked(chosen) else Difficulty.NORMAL)
 	music_volume = clampf(cfg.get_value("opciones", "volumen_musica", music_volume), 0.0, 1.0)
 	sfx_volume = clampf(cfg.get_value("opciones", "volumen_efectos", sfx_volume), 0.0, 1.0)
 
@@ -212,10 +278,11 @@ func bones_of(level: int) -> Array:
 
 
 func total_bones() -> int:
-	var total := 0
-	for level in bones:
-		total += bones[level].count(true)
-	return total
+	return _count_bones(bones)
+
+
+func go_to_difficulty_select() -> void:
+	get_tree().change_scene_to_file(DIFFICULTY_SCENE)
 
 
 func go_to_menu() -> void:

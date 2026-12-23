@@ -50,6 +50,10 @@ func setup(level_name: String, end_text: String, bones_now: Array, bones_before:
 	_stat(grid, "Tiempo", _format_time(seconds) + ("  ¡récord!" if improved.get("time", false) else ""))
 	_stat(grid, "Vueltas a banderitas", str(returns) + ("  ¡récord!" if improved.get("returns", false) else ""))
 	_stat(grid, "Salvadas al límite", str(saves))
+	for i in improved.get("difficulties", []):
+		var news := _label("¡Se abrió la dificultad %s!" % GameManager.DIFFICULTIES[i]["name"], 14)
+		news.add_theme_color_override("font_color", Color(1, 0.85, 0.35))
+		box.add_child(news)
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 8)
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER

@@ -97,7 +97,8 @@ func _ready() -> void:
 	_update_bones()
 	_update_camera()
 	camera.reset_smoothing()
-	hud.set_level_name("Nivel %d: %s" % [GameManager.current_level + 1, level_name])
+	hud.set_level_name("Nivel %d: %s%s" % [GameManager.current_level + 1, level_name,
+			"" if GameManager.difficulty == GameManager.Difficulty.NORMAL else " · " + GameManager.DIFFICULTIES[GameManager.difficulty]["name"]])
 	if _waiting_intro:
 		god.enabled = false
 		_intro_shown_msec = Time.get_ticks_msec()

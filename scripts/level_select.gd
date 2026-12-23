@@ -20,6 +20,7 @@ func _ready() -> void:
 	var title := _label("Elegí nivel", 28)
 	title.add_theme_constant_override("outline_size", 8)
 	column.add_child(title)
+	column.add_child(_label("Dificultad: " + GameManager.DIFFICULTIES[GameManager.difficulty]["name"], 14))
 	column.add_child(_label("Huesitos en total: %d de %d" % [GameManager.total_bones(), GameManager.LEVELS.size() * GameManager.BONES_PER_LEVEL], 12))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)

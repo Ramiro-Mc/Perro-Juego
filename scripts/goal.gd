@@ -4,6 +4,8 @@ extends Area2D
 
 signal reached
 
+const BENCH := preload("res://art/objetos/banco.png")
+
 @export var style := "banco"
 @export var member_name := ""
 @export var color := Color("c98a4b")
@@ -38,10 +40,7 @@ func _draw() -> void:
 			return
 	match style:
 		"banco":
-			draw_rect(Rect2(-40, -30, 80, 6), Color("8a5a35"))
-			draw_rect(Rect2(-40, -48, 80, 5), Color("8a5a35"))
-			draw_rect(Rect2(-36, -30, 5, 30), Color("5a3a22"))
-			draw_rect(Rect2(31, -30, 5, 30), Color("5a3a22"))
+			draw_texture_rect(BENCH, Rect2(-50, -55.5, 100, 56.5), false)
 		"caja":
 			draw_colored_polygon(PackedVector2Array([Vector2(-32, 0), Vector2(-32, -40), Vector2(32, -40), Vector2(32, 0)]), Color("c79a5f"))
 			draw_rect(Rect2(-28, -36, 56, 36), Color("7a5a35"))

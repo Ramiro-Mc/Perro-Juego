@@ -167,31 +167,16 @@ func _carousel_angle(t: float) -> float:
 func _draw() -> void:
 	if has_art():
 		return
-	var metal := Color("9fc3e6") if is_stopped() else Color("6f7d8c")
 	var t := _clock
 	match kind:
 		"hamaca":
 			_draw_swing(t)
 			_draw_ground_hint()
 		"subeybaja":
-			var down := _seesaw_down(t)
-			var angle := lerpf(-0.32, 0.32, down)
-			draw_colored_polygon(PackedVector2Array([Vector2(-8, 0), Vector2(8, 0), Vector2(0, -22)]), metal)
-			var dir := Vector2(cos(angle), sin(angle))
-			draw_line(Vector2(0, -22) - dir * 46.0, Vector2(0, -22) + dir * 46.0, Color("9fc3e6") if is_stopped() else Color("e0a030"), 6.0)
+			_draw_seesaw(t)
 			_draw_ground_hint()
 		"calesita":
-			var a := _carousel_angle(t)
-			draw_rect(Rect2(-36, -14, 72, 10), Color("d9534f"))
-			draw_line(Vector2(0, -4), Vector2(0, -60), metal, 4.0)
-			draw_colored_polygon(PackedVector2Array([Vector2(-40, -60), Vector2(0, -80), Vector2(40, -60)]), Color("f0c040"))
-			for i in 2:
-				var arm := a + i * PI
-				var depth := cos(arm)  # 1 = hacia la pantalla
-				var x := sin(arm) * 34.0
-				var col := Color("3b6ea5").lerp(Color("1b2e45"), 0.5 - depth * 0.5)
-				draw_line(Vector2(0, -40), Vector2(x, -40 + depth * 8.0), col, 3.0)
-				draw_rect(Rect2(Vector2(x - 7, -46 + depth * 8.0), Vector2(14, 12)), col)
+			_draw_carousel(t)
 			_draw_ground_hint()
 	if _held:
 		_draw_held_hand()
@@ -215,6 +200,53 @@ func _draw_swing(t: float) -> void:
 	for x in [-14.0, 16.0]:  # une cada soga con su gancho cuando se inclina
 		draw_line(Vector2(x, -4), Vector2(x, 12).rotated(angle), Color(0.09, 0.07, 0.06, 0.9), 4.0)
 	draw_texture(SWING_FRAME, Vector2(-190, -44), tint)
+	draw_set_transform(Vector2.ZERO)
+
+
+const SEESAW_BASE := preload("res://art/objetos/subeybaja_base.png")
+const SEESAW_PLANK := preload("res://art/objetos/subeybaja_tabla.png")
+const SEESAW_PIVOT := Vector2(0, -24)
+const SEESAW_ART_ANGLE := 0.334  # la tabla está dibujada inclinada: esto la deja horizontal
+
+func _draw_seesaw(t: float) -> void:
+	var angle := lerpf(-0.32, 0.32, _seesaw_down(t))
+	_draw_piece(SEESAW_BASE, SEESAW_PIVOT, Vector2(-51, 5))
+	_draw_piece(SEESAW_PLANK, SEESAW_PIVOT, Vector2(-201, -95), angle + SEESAW_ART_ANGLE)
+
+
+const CAROUSEL_BASE := preload("res://art/objetos/calesita_base.png")
+const CAROUSEL_ROOF := preload("res://art/objetos/calesita_techo.png")
+const CAROUSEL_ARM := preload("res://art/objetos/calesita_brazo.png")
+const CAROUSEL_SEATS := [preload("res://art/objetos/calesita_asiento_1.png"), preload("res://art/objetos/calesita_asiento_2.png")]
+
+## Los asientos pasan por detrás del palo (más oscuros) y por delante.
+func _draw_carousel(t: float) -> void:
+	_draw_carousel_seats(t, false)
+	_draw_piece(CAROUSEL_BASE, Vector2.ZERO, Vector2(-162, -222))
+	_draw_carousel_seats(t, true)
+	_draw_piece(CAROUSEL_ROOF, Vector2.ZERO, Vector2(-182, -362))
+
+
+func _draw_carousel_seats(t: float, front: bool) -> void:
+	var center := Vector2(0, -40)
+	for i in 2:
+		var turn := _carousel_angle(t) + i * PI
+		var depth := cos(turn)  # 1 = hacia la pantalla
+		if (depth >= 0.0) != front:
+			continue
+		var arm := Vector2(sin(turn) * 34.0, depth * 8.0)
+		var shade := Color.WHITE.darkened(0.2 - depth * 0.2)
+		_draw_piece(CAROUSEL_ARM, center, Vector2(0, -12), arm.angle(), arm.length() / (CAROUSEL_ARM.get_width() * ART_SCALE), shade)
+		_draw_piece(CAROUSEL_SEATS[i], center + arm, Vector2(-42, -41), 0.0, 1.0, shade)
+
+
+## Dibuja una pieza en la escala común. anchor: punto fijo en el juego; offset: esquina de la imagen
+## respecto de ese punto, en píxeles del dibujo. Azulada si está frenado.
+const ART_SCALE := 0.2375
+
+func _draw_piece(art: Texture2D, anchor: Vector2, offset: Vector2, angle := 0.0, stretch := 1.0, shade := Color.WHITE) -> void:
+	draw_set_transform(anchor, angle, Vector2(ART_SCALE * stretch, ART_SCALE))
+	draw_texture(art, offset, shade * (Color(0.75, 0.9, 1.25) if is_stopped() else Color.WHITE))
 	draw_set_transform(Vector2.ZERO)
 
 

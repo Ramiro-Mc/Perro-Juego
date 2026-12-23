@@ -7,6 +7,17 @@ extends Node2D
 
 signal reached
 
+const POLE := preload("res://art/objetos/banderita_palo.png")
+const CLOTH := [
+	preload("res://art/objetos/banderita_tela_1.png"),
+	preload("res://art/objetos/banderita_tela_2.png"),
+	preload("res://art/objetos/banderita_tela_3.png"),
+]
+const CLOTH_FPS := 6.0
+## Cuánto más abajo está la tela antes de que pase el perrito.
+const CLOTH_LOW := 28.0
+const ART_SCALE := 0.2375
+
 ## true cuando ya lo pasó (se guarda para rebobinar).
 var taken := false
 var _raise := 0.0  # 0 = bandera abajo, 1 = arriba
@@ -20,9 +31,9 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	queue_redraw()
 	if taken:
 		_raise = minf(1.0, _raise + delta * 2.0)
-		queue_redraw()
 		return
 	var dog := get_tree().get_first_node_in_group("dog")
 	if dog == null or not dog.is_walking() or dog.global_position.x < global_position.x:
@@ -51,9 +62,10 @@ func _draw() -> void:
 	for child in get_children():
 		if child is Sprite2D:
 			return
-	draw_line(Vector2(0, 0), Vector2(0, -46), Color("6b4b2a"), 3.0)
-	var top := lerpf(-14.0, -46.0, _raise)
-	var col := Color(1, 0.8, 0.25) if taken else Color(0.85, 0.85, 0.85)
-	draw_colored_polygon(PackedVector2Array([Vector2(1, top), Vector2(20, top + 6), Vector2(1, top + 12)]), col)
-	# huellita
-	draw_circle(Vector2(8, top + 6), 2.2, Color(0.4, 0.25, 0.15))
+	# La tela ondea siempre y sube por el palo cuando el perrito pasa.
+	var frame := int(Time.get_ticks_msec() / 1000.0 * CLOTH_FPS + global_position.x) % CLOTH.size()
+	var drop := lerpf(CLOTH_LOW, 0.0, _raise) / ART_SCALE
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * ART_SCALE)
+	draw_texture(CLOTH[frame], Vector2(9, -249 + drop), Color(0.82, 0.82, 0.86).lerp(Color.WHITE, _raise))
+	draw_texture(POLE, Vector2(-16, -255))
+	draw_set_transform(Vector2.ZERO)

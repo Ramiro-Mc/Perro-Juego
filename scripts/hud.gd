@@ -117,6 +117,11 @@ func set_darkness(active: bool, light_pos := Vector2.ZERO, dog_pos := Vector2.ZE
 		material.set_shader_parameter("lamps", spots)
 		material.set_shader_parameter("lamp_height", lamp_height)
 		material.set_shader_parameter("lamp_count", mini(lamps.size(), 8))
+		var background := get_tree().get_first_node_in_group("window_lights")
+		if background:
+			var rect: Rect2 = background.window_lights_rect()
+			material.set_shader_parameter("windows", background.window_lights)
+			material.set_shader_parameter("windows_rect", Vector4(rect.position.x, rect.position.y, rect.size.x, rect.size.y))
 		# con pantallas de otra forma (ultrawide, 4:3) la vista lógica no es siempre 640x360
 		material.set_shader_parameter("screen_size", get_viewport().get_visible_rect().size)
 

@@ -27,6 +27,12 @@ uniform float darkness = 0.93;
 uniform vec4 lamps[8];
 uniform float lamp_height = 170.0;
 uniform int lamp_count = 0;
+// ventanas prendidas del fondo: rojo = ventana, verde = resplandor. rect = x, y, ancho y alto en pantalla
+uniform sampler2D windows : repeat_enable, filter_linear, hint_default_black;
+uniform vec4 windows_rect = vec4(0.0, 0.0, 1.0, 1.0);
+uniform float window_light = 0.2;
+uniform float window_glow = 0.14;
+float grain(vec2 v) { return fract(sin(dot(v, vec2(12.9898, 78.233))) * 43758.5453); }
 void fragment() {
 	vec2 p = SCREEN_UV * screen_size;
 	float l1 = smoothstep(light_radius, light_radius * 0.55, distance(p, light_pos));
@@ -41,7 +47,14 @@ void fragment() {
 		float halo = smoothstep(lamp_height * 0.3, 0.0, length(d));
 		light = max(light, 0.92 * lamps[i].w * max(cone, halo));
 	}
-	COLOR = vec4(0.008, 0.008, 0.025, darkness * (1.0 - light));
+	vec2 w = (p - windows_rect.xy) / windows_rect.zw;
+	vec2 lit = texture(windows, w).rg * step(0.0, w.y) * step(w.y, 1.0);
+	light = max(light, window_light * lit.r);
+	float shade = darkness * (1.0 - light);
+	// resplandor con grano de lápiz que cambia 6 veces por segundo, como la línea viva
+	float step6 = floor(mod(TIME, 60.0) * 6.0);
+	float glow = window_glow * lit.g * mix(0.55, 1.0, grain(floor(p * 1.5) + step6)) * shade;
+	COLOR = vec4(mix(vec3(0.008, 0.008, 0.025), vec3(1.0, 0.72, 0.32), glow), shade);
 }
 "
 

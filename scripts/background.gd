@@ -1,6 +1,6 @@
 extends Node2D
 ## Fondo del nivel. scenery: "parque", "ciudad", "perrera" o "barrio".
-## Si en res://art/escenarios/<scenery>/ están cielo.png, lejos.png y piso.png, usa esos dibujos,
+## Si en res://art/escenarios/<scenery>/ está piso.png, usa los dibujos de esa carpeta (ver LAYERS),
 ## repetidos a lo largo del nivel y con profundidad. Si no están, dibuja un fondo provisorio por código.
 
 const ART_FOLDER := "res://art/escenarios/"
@@ -9,7 +9,14 @@ const ART_SCALE := 1.0 / 3.0
 ## Altura del nivel donde cae el borde de arriba del dibujo (así las patitas quedan en y 852 del dibujo).
 const ART_TOP := 16.0
 ## Capas de atrás para adelante: [archivo, y del recorte en el dibujo, cuánto acompaña a la cámara].
-const LAYERS := [["cielo", 0.0, 0.1], ["lejos", 300.0, 0.6], ["piso", 420.0, 1.0]]
+const LAYERS := {
+	"parque": [["cielo", 0.0, 0.1], ["lejos", 300.0, 0.6], ["piso", 420.0, 1.0]],
+	"ciudad": [["cielo", 0.0, 0.05], ["nubes", 0.0, 0.15], ["lejos", 60.0, 0.45], ["edificios", 120.0, 0.85], ["piso", 760.0, 1.0]],
+}
+## Color de arriba y de abajo, por si la pantalla es más alta que el dibujo.
+const EDGE_COLORS := {"parque": ["76d1ca", "9bb960"], "ciudad": ["2b2d52", "5f6485"]}
+## Las nubes además se mueven solas (unidades por segundo).
+const CLOUD_SPEED := -4.0
 
 @export var length := 3000.0
 @export var ground_y := 300.0
@@ -19,13 +26,25 @@ const LAYERS := [["cielo", 0.0, 0.1], ["lejos", 300.0, 0.6], ["piso", 420.0, 1.0
 
 
 var _has_art := false
+var _buildings: Sprite2D
+## Mapa de las ventanas prendidas (ventanas.png, del mismo recorte que edificios.png). Lo usa la oscuridad.
+var window_lights: Texture2D
 
 
 func _ready() -> void:
 	_has_art = ResourceLoader.exists(ART_FOLDER + scenery + "/piso.png")
 	if _has_art:
-		for layer in LAYERS:
+		for layer in LAYERS.get(scenery, LAYERS["parque"]):
 			_add_layer(layer[0], layer[1], layer[2])
+		var lights := ART_FOLDER + scenery + "/ventanas.png"
+		if _buildings and ResourceLoader.exists(lights):
+			window_lights = load(lights)
+			add_to_group("window_lights")
+
+
+## Dónde se ven los edificios en la pantalla (se repiten hacia los costados cada un ancho).
+func window_lights_rect() -> Rect2:
+	return _buildings.get_global_transform_with_canvas() * _buildings.get_rect()
 
 
 func _add_layer(file: String, art_y: float, follow: float) -> void:
@@ -42,14 +61,19 @@ func _add_layer(file: String, art_y: float, follow: float) -> void:
 	parallax.scroll_scale = Vector2(follow, 1.0)
 	parallax.repeat_size = Vector2(sprite.texture.get_width() * ART_SCALE, 0.0)
 	parallax.repeat_times = 3
+	if file == "nubes":
+		parallax.autoscroll.x = CLOUD_SPEED
+	if file == "edificios":
+		_buildings = sprite
 	parallax.add_child(sprite)
 	add_child(parallax)
 
 
 func _draw() -> void:
 	if _has_art:  # color liso por si la pantalla es más alta que el dibujo
-		_sky(Color("76d1ca"))
-		draw_rect(Rect2(-400, ground_y, length + 800, 400), Color("9bb960"))
+		var edges: Array = EDGE_COLORS.get(scenery, EDGE_COLORS["parque"])
+		_sky(Color(edges[0]))
+		draw_rect(Rect2(-400, ground_y, length + 800, 400), Color(edges[1]))
 		return
 	match scenery:
 		"parque":

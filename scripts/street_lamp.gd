@@ -4,7 +4,7 @@ extends Node2D
 ## La lucecita del foco (se ve en la oscuridad) avisa: verde = listo para prender, roja con anillo = recargando.
 ## Si el perrito pasa por debajo y está apagado, se asusta (una sola vez por farol).
 ##
-## ARTE: si le agregás un hijo Sprite2D, deja de dibujarse el poste provisorio.
+## ARTE: farol_poste.png y farol_vidrio.png (el vidrio está en blanco: acá se tiñe apagado o prendido).
 
 ## Segundos que queda prendido.
 @export var on_time := 6.0
@@ -14,6 +14,12 @@ extends Node2D
 @export var light_radius := 120.0
 ## Altura del foco: bien por encima del perrito, para que alumbre un buen pedazo de vereda.
 const HEIGHT := 170.0
+const POST := preload("res://art/objetos/farol_poste.png")
+const GLASS := preload("res://art/objetos/farol_vidrio.png")
+## Los dibujos comparten recorte: esquina de arriba a la izquierda y tamaño, con la base en el piso.
+const ART_RECT := Rect2(-13.5, -184.3, 25.65, 187.15)
+const GLASS_OFF := Color(0.72, 0.78, 0.9, 0.45)
+const GLASS_ON := Color(1.0, 0.9, 0.58, 1.0)
 
 var _left := 0.0
 var _recharge := 0.0
@@ -87,17 +93,11 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
-	for child in get_children():
-		if child is Sprite2D:
-			return
-	var post := Color("4a4d5a")
-	draw_line(Vector2.ZERO, Vector2(0, -HEIGHT + 8), post, 4.0)
-	draw_rect(Rect2(-8, -6, 16, 6), post)
-	draw_rect(Rect2(-9, -HEIGHT - 12, 18, 5), post)
 	var b := brightness()
 	if b > 0.0:
 		draw_colored_polygon(PackedVector2Array([Vector2(-7, -HEIGHT + 4), Vector2(7, -HEIGHT + 4), Vector2(light_radius * 0.8, 0), Vector2(-light_radius * 0.8, 0)]), Color(1, 0.9, 0.55, 0.16 * b))
-	draw_circle(Vector2(0, -HEIGHT), 8.0, Color("3a3c46").lerp(Color("ffe9a0"), b))
+	draw_texture_rect(GLASS, ART_RECT, false, GLASS_OFF.lerp(GLASS_ON, b))
+	draw_texture_rect(POST, ART_RECT, false)
 
 
 ## Verde y latiendo: listo. Roja con un anillo que se completa: recargando. Prendido: nada, ya se ve la luz.

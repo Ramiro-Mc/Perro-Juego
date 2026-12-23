@@ -1,6 +1,15 @@
 extends Node2D
-## Fondo provisorio dibujado por código. scenery: "parque", "ciudad", "perrera" o "barrio".
-## Cuando estén los dibujos: borrá este nodo y poné Sprite2D dentro de nodos Parallax2D.
+## Fondo del nivel. scenery: "parque", "ciudad", "perrera" o "barrio".
+## Si en res://art/escenarios/<scenery>/ están cielo.png, lejos.png y piso.png, usa esos dibujos,
+## repetidos a lo largo del nivel y con profundidad. Si no están, dibuja un fondo provisorio por código.
+
+const ART_FOLDER := "res://art/escenarios/"
+## Los dibujos se hacen a 1920x1080 y el juego mide 640x360.
+const ART_SCALE := 1.0 / 3.0
+## Altura del nivel donde cae el borde de arriba del dibujo (así las patitas quedan en y 852 del dibujo).
+const ART_TOP := 16.0
+## Capas de atrás para adelante: [archivo, y del recorte en el dibujo, cuánto acompaña a la cámara].
+const LAYERS := [["cielo", 0.0, 0.1], ["lejos", 300.0, 0.6], ["piso", 420.0, 1.0]]
 
 @export var length := 3000.0
 @export var ground_y := 300.0
@@ -9,7 +18,39 @@ extends Node2D
 @export var night := false
 
 
+var _has_art := false
+
+
+func _ready() -> void:
+	_has_art = ResourceLoader.exists(ART_FOLDER + scenery + "/piso.png")
+	if _has_art:
+		for layer in LAYERS:
+			_add_layer(layer[0], layer[1], layer[2])
+
+
+func _add_layer(file: String, art_y: float, follow: float) -> void:
+	var path := ART_FOLDER + scenery + "/" + file + ".png"
+	if not ResourceLoader.exists(path):
+		return
+	var sprite := Sprite2D.new()
+	sprite.texture = load(path)
+	sprite.centered = false
+	sprite.scale = Vector2.ONE * ART_SCALE
+	sprite.position.y = ART_TOP + art_y * ART_SCALE
+	var parallax := Parallax2D.new()
+	parallax.name = file.capitalize()
+	parallax.scroll_scale = Vector2(follow, 1.0)
+	parallax.repeat_size = Vector2(sprite.texture.get_width() * ART_SCALE, 0.0)
+	parallax.repeat_times = 3
+	parallax.add_child(sprite)
+	add_child(parallax)
+
+
 func _draw() -> void:
+	if _has_art:  # color liso por si la pantalla es más alta que el dibujo
+		_sky(Color("76d1ca"))
+		draw_rect(Rect2(-400, ground_y, length + 800, 400), Color("9bb960"))
+		return
 	match scenery:
 		"parque":
 			_draw_park()

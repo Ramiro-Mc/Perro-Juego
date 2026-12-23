@@ -171,13 +171,7 @@ func _draw() -> void:
 	var t := _clock
 	match kind:
 		"hamaca":
-			draw_line(Vector2(-40, 0), Vector2(-28, -100), metal, 4.0)
-			draw_line(Vector2(40, 0), Vector2(28, -100), metal, 4.0)
-			draw_line(Vector2(-30, -98), Vector2(30, -98), metal, 4.0)
-			var seat := _swing_seat(t)
-			draw_line(Vector2(-3, -95), seat + Vector2(-8, 0), Color("444"), 1.5)
-			draw_line(Vector2(3, -95), seat + Vector2(8, 0), Color("444"), 1.5)
-			draw_rect(Rect2(seat + Vector2(-12, -2), Vector2(24, 6)), Color("d9534f"))
+			_draw_swing(t)
 			_draw_ground_hint()
 		"subeybaja":
 			var down := _seesaw_down(t)
@@ -203,6 +197,25 @@ func _draw() -> void:
 		_draw_held_hand()
 	if _brake > 0.0:
 		_draw_brake()
+
+
+## Hamaca dibujada: la estructura quieta y el asiento girando desde los ganchos. Azulada si está frenada.
+const SWING_FRAME := preload("res://art/objetos/hamaca_estructura.png")
+const SWING_SEAT := preload("res://art/objetos/hamaca_asiento.png")
+const SWING_SCALE := 0.2375
+const SWING_PIVOT := Vector2(0, -95)
+
+func _draw_swing(t: float) -> void:
+	var tint := Color(0.75, 0.9, 1.25) if is_stopped() else Color.WHITE
+	var size := Vector2.ONE * SWING_SCALE
+	var angle := (_swing_seat(t) - SWING_PIVOT).angle() - PI / 2.0
+	draw_set_transform(SWING_PIVOT, angle, size)
+	draw_texture(SWING_SEAT, Vector2(-65, 6), tint)  # corrido para que los ganchos queden en el eje
+	draw_set_transform(SWING_PIVOT, 0.0, size)
+	for x in [-14.0, 16.0]:  # une cada soga con su gancho cuando se inclina
+		draw_line(Vector2(x, -4), Vector2(x, 12).rotated(angle), Color(0.09, 0.07, 0.06, 0.9), 4.0)
+	draw_texture(SWING_FRAME, Vector2(-190, -44), tint)
+	draw_set_transform(Vector2.ZERO)
 
 
 ## Reloj de la cuerda: cuánto le queda quieto. Se pone rojo cuando está por arrancar.

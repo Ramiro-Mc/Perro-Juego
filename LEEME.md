@@ -14,18 +14,19 @@ La primera vez tarda unos segundos porque importa las imágenes.
 
 ## Cómo se juega
 
-**Controles:** teclado + mouse a la vez. El teclado y el mouse no se pisan: el teclado resuelve lo que llega por los costados o desde el fondo, y el mouse lo que está en la escena o cae de arriba.
+**Controles:** teclado + mouse a la vez. El teclado resuelve lo que llega por los costados o desde el fondo, y el mouse lo que está en la escena o cae de arriba. El Lento usa las dos manos: se tira con la E y se apunta con el mouse.
 
 **Aprender jugando:** no hay tarjeta de controles. La primera vez que aparece algo que se resuelve con un control que todavía no usaste, el tiempo se pone muy lento y aparece la tecla (o el mouse) con un textito. Sigue lento hasta que lo usás. Lo aprendido no se vuelve a explicar en esa partida.
 
 - Vista de costado. El perrito es ciego: arranca durmiendo, se despierta y camina solo hacia la derecha. La cámara lo sigue. Al llegar al lugar seguro del nivel se vuelve a dormir.
 - **Mano izquierda (teclado):**
-  - Primero el **poder** y después la **dirección**: **A / ←** izquierda, **D / →** derecha, **W / ↑** el fondo. El poder elegido **queda activo hasta que elegís otro**: con Empuje elegido, D empuja directo. Arriba a la izquierda están los íconos de los poderes con su tecla; el elegido tiene borde dorado y también se ve chiquito sobre el perrito.
-  - Los poderes **se desbloquean de a uno**, con un cartel que frena el juego hasta que apretás su tecla: Empuje al empezar el parque, Muro en el último tramo del parque y Lento al empezar la perrera.
-  - **Q · Empuje:** saca lo **liviano** (bicis, skates, pelotas, perreros, perros de las jaulas). Lo pesado no se mueve ("¡pesado! Muro (E)"). Solo alcanza lo que está dentro del **círculo**. Recarga de 0,8 segundos, y solo se gasta si pega.
-  - **E · Muro:** una pared de ese lado durante 3,5 segundos (con W, un techito detrás del perrito). Lo que choca rebota, **también lo pesado** (carritos, perros bravos, guardias, autos y carros del fondo), y la camioneta choca y retrocede. Recarga de 5 segundos.
-  - **F · Lento:** todo lo que viene de ese lado va al 30% durante 4 segundos. No saca nada: mantiene a raya a un pesado mientras se recarga el Muro (en ese momento la amenaza muestra la F). Recarga de 8 segundos.
-  - Sobre cada amenaza se ve la tecla de dirección (y antes la del poder, si hay que cambiarlo), y se ponen doradas en el último instante.
+  - **A / ←** es izquierda, **D / →** derecha y **W / ↑** el fondo. No hay que elegir poder: cambia según cómo se aprieta. Arriba a la izquierda están los íconos de los poderes con su recarga.
+  - Los poderes **se desbloquean de a uno**, con un cartel que frena el juego hasta que hacés su gesto: Empuje al empezar el parque, Muro en el último tramo del parque y Lento al empezar la perrera.
+  - **Dos toques (AA, WW, DD) · Empuje:** saca lo **liviano** de ese lado (bicis, skates, pelotas, perreros, perros de las jaulas). Lo pesado no se mueve ("¡pesado! Mantené D"). Solo alcanza lo que está dentro del **círculo**. Recarga de 0,8 segundos, y solo se gasta si pega.
+  - **Mantener A, W o D · Muro:** una pared de ese lado durante 3,5 segundos (con W, un techito detrás del perrito). Lo que choca rebota, **también lo pesado** (carritos, perros bravos, guardias, autos y carros del fondo), y la camioneta choca y retrocede. Recarga de 5 segundos.
+  - **E · Lento:** todo lo que viene de un lado va al 30% durante 4 segundos. El lado se elige con el **mouse**: el cursor a la izquierda o a la derecha del perrito, o arriba de él para el fondo. Unas flechitas celestes al lado del perrito muestran hacia dónde va a salir. Si de ese lado no viene nada, no se gasta. No saca nada: mantiene a raya a un pesado mientras se recarga el Muro. Recarga de 8 segundos.
+  - Los tiempos del doble toque (0,35 s) y de mantener (0,25 s) están en `scripts/direction_keys.gd`.
+  - Sobre cada amenaza se ve cómo apretar (la tecla dos veces, o la tecla con una barra que se llena), y se pone dorada en el último instante.
   - **R:** vuelve al último punto de control en cualquier momento (cuenta como una vuelta a banderita).
 - **Mano derecha (mouse):**
   - **Frenar juegos** (nivel 1): clic sostenido sobre la hamaca, el subibaja o la calesita. Funciona a cuerda: cada segundo que lo sostenés son 2,5 segundos quieto después de soltarlo (máximo 6). El reloj de arriba muestra cuánto queda.

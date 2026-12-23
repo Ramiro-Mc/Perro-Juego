@@ -1,12 +1,11 @@
 extends Node2D
 ## El dios (el jugador). Se juega a DOS MANOS:
 ##
-## Mano izquierda (teclado): primero el PODER y después la DIRECCIÓN.
-##   Q  Empuje: saca lo liviano (bicis, skates, pelotas, perreros). Lo pesado no se mueve.
-##   E  Muro: una pared de ese lado unos segundos; lo que choca rebota (también lo pesado).
-##   F  Lento: todo lo que viene de ese lado va más lento unos segundos.
-##   A / W / D (o las flechas)  izquierda / fondo / derecha.
-##   El poder elegido queda activo hasta que elegís otro: con Q elegido, cada dirección empuja.
+## Mano izquierda (teclado): A / W / D (o las flechas) son izquierda / fondo / derecha.
+##   Doble toque (AA, WW, DD)  Empuje: saca lo liviano (bicis, skates, pelotas, perreros). Lo pesado no se mueve.
+##   Mantener A, W o D         Muro: una pared de ese lado unos segundos; lo que choca rebota (también lo pesado).
+##   E                         Lento: las amenazas de un lado van más lento unos segundos. El lado se apunta
+##                             con el mouse: donde está el cursor respecto del perrito (pointer_side).
 ##   Los poderes se desbloquean de a uno (unlocks de cada nivel).
 ##
 ## Mano derecha (mouse):
@@ -18,6 +17,7 @@ extends Node2D
 ##   arrastrar el paraguas al perrito     lo cubre del granizo
 ##   arrastrar de un borde de un pozo al otro   tender un puente ("bridge")
 ##   el cursor ilumina en la oscuridad    linterna ("light", lo maneja el nivel)
+##   de qué lado del perrito está         hacia dónde sale el Lento (E)
 ##   mover el mouse encima del perrito    acariciarlo cuando está asustado ("pet")
 ##   clic en las piedras de granizo        deshacerlas ("cloud")
 ##
@@ -27,8 +27,7 @@ signal hand_hit  ## la Mano empujó algo (para el temblorcito de cámara)
 
 ## Teclas de dirección (lados de donde vienen las amenazas).
 const KEYS := {"left": "A", "right": "D", "back": "W"}
-const POWER_KEYS := {"push": "Q", "wall": "E", "slow": "F"}
-const POWER_ACTIONS := {"push": "power_push", "wall": "power_wall", "slow": "power_slow"}
+const KEYBOARD_POWERS := ["push", "wall", "slow"]
 const DIRECTIONS := {"left": Vector2.LEFT, "right": Vector2.RIGHT, "back": Vector2.UP}
 const TUTORIAL_COLOR := Color(0.45, 0.85, 1.0)
 const WALL_COLOR := Color(1.0, 0.85, 0.4)
@@ -62,8 +61,8 @@ var cooldowns := {"push": 0.0, "wall": 0.0, "slow": 0.0}
 ## Muros y tiempo lento activos: lado -> segundos que le quedan.
 var walls := {}
 var slows := {}
-## Poder elegido: queda activo hasta que se elige otro ("" = todavía no hay ninguno).
-var armed := ""
+## Distingue el doble toque (Empuje) de mantener (Muro).
+var keys := DirectionKeys.new()
 var _van_walled := {}  # camionetas que ya chocaron contra este muro
 ## Cámara lenta de "casi": cada cuántos segundos puede volver a pasar.
 @export var near_miss_every := 20.0
@@ -81,7 +80,6 @@ var _last_motion := 0.0
 var _recent_powers: Array = []  # tiempos de los últimos poderes (para asustar al perrito)
 var _near_miss_target: Node2D = null
 var _near_miss_end := 0
-var _select_flash := 0.0  # > 0 un ratito después de elegir un poder (se agranda el ícono sobre el perrito)
 var _ring_flash := 0.0  # > 0 mientras titila el círculo después de un empujón al vacío
 var _effects: Array = []  # {"pos": Vector2, "age": float, "ok": bool}
 
@@ -103,6 +101,7 @@ func _process(delta: float) -> void:
 	for key in cooldowns:
 		cooldowns[key] = maxf(0.0, cooldowns[key] - delta)
 	_zap_cooldown = maxf(0.0, _zap_cooldown - delta)
+	_update_hold()
 	_update_walls(delta)
 	_update_slows(delta)
 	var world := pointer_world()
@@ -118,7 +117,6 @@ func _process(delta: float) -> void:
 	_update_near_miss()
 	_update_tutorial()
 	_ring_flash = maxf(_ring_flash - delta, 0.0)
-	_select_flash = maxf(_select_flash - delta / maxf(Engine.time_scale, 0.01), 0.0)
 	_update_hints(delta / maxf(Engine.time_scale, 0.01))
 	for effect in _effects:
 		effect["age"] += delta
@@ -131,18 +129,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		pointer_screen = event.position
 	if not enabled or dog == null:
 		return
-	if event.is_action_pressed("power_push"):
-		_arm("push")
-	elif event.is_action_pressed("power_wall"):
-		_arm("wall")
+	var side := DirectionKeys.side_pressed(event)
+	if side != "":
+		if keys.press(side):
+			use_power("push", side)
 	elif event.is_action_pressed("power_slow"):
-		_arm("slow")
-	elif event.is_action_pressed("dir_left"):
-		_direction("left")
-	elif event.is_action_pressed("dir_right"):
-		_direction("right")
-	elif event.is_action_pressed("dir_back"):
-		_direction("back")
+		_use_slow()
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
 			_mouse_press(pointer_world())
@@ -167,18 +159,54 @@ func suggested_power(threat: Threat) -> String:
 const WALL_ALMOST_READY := 0.8
 
 
-## Las teclas que se muestran arriba de una amenaza: la dirección y, si hay que cambiar de poder, antes su tecla.
+## Las teclas que se muestran arriba de una amenaza: cómo se aprieta el poder que sirve ahora.
 func _draw_threat_keys(threat: Threat, pos: Vector2, height: float, ready: bool, close: bool) -> void:
 	var power := suggested_power(threat)
-	var alpha := 1.0 if ready else 0.4
-	if armed == power:
-		# ya está elegido el poder que sirve: alcanza con la dirección
-		KeyCap.draw_key(self, pos, KEYS[threat.side], height, alpha, close)
-	else:
-		KeyCap.draw_key(self, pos + Vector2(-height * 0.6, 0), POWER_KEYS[power], height, alpha, close)
-		KeyCap.draw_key(self, pos + Vector2(height * 0.6, 0), KEYS[threat.side], height, alpha, close)
-	# flechita debajo de las teclas: hacia dónde sale
-	_draw_push_arrow(pos + Vector2(0, height * 0.9), threat.side, ready, close)
+	if power == "slow" and pointer_side() != threat.side:
+		_draw_aim_prompt(pos, threat.side, height, 1.0 if ready else 0.4)
+		return
+	draw_power_keys(self, pos, power, KEYS[threat.side], height, 1.0 if ready else 0.4, close)
+	if power != "slow":  # flechita debajo de las teclas: hacia dónde sale
+		_draw_push_arrow(pos + Vector2(0, height * 0.9), threat.side, ready, close)
+
+
+## Cómo se usa cada poder, dibujado: Empuje = la dirección dos veces (se aprietan una atrás de la otra),
+## Muro = la dirección hundida con una barra que se llena (mantener), Lento = E.
+static func draw_power_keys(ci: CanvasItem, pos: Vector2, power: String, dir_key: String, height: float, alpha := 1.0, gold := false) -> void:
+	var t := fmod(Time.get_ticks_msec() / 1000.0, 1.0)
+	match power:
+		"push":
+			for i in 2:
+				var down := t >= i * 0.22 and t < i * 0.22 + 0.14
+				var at := pos + Vector2(height * (-0.58 if i == 0 else 0.58), height * 0.12 if down else 0.0)
+				KeyCap.draw_key(ci, at, dir_key, height * (0.92 if down else 1.0), alpha, gold)
+		"wall":
+			var filled := clampf(t / 0.7, 0.0, 1.0)
+			pos.y -= height * 0.5  # lugar para la barra
+			KeyCap.draw_key(ci, pos + Vector2(0, height * 0.1), dir_key, height * 0.95, alpha, gold)
+			var bar := Rect2(pos + Vector2(-height * 0.7, height * 0.8), Vector2(height * 1.4, height * 0.24))
+			ci.draw_rect(bar, Color(0.1, 0.1, 0.14, alpha))
+			ci.draw_rect(Rect2(bar.position, Vector2(bar.size.x * filled, bar.size.y)), Color(WALL_COLOR, alpha))
+		"slow":
+			var down := t < 0.2
+			KeyCap.draw_key(ci, pos + Vector2(0, height * 0.12 if down else 0.0), "E", height * (0.92 if down else 1.0), alpha, gold)
+
+
+## Para el Lento con el mouse en otro lado: un mouse que se mueve hacia la amenaza ("primero apuntá acá").
+## Cuando el cursor llega a ese lado, aparece la E.
+func _draw_aim_prompt(pos: Vector2, side: String, height: float, alpha := 1.0) -> void:
+	var dir: Vector2 = DIRECTIONS[side]
+	var move := fmod(Time.get_ticks_msec() / 700.0, 1.0)
+	KeyCap.draw_key(self, pos + dir * (move * 12.0 - 6.0), "MOUSE", height, alpha)
+	_draw_chevrons(pos + dir * (height * 0.5 + 12.0), dir, Color(SLOW_COLOR, alpha))
+
+
+func _draw_chevrons(pos: Vector2, dir: Vector2, color: Color) -> void:
+	for i in 2:
+		var tip := pos + dir * (i * 7.0 + 4.0)
+		var back := dir * 6.0
+		var across := dir.orthogonal() * 7.0
+		draw_polyline(PackedVector2Array([tip - back + across, tip, tip - back - across]), color, 3.0)
 
 
 ## Flechita que sale de la tecla hacia donde la amenaza va a salir empujada.
@@ -193,28 +221,54 @@ func _draw_push_arrow(pos: Vector2, side: String, ready: bool, close: bool) -> v
 
 # ------------------------------------------------------------------ teclado
 
-## Al empezar el nivel queda elegido el primer poder desbloqueado.
-func select_first() -> void:
-	armed = ""
-	for power in POWER_KEYS:
-		if power in unlocked:
-			armed = power
-			return
-
-
-## Elegir un poder (Q, E o F): queda activo hasta que se elige otro.
-func _arm(power: String) -> void:
-	if not power in unlocked:
+## Se mantuvo una dirección: Muro de ese lado.
+func _update_hold() -> void:
+	if not enabled or dog == null:
+		keys.clear()
 		return
-	armed = power
-	_select_flash = 0.6
-	GameManager.play_sound("combo_key", -8.0)
+	var side := keys.update()
+	if side != "":
+		use_power("wall", side)
 
 
-## Una dirección (A, W o D): usa el poder elegido para ese lado. El poder sigue elegido.
-func _direction(side: String) -> void:
-	if armed != "":
-		use_power(armed, side)
+## E: Lento, hacia el lado donde está el mouse. Si de ese lado no viene nada, no gasta la recarga.
+func _use_slow() -> void:
+	if not "slow" in unlocked:
+		return
+	var side := pointer_side()
+	# mientras se enseña, solo vale apuntando a la amenaza: si no, se aprende mal y se gasta
+	var wrong: bool = tutorial_power == "slow" and _tutorial_target is Threat and side != power_side(_tutorial_target)
+	if wrong or (cooldowns["slow"] <= 0.0 and not _something_comes(side)):
+		var text := "apuntá con el mouse" if wrong else "de ahí no viene nada"
+		_effects.append({"pos": dog.global_position + AIM_OFFSETS[side], "age": 0.0, "ok": false, "text": text})
+		GameManager.play_sound("miss", -6.0)
+		return
+	use_power("slow", side)
+
+
+## De qué lado del perrito está el mouse: "back" si está arriba de él (una franja que se abre hacia arriba),
+## si no "left" o "right".
+const AIM_CENTER := Vector2(0, -30)  # centro del cuerpo, desde los pies
+const AIM_BACK_ABOVE := 45.0  # desde qué altura sobre el centro empieza la franja del fondo
+const AIM_BACK_HALF := 45.0  # medio ancho mínimo de esa franja
+const AIM_BACK_OPENING := 0.6  # cuánto se abre por cada píxel que sube
+## Dónde se dibuja hacia dónde apunta el Lento, desde los pies del perrito.
+const AIM_OFFSETS := {"left": Vector2(-84, -30), "right": Vector2(84, -30), "back": Vector2(0, -98)}
+
+
+func pointer_side() -> String:
+	var rel: Vector2 = pointer_world() - (dog.global_position + AIM_CENTER)
+	if -rel.y > AIM_BACK_ABOVE and absf(rel.x) < maxf(AIM_BACK_HALF, -rel.y * AIM_BACK_OPENING):
+		return "back"
+	return "left" if rel.x < 0.0 else "right"
+
+
+## true si hay alguna amenaza viniendo de ese lado (las que el Lento puede frenar).
+func _something_comes(side: String) -> bool:
+	for threat in get_tree().get_nodes_in_group("threats"):
+		if threat.active and not threat.pushed and not threat.retired and power_side(threat) == side:
+			return true
+	return false
 
 
 func use_power(power: String, side: String) -> void:
@@ -265,7 +319,7 @@ func _push(side: String) -> void:
 	var heavy := _closest_threat(side, true)
 	var offsets := {"left": Vector2(-60, -20), "right": Vector2(60, -20), "back": Vector2(0, -50)}
 	if heavy and heavy.in_reach(dog.global_position, reach):
-		_effects.append({"pos": heavy.visual_position(), "age": 0.0, "ok": false, "text": "¡pesado! Muro (E)" if "wall" in unlocked else "¡pesado!"})
+		_effects.append({"pos": heavy.visual_position(), "age": 0.0, "ok": false, "text": "¡pesado! Mantené %s" % KEYS[side] if "wall" in unlocked else "¡pesado!"})
 	else:
 		_effects.append({"pos": dog.global_position + offsets[side], "age": 0.0, "ok": false})
 		_ring_flash = 0.5  # el círculo titila: "solo alcanzo lo que está acá adentro"
@@ -373,10 +427,12 @@ func release_all() -> void:
 		_release_held()
 	_bridge_from = null
 	_bridge_pit = null
+	keys.clear()
 
 
-## Al cerrar la pausa: vuelve a poner el cursor que corresponde.
+## Al cerrar la pausa o un cartel: vuelve a poner el cursor que corresponde.
 func refresh_cursor() -> void:
+	pointer_screen = get_viewport().get_mouse_position()  # pudo moverse mientras el juego estaba frenado
 	_cursor = ""
 	_update_cursor(pointer_world())
 
@@ -407,6 +463,7 @@ func reset_after_rewind() -> void:
 	_held = null
 	_bridge_from = null
 	_bridge_pit = null
+	keys.clear()
 	walls.clear()
 	slows.clear()
 	for key in cooldowns:
@@ -601,10 +658,11 @@ func cloud_active() -> bool:
 const ALWAYS := ["bone", "lamp", "umbrella", "pigeons"]
 
 ## Una frase corta por control: la tecla dibujada ya dice qué apretar.
+## Las de los poderes de teclado dependen del lado: las dibuja draw_power_keys.
 const TUTORIAL := {
-	"push": ["Q", "¡Empujalo!"],
-	"wall": ["E", "¡Pesado! Usá Muro"],
-	"slow": ["F", "¡El Muro se recarga! Frenalo"],
+	"push": ["", "¡Dos toques rápidos!"],
+	"wall": ["", "¡Pesado! Mantené apretado"],
+	"slow": ["", "¡El Muro se recarga! Apuntale y apretá E"],
 	"hold": ["CLIC", "Sostenelo: después queda quieto"],
 	"catch": ["CLIC", "Agarralo y tiralo lejos"],
 	"bridge": ["CLIC", "Uní los dos bordes"],
@@ -758,11 +816,8 @@ func _draw_tutorial() -> void:
 	if tutorial_power == "bridge" and _tutorial_target.has_method("left_edge"):
 		_draw_bridge_demo(_tutorial_target)
 	var arrow_side := ""
-	if tutorial_power in POWER_KEYS and _tutorial_target is Threat:
+	if tutorial_power in KEYBOARD_POWERS and _tutorial_target is Threat:
 		arrow_side = power_side(_tutorial_target)
-		if armed == tutorial_power:  # ya está elegido: solo falta la dirección
-			info[0] = KEYS.get(arrow_side, "A")
-			arrow_side = ""
 	_draw_callout(_tutorial_anchor(), info[1], info[0], arrow_side)
 
 
@@ -833,7 +888,8 @@ func _draw_hint() -> void:
 
 
 ## Cartelito con una línea que apunta a algo del mundo y, si hay, una tecla arriba.
-func _draw_callout(anchor_world: Vector2, text: String, key := "", push_side := "") -> void:
+## power_from: lado de la amenaza, si lo que se enseña es un poder de teclado.
+func _draw_callout(anchor_world: Vector2, text: String, key := "", power_from := "") -> void:
 	var anchor := to_local(anchor_world)
 	var canvas := get_viewport().get_canvas_transform()
 	# que el cartel no se salga de la pantalla
@@ -855,15 +911,18 @@ func _draw_callout(anchor_world: Vector2, text: String, key := "", push_side := 
 	draw_rect(rect, TUTORIAL_COLOR, false, 1.5)
 	for i in lines.size():
 		draw_string(font, rect.position + Vector2(8, 16 + 16 * i), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color.WHITE)
+	if power_from != "":
+		if tutorial_power == "slow" and pointer_side() != power_from:
+			_draw_aim_prompt(box_center + Vector2(0, -12), power_from, 24.0)
+			return
+		draw_power_keys(self, box_center + Vector2(0, -12), tutorial_power, KEYS[power_from], 24.0)
+		return
 	if key == "":
 		return
 	# la tecla se "aprieta" sola, para que se entienda sin leer
 	var pressed := fmod(Time.get_ticks_msec() / 1000.0, 0.8) < 0.25
-	var key_pos := box_center + Vector2(-15 if push_side != "" else 0, -12 + (3 if pressed else 0))
+	var key_pos := box_center + Vector2(0, -12 + (3 if pressed else 0))
 	KeyCap.draw_key(self, key_pos, key, 24.0 * (0.92 if pressed else 1.0), 1.0, false)
-	if push_side != "" and KEYS.has(push_side):
-		# después del poder, la tecla de dirección
-		KeyCap.draw_key(self, key_pos + Vector2(30, 0), KEYS[push_side], 24.0 * (1.0 if pressed else 0.92), 1.0, false)
 
 
 # ------------------------------------------------------------------ cámara lenta de "casi"
@@ -975,13 +1034,7 @@ func _draw() -> void:
 				KeyCap.draw_key(self, to_local(bone.global_position + Vector2(0, -28)), "CLIC", 17.0 * pulse)
 
 	_draw_walls_and_slows()
-	if armed != "" and enabled and dog.is_alive():
-		# el poder elegido, chiquito sobre el perrito (se agranda un instante al cambiar)
-		var side := 16.0 + 14.0 * _select_flash
-		var c := to_local(dog.global_position + Vector2(0, -100))
-		var icon_rect := Rect2(c - Vector2(side, side) / 2.0, Vector2(side, side))
-		PowerIcon.draw_icon(self, icon_rect, armed, 0.95 if cooldowns[armed] <= 0.0 else 0.35)
-		draw_rect(icon_rect, Color(1, 0.85, 0.35, 0.9), false, 1.5)
+	_draw_slow_aim()
 	# Puente que se está trazando
 	if _bridge_from != null:
 		draw_line(to_local(_bridge_from), to_local(pointer_world()), Color("a0703c"), 5.0)
@@ -1011,12 +1064,33 @@ func _draw() -> void:
 			draw_string(font, tp, effect["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 0.85, 0.6, a))
 
 
+## Con el Lento listo: flechitas celestes al lado del perrito, hacia donde saldría si apretás E.
+## Suaves si de ese lado no viene nada, fuertes si viene algo.
+func _draw_slow_aim() -> void:
+	if not enabled or not dog.is_alive() or not "slow" in unlocked or cooldowns["slow"] > 0.0:
+		return
+	var side := pointer_side()
+	var comes := _something_comes(side)
+	var dir: Vector2 = DIRECTIONS[side]
+	var nudge := 3.0 * sin(Time.get_ticks_msec() / 130.0) if comes else 0.0
+	_draw_chevrons(to_local(dog.global_position + AIM_OFFSETS[side]) + dir * nudge, dir, Color(SLOW_COLOR, 0.95 if comes else 0.35))
+
+
 ## Muro: una pared dorada de ese lado (para el fondo, un techito detrás del perrito).
 ## Lento: ondas celestes de ese lado.
 func _draw_walls_and_slows() -> void:
 	if dog == null:
 		return
 	var base := to_local(dog.global_position)
+	# mientras se mantiene la dirección, la pared se va armando
+	if "wall" in unlocked and cooldowns["wall"] <= 0.0 and keys.holding() != "":
+		var grown := keys.hold_amount()
+		var ghost := Color(WALL_COLOR, 0.5)
+		if keys.holding() == "back":
+			draw_rect(Rect2(base + Vector2(-40.0 * grown, -78), Vector2(80.0 * grown, 8)), ghost)
+		else:
+			var x := WALL_DISTANCE * (-1.0 if keys.holding() == "left" else 1.0)
+			draw_rect(Rect2(base + Vector2(x - 4, -70.0 * grown), Vector2(8, 70.0 * grown)), ghost)
 	for side in walls:
 		var a := clampf(walls[side] / 0.5, 0.0, 1.0) * (0.7 + 0.15 * sin(Time.get_ticks_msec() / 90.0))
 		if side == "back":

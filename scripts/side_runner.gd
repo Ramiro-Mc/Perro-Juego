@@ -2,8 +2,8 @@ extends Threat
 ## Amenaza que viene por la vereda desde la izquierda o la derecha.
 ## kind (dibujo provisorio y sonido): "bici", "skate", "carrito", "perrero" (con red), "perro_bravo",
 ## "guardia" (guardia de la perrera haciendo su ronda con linterna: aparece aunque tapes los reflectores).
-## Solución: lo liviano (bici, skate, perrero) se saca con Empuje (Q + A/D). Lo pesado (carrito, perro bravo,
-## guardia) no se mueve con Empuje: hace falta el Muro (E + A/D), y rebota contra la pared.
+## Solución: lo liviano (bici, skate, perrero) se saca con Empuje (AA o DD). Lo pesado (carrito, perro bravo,
+## guardia) no se mueve con Empuje: hace falta el Muro (mantener A o D), y rebota contra la pared.
 
 @export var from_right := false
 @export var speed := 140.0

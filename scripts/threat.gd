@@ -15,7 +15,7 @@ extends Area2D
 @export var trigger_x := 0.0
 ## false = no se puede empujar (por ejemplo, el perro bravo): hay que congelarla o esquivarla.
 @export var pushable := true
-## true = pesada (carritos, perros bravos, guardias, autos): Empuje (Q) no la mueve, hace falta Muro (E).
+## true = pesada (carritos, perros bravos, guardias, autos): Empuje no la mueve, hace falta Muro.
 @export var heavy := false
 
 var side := "left"

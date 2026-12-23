@@ -47,8 +47,8 @@ Nuevos en la versión 11:
 whoosh           la calesita sale con envión (la soltaste enseguida)
 
 Nuevos en la versión 12:
-wall             el Muro aparece (E + dirección)
-slow             el tiempo se pone lento de un lado (R + dirección)
+wall             el Muro aparece (mantener A, W o D)
+slow             el tiempo se pone lento de un lado (E)
 (freeze ya no se usa: se sacó congelar)
 
 Nuevos en la versión 14:

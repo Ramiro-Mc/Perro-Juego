@@ -14,7 +14,7 @@ extends Node2D
 ## Qué tan cerca está la cámara (menos = más lejos, se ve más). Con 1.0 el perrito mide unos 200 x 161 px a 1080p.
 ## Si se cambia, revisar que las amenazas aparezcan fuera de la pantalla (spawn_distance y trigger_x).
 @export var camera_zoom := 1.0
-## Poderes de este nivel. Teclado: "push" (Q, Empuje), "wall" (E, Muro), "slow" (F, Lento); la dirección es A / W / D.
+## Poderes de este nivel. Teclado: "push" (doble toque de A / W / D, Empuje), "wall" (mantener A / W / D, Muro), "slow" (E, Lento).
 ## Mouse: "hold" (frenar juegos de la plaza), "catch" (atrapar), "bridge" (puentes), "light" (linterna), "pet" (acariciar), "cloud" (nube).
 @export var powers: Array[String] = ["left", "right", "back"]
 ## Poderes de teclado que se desbloquean durante el nivel: poder -> x del perrito donde aparece el cartel.
@@ -84,7 +84,6 @@ func _ready() -> void:
 	dog.fell_asleep.connect(_on_dog_asleep)
 	god.dog = dog
 	god.unlocked = _starting_powers()
-	god.select_first()
 	camera.zoom = Vector2.ONE * camera_zoom
 	god.dark_level = dark
 	god.hand_hit.connect(func(): _shake = 0.15)
@@ -162,7 +161,7 @@ func _restore(frame: Dictionary) -> void:
 
 func _process(_delta: float) -> void:
 	_update_camera()
-	hud.set_power_state(god.armed, god.cooldowns, god.cooldown_max())
+	hud.set_power_state(god.cooldowns, god.cooldown_max())
 	_check_unlocks()
 	if storm and not _waiting_intro:
 		_update_storm(_delta)
@@ -198,13 +197,13 @@ func _unlock(power: String) -> void:
 	god.release_all()
 	var card := PowerUnlock.new()
 	add_child(card)
-	card.setup(power, god.POWER_KEYS[power], god.POWER_ACTIONS[power])
+	card.setup(power)
 	await card.done
 	GameManager.powers_shown[power] = true
 	god.unlocked.append(power)
-	god.armed = power
 	hud.setup_powers(god.unlocked, power)
 	get_tree().paused = false
+	god.refresh_cursor()
 
 
 ## Faroles prendidos en pantalla, para el filtro de oscuridad: (x e y del foco, medio ancho de la luz en el piso, brillo).

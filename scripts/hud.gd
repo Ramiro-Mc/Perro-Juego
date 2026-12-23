@@ -1,8 +1,8 @@
 extends CanvasLayer
 ## Interfaz: poderes de teclado con su recarga, nombre del nivel, mensajes, huesitos y avance.
 
-## Poderes de teclado que se muestran arriba, en orden: [id, tecla]
-const KEYBOARD_POWERS := [["push", "Q"], ["wall", "E"], ["slow", "F"]]
+## Poderes de teclado que se muestran arriba, en orden.
+const KEYBOARD_POWERS := ["push", "wall", "slow"]
 
 @onready var powers_box: HBoxContainer = $Powers
 @onready var level_label: Label = $LevelLabel
@@ -22,19 +22,19 @@ func _ready() -> void:
 	darkness.visible = false
 
 
-## Muestra arriba una ficha (dibujo + teclita) por cada poder de teclado desbloqueado.
+## Muestra arriba una ficha (dibujo + cómo se aprieta) por cada poder de teclado desbloqueado.
 ## new_power: el que se acaba de desbloquear (da un saltito).
 func setup_powers(unlocked: Array, new_power := "") -> void:
 	for child in powers_box.get_children():
 		child.queue_free()
 	_power_icons.clear()
 	for power in KEYBOARD_POWERS:
-		if not power[0] in unlocked:
+		if not power in unlocked:
 			continue
-		var icon := PowerIcon.new(power[0], power[1])
+		var icon := PowerIcon.new(power)
 		powers_box.add_child(icon)
-		_power_icons[power[0]] = icon
-		if power[0] == new_power:
+		_power_icons[power] = icon
+		if power == new_power:
 			icon.pop()
 
 
@@ -49,10 +49,10 @@ func _process(delta: float) -> void:
 			message.text = ""
 
 
-## Actualiza cada ficha: cuál está elegida y cuánto le falta a la recarga.
-func set_power_state(selected: String, cooldowns: Dictionary, maxima: Dictionary) -> void:
+## Actualiza cada ficha: cuánto le falta a la recarga.
+func set_power_state(cooldowns: Dictionary, maxima: Dictionary) -> void:
 	for power in _power_icons:
-		_power_icons[power].set_state(power == selected, clampf(cooldowns.get(power, 0.0) / maxima[power], 0.0, 1.0))
+		_power_icons[power].set_cooldown(clampf(cooldowns.get(power, 0.0) / maxima[power], 0.0, 1.0))
 
 
 func set_level_name(text: String) -> void:

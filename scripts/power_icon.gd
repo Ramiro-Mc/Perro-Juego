@@ -1,7 +1,7 @@
 class_name PowerIcon
 extends Control
-## Ficha de un poder del teclado para el HUD: el dibujo del poder y, en la esquina, la teclita que lo elige.
-## Borde dorado = es el poder elegido. La sombra que se va achicando es la recarga.
+## Ficha de un poder del teclado para el HUD: el dibujo del poder y, en la esquina, cómo se aprieta
+## (Empuje: x2, dos toques; Muro: tecla con barra, mantener; Lento: E). La sombra que se va achicando es la recarga.
 ##
 ## ARTE: si existe res://art/ui/poderes/<nombre>.png (empuje, muro, lento; cuadrado, 256 x 256) se usa ese
 ## dibujo. Si no, se dibuja uno provisorio por código.
@@ -10,16 +10,15 @@ const ART := {"push": "empuje", "wall": "muro", "slow": "lento"}
 const COLORS := {"push": Color("e8894a"), "wall": Color("d9a932"), "slow": Color("4f8fd6")}
 
 var power := "push"
-var key := "Q"
+## Borde dorado (en el cartel de poder nuevo).
 var selected := false
 ## 0 = listo, 1 = recién usado.
 var cooldown := 0.0
 var _pop := 0.0  # animación de cuando se desbloquea
 
 
-func _init(power_name := "push", key_name := "Q", side := 38.0) -> void:
+func _init(power_name := "push", side := 38.0) -> void:
 	power = power_name
-	key = key_name
 	custom_minimum_size = Vector2(side, side + 6.0)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -35,10 +34,9 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
-func set_state(is_selected: bool, cooldown_left: float) -> void:
-	if is_selected == selected and is_equal_approx(cooldown_left, cooldown):
+func set_cooldown(cooldown_left: float) -> void:
+	if is_equal_approx(cooldown_left, cooldown):
 		return
-	selected = is_selected
 	cooldown = cooldown_left
 	queue_redraw()
 
@@ -54,8 +52,17 @@ func _draw() -> void:
 		draw_rect(card, Color(1, 0.85, 0.35), false, 3.0)
 	else:
 		draw_rect(card, Color(0.1, 0.1, 0.14, 0.9), false, 1.5)
-		draw_rect(card, Color(0, 0, 0, 0.3))
-	KeyCap.draw_key(self, Vector2(side - 5.0, side - 3.0), key, 14.0, 1.0, selected)
+	if selected:
+		return  # en el cartel las teclas van aparte, más grandes
+	var corner := Vector2(side - 5.0, side - 3.0)
+	match power:
+		"push":
+			KeyCap.draw_key(self, corner, "x2", 14.0)
+		"wall":
+			KeyCap.draw_key(self, corner, "", 14.0)
+			draw_rect(Rect2(corner + Vector2(-5, -1.5), Vector2(10, 3)), Color(0.15, 0.15, 0.2))
+		"slow":
+			KeyCap.draw_key(self, corner, "E", 14.0)
 
 
 ## Dibuja el ícono de un poder dentro de rect, sobre cualquier CanvasItem.

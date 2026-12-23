@@ -5,8 +5,8 @@ extends Threat
 ## Aviso: se ve chiquito al fondo con un "!" y va creciendo.
 ## Le apunta al perrito: mientras se acerca se corre hacia donde el perrito va a estar (aunque esté asustado
 ## o se frene a oler), y fija el rumbo un ratito antes de cruzar. Así no se esquiva sola.
-## Solución: lo liviano (pelota, perro de las jaulas) se manda al fondo con Empuje (Q + W).
-## Lo pesado (auto, carro de limpieza) necesita el Muro de atrás (E + W): choca con el techito y vuelve.
+## Solución: lo liviano (pelota, perro de las jaulas) se manda al fondo con Empuje (WW).
+## Lo pesado (auto, carro de limpieza) necesita el Muro de atrás (mantener W): choca con el techito y vuelve.
 
 ## Segundos que tarda desde que aparece al fondo hasta cruzar la vereda.
 @export var approach_time := 3.2

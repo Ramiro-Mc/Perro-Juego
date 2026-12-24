@@ -1,6 +1,6 @@
 extends Node2D
 ## Fondo del nivel. scenery: "parque", "ciudad", "perrera" o "barrio".
-## Si en res://art/escenarios/<scenery>/ está piso.png, usa los dibujos de esa carpeta (ver LAYERS),
+## Si están los dibujos en res://art/escenarios/<scenery>/, usa los de esa carpeta (ver LAYERS),
 ## repetidos a lo largo del nivel y con profundidad. Si no están, dibuja un fondo provisorio por código.
 
 const ART_FOLDER := "res://art/escenarios/"
@@ -9,12 +9,17 @@ const ART_SCALE := 1.0 / 3.0
 ## Altura del nivel donde cae el borde de arriba del dibujo (así las patitas quedan en y 852 del dibujo).
 const ART_TOP := 16.0
 ## Capas de atrás para adelante: [archivo, y del recorte en el dibujo, cuánto acompaña a la cámara].
+## Con "carpeta/archivo" se reutiliza un dibujo de otro escenario (el barrio usa el piso del parque, y el parque las nubes del barrio).
 const LAYERS := {
-	"parque": [["cielo", 0.0, 0.1], ["lejos", 300.0, 0.6], ["piso", 420.0, 1.0]],
+	"parque": [["cielo", 0.0, 0.1], ["barrio/nubes", 0.0, 0.2], ["lejos", 300.0, 0.6], ["piso", 420.0, 1.0]],
 	"ciudad": [["cielo", 0.0, 0.05], ["nubes", 0.0, 0.15], ["lejos", 60.0, 0.45], ["edificios", 120.0, 0.85], ["piso", 760.0, 1.0]],
+	"perrera": [["cielo", 0.0, 0.05], ["arboles", 90.0, 0.35], ["alambrado", 270.0, 0.6], ["jaulas", 280.0, 0.85], ["piso", 630.0, 1.0]],
+	"barrio": [["cielo", 0.0, 0.05], ["nubes", 0.0, 0.15], ["parque/lejos", 300.0, 0.6], ["parque/piso", 420.0, 1.0]],
 }
 ## Color de arriba y de abajo, por si la pantalla es más alta que el dibujo.
-const EDGE_COLORS := {"parque": ["76d1ca", "9bb960"], "ciudad": ["2b2d52", "5f6485"]}
+const EDGE_COLORS := {"parque": ["76d1ca", "9bb960"], "ciudad": ["2b2d52", "5f6485"], "perrera": ["2b2d52", "7b8388"], "barrio": ["ce997a", "aeac45"]}
+## Luz del ambiente: tiñe todas las capas menos el cielo y las nubes (el barrio es al atardecer).
+const LIGHT := {"barrio": Color(1.12, 0.93, 0.72)}
 ## Las nubes además se mueven solas (unidades por segundo).
 const CLOUD_SPEED := -4.0
 
@@ -32,9 +37,9 @@ var window_lights: Texture2D
 
 
 func _ready() -> void:
-	_has_art = ResourceLoader.exists(ART_FOLDER + scenery + "/piso.png")
+	_has_art = LAYERS.has(scenery) and ResourceLoader.exists(_path(LAYERS[scenery][0][0]))
 	if _has_art:
-		for layer in LAYERS.get(scenery, LAYERS["parque"]):
+		for layer in LAYERS[scenery]:
 			_add_layer(layer[0], layer[1], layer[2])
 		var lights := ART_FOLDER + scenery + "/ventanas.png"
 		if _buildings and ResourceLoader.exists(lights):
@@ -47,8 +52,12 @@ func window_lights_rect() -> Rect2:
 	return _buildings.get_global_transform_with_canvas() * _buildings.get_rect()
 
 
+func _path(file: String) -> String:
+	return ART_FOLDER + (file if "/" in file else scenery + "/" + file) + ".png"
+
+
 func _add_layer(file: String, art_y: float, follow: float) -> void:
-	var path := ART_FOLDER + scenery + "/" + file + ".png"
+	var path := _path(file)
 	if not ResourceLoader.exists(path):
 		return
 	var sprite := Sprite2D.new()
@@ -57,11 +66,13 @@ func _add_layer(file: String, art_y: float, follow: float) -> void:
 	sprite.scale = Vector2.ONE * ART_SCALE
 	sprite.position.y = ART_TOP + art_y * ART_SCALE
 	var parallax := Parallax2D.new()
-	parallax.name = file.capitalize()
+	parallax.name = file.get_file().capitalize()
+	if file != "cielo" and file != "nubes":
+		parallax.modulate = LIGHT.get(scenery, Color.WHITE)
 	parallax.scroll_scale = Vector2(follow, 1.0)
 	parallax.repeat_size = Vector2(sprite.texture.get_width() * ART_SCALE, 0.0)
 	parallax.repeat_times = 3
-	if file == "nubes":
+	if file.get_file() == "nubes":
 		parallax.autoscroll.x = CLOUD_SPEED
 	if file == "edificios":
 		_buildings = sprite

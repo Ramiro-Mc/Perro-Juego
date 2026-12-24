@@ -20,6 +20,9 @@ const SEE_HALF_WIDTH := 34.0
 
 const RUNNER := preload("res://scenes/objects/side_runner.tscn")
 const BACK := preload("res://scenes/objects/back_car.tscn")
+const ART := preload("res://art/objetos/reflector.png")
+## Dónde va el dibujo (dibujado sobre el escenario, a 1/3), con la base en el piso y la lámpara a lamp_height 120.
+const ART_RECT := Rect2(-15.3, -134.0, 32.67, 136.0)
 
 var covered := false
 ## Segundos que queda tapado con un clic.
@@ -151,8 +154,7 @@ func _draw() -> void:
 		_draw_spotted(lamp)
 	var spot := Vector2(spot_x() - global_position.x, 0)
 	# poste y lámpara
-	draw_line(Vector2(0, 0), lamp + Vector2(0, 10), Color("555560"), 4.0)
-	draw_rect(Rect2(lamp + Vector2(-12, -8), Vector2(24, 16)), Color("777784"))
+	draw_texture_rect(ART, ART_RECT, false)
 	var beam := PackedVector2Array([lamp + Vector2(-5, 8), lamp + Vector2(5, 8), spot + Vector2(26, 0), spot + Vector2(-26, 0)])
 	if covered:
 		# tapado: solo se ve el contorno de adónde apunta

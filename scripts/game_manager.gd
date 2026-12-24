@@ -175,6 +175,8 @@ func _count_bones(by_level: Dictionary) -> int:
 
 
 func is_unlocked(index: int) -> bool:
+	if OS.has_feature("editor"):  # al probar desde Godot están todos abiertos; en el juego exportado, no
+		return true
 	return index == 0 or completed.has(index - 1)
 
 

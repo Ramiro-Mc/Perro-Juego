@@ -20,7 +20,9 @@ const SEE_HALF_WIDTH := 34.0
 
 const RUNNER := preload("res://scenes/objects/side_runner.tscn")
 const BACK := preload("res://scenes/objects/back_car.tscn")
+## El palo va detrás de la luz y la cabeza, adelante. Los dos dibujos comparten recorte.
 const ART := preload("res://art/objetos/reflector.png")
+const ART_HEAD := preload("res://art/objetos/reflector_cabeza.png")
 ## Dónde va el dibujo (dibujado sobre el escenario, a 1/3), con la base en el piso y la lámpara a lamp_height 120.
 const ART_RECT := Rect2(-15.3, -134.0, 32.67, 136.0)
 
@@ -155,13 +157,14 @@ func _draw() -> void:
 	var spot := Vector2(spot_x() - global_position.x, 0)
 	# poste y lámpara
 	draw_texture_rect(ART, ART_RECT, false)
-	var beam := PackedVector2Array([lamp + Vector2(-5, 8), lamp + Vector2(5, 8), spot + Vector2(26, 0), spot + Vector2(-26, 0)])
+	var beam := PackedVector2Array([lamp + Vector2(-5, 5), lamp + Vector2(5, 5), spot + Vector2(26, 0), spot + Vector2(-26, 0)])
 	if covered:
 		# tapado: solo se ve el contorno de adónde apunta
 		draw_polyline(PackedVector2Array([beam[0], beam[3], beam[2], beam[1]]), Color(1, 1, 0.8, 0.35), 1.0)
 		draw_set_transform(spot, 0.0, Vector2(1.0, 0.25))
 		draw_arc(Vector2.ZERO, 26.0, 0.0, TAU, 24, Color(1, 1, 0.8, 0.4), 2.0)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		draw_texture_rect(ART_HEAD, ART_RECT, false)
 		# la mano divina tapando
 		draw_circle(lamp + Vector2(0, -4), 18.0, Color(1, 0.95, 0.75, 0.85))
 		for i in 4:
@@ -176,7 +179,8 @@ func _draw() -> void:
 	draw_set_transform(spot, 0.0, Vector2(1.0, 0.25))
 	draw_circle(Vector2.ZERO, 26.0, Color(col, 0.6))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	draw_circle(lamp + Vector2(0, 6), 5.0, Color(1, 1, 0.8) if not alarmed else Color(1, 0.3, 0.2))
+	draw_circle(lamp + Vector2(0, 8), 6.0, Color(1, 1, 0.8) if not alarmed else Color(1, 0.3, 0.2))
+	draw_texture_rect(ART_HEAD, ART_RECT, false)
 	if _flash > 0.0 and int(_flash * 10) % 2 == 0:
 		draw_string(ThemeDB.fallback_font, lamp + Vector2(-8, -14), "!!", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 0.3, 0.2))
 

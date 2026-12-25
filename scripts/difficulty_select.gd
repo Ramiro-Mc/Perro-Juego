@@ -4,6 +4,7 @@ extends Control
 
 
 func _ready() -> void:
+	GameManager.play_music("menu")
 	GameManager.play_ambience("parque")
 	var background := ColorRect.new()
 	background.color = Color(0.25, 0.35, 0.55)
@@ -16,15 +17,15 @@ func _ready() -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 12)
 	center.add_child(column)
-	column.add_child(_label("Elegí la dificultad", 28))
-	column.add_child(_label("Cada una guarda su propio progreso", 12))
+	column.add_child(_label("Choose a difficulty", 28))
+	column.add_child(_label("Each one keeps its own progress", 12))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	column.add_child(row)
 	for i in GameManager.DIFFICULTIES.size():
 		row.add_child(_card(i))
 	var back := Button.new()
-	back.text = "Volver al menú"
+	back.text = "Back to menu"
 	back.add_theme_font_size_override("font_size", 13)
 	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	back.pressed.connect(GameManager.go_to_menu)
@@ -53,7 +54,7 @@ func _card(i: int) -> PanelContainer:
 	text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(text)
 	var button := Button.new()
-	button.text = "Bloqueada" if not unlocked else ("Elegida" if chosen else "Elegir")
+	button.text = "Locked" if not unlocked else ("Selected" if chosen else "Select")
 	button.disabled = not unlocked
 	button.add_theme_font_size_override("font_size", 14)
 	button.pressed.connect(func():

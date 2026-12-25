@@ -38,7 +38,7 @@ func setup(level_name: String, end_text: String, bones_now: Array, bones_before:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
 	panel.add_child(box)
-	box.add_child(_label("¡%s, listo!" % level_name, 22))
+	box.add_child(_label("%s: done!" % level_name, 22))
 	box.add_child(_label(end_text, 12))
 	# huesitos: los de antes, y los recién ganados titilando
 	var shown := []
@@ -50,26 +50,26 @@ func setup(level_name: String, end_text: String, bones_now: Array, bones_before:
 	row.fresh = fresh
 	row.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(row)
-	box.add_child(_label("Huesitos del nivel: %d de 3%s" % [shown.count(true), "  (¡nuevos!)" if fresh.has(true) else ""], 11))
+	box.add_child(_label("Bones in this level: %d of 3%s" % [shown.count(true), "  (new!)" if fresh.has(true) else ""], 11))
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 18)
 	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(grid)
-	_stat(grid, "Tiempo", _format_time(seconds) + ("  ¡récord!" if improved.get("time", false) else ""))
-	_stat(grid, "Vueltas a banderitas", str(returns) + ("  ¡récord!" if improved.get("returns", false) else ""))
-	_stat(grid, "Salvadas al límite", str(saves))
+	_stat(grid, "Time", _format_time(seconds) + ("  record!" if improved.get("time", false) else ""))
+	_stat(grid, "Returns to flags", str(returns) + ("  record!" if improved.get("returns", false) else ""))
+	_stat(grid, "Close calls", str(saves))
 	for i in improved.get("difficulties", []):
-		var news := _label("¡Se abrió la dificultad %s!" % GameManager.DIFFICULTIES[i]["name"], 14)
+		var news := _label("%s difficulty unlocked!" % GameManager.DIFFICULTIES[i]["name"], 14)
 		news.add_theme_color_override("font_color", Color(1, 0.85, 0.35))
 		box.add_child(news)
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 8)
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_child(buttons)
-	_first_button = _button(buttons, "Terminar" if is_last else "Siguiente", GameManager.level_completed)
-	_button(buttons, "Repetir", GameManager.replay_level)
-	_button(buttons, "Menú", GameManager.go_to_menu)
+	_first_button = _button(buttons, "Finish" if is_last else "Next", GameManager.level_completed)
+	_button(buttons, "Replay", GameManager.replay_level)
+	_button(buttons, "Menu", GameManager.go_to_menu)
 	_first_button.grab_focus.call_deferred()
 
 

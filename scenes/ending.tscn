@@ -42,17 +42,17 @@ layout_mode = 2
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 22
-text = "¡El perrito está con su familia!"
+text = "The puppy is back with his family!"
 horizontal_alignment = 1
 
 [node name="Stats" type="Label" parent="Center/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.2, 0.15, 0.1, 1)
 theme_override_font_sizes/font_size = 14
-text = "Sustos: 0"
+text = "Scares: 0"
 horizontal_alignment = 1
 
 [node name="MenuButton" type="Button" parent="Center/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
-text = "Volver al menú"
+text = "Back to menu"

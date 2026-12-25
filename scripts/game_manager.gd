@@ -11,16 +11,17 @@ const LEVELS := [
 	"res://scenes/levels/level_4.tscn",  # El barrio (casa)
 ]
 ## Nombres para la pantalla de elegir nivel (los mismos que level_name de cada escena).
-const LEVEL_NAMES := ["El parque", "La ciudad", "La perrera", "El barrio"]
+const LEVEL_NAMES := ["The Park", "The City", "The Dog Pound", "The Neighborhood"]
 ## Dificultades. Los niveles de cada una están en scenes/levels/ (Normal) o en su subcarpeta.
 ## Muy difícil se abre al terminar los 4 niveles; Límite, al juntar los 12 huesitos (ver difficulty_unlocked).
 enum Difficulty { NORMAL, VERY_HARD, LIMIT }
 const DIFFICULTIES := [
-	{"name": "Normal", "folder": "", "text": "La aventura del perrito.", "unlock": ""},
-	{"name": "Muy difícil", "folder": "muy_dificil/", "text": "Muchas más cosas a la vez.", "unlock": "Terminá el juego"},
-	{"name": "Límite", "folder": "limite/", "text": "Lo más difícil que se puede pasar.", "unlock": "Juntá los 12 huesitos\nen una misma dificultad"},
+	{"name": "Normal", "folder": "", "text": "The puppy's adventure.", "unlock": ""},
+	{"name": "Very Hard", "folder": "muy_dificil/", "text": "Many more things at once.", "unlock": "Finish the game"},
+	{"name": "Extreme", "folder": "limite/", "text": "As hard as it gets and still beatable.", "unlock": "Collect all 12 bones\nin a single difficulty"},
 ]
 const DIFFICULTY_SCENE := "res://scenes/difficulty_select.tscn"
+const TUTORIAL_SCENE := "res://scenes/tutorial.tscn"
 const MENU_SCENE := "res://scenes/menu.tscn"
 const LEVEL_SELECT_SCENE := "res://scenes/level_select.tscn"
 ## Progreso guardado: huesitos, niveles terminados, mejores marcas y controles elegidos.
@@ -47,6 +48,13 @@ const SEQUENCE := [
 ## Huesitos por nivel (3 como máximo cada uno). Se guarda el mejor resultado de cada nivel.
 const BONES_PER_LEVEL := 3
 const AUDIO_FOLDER := "res://audio/"
+## Volumen de la música según el lugar, en decibeles: los temas vienen grabados a volúmenes distintos
+## y esto los empareja. Más cerca de 0 = más fuerte.
+const MUSIC_DB := {"menu": -13.5, "historia": -1.0, "parque": -7.0}
+const MUSIC_DB_DEFAULT := -8.0
+## Temas con introducción: segundo desde el que se repiten. Lo de antes suena una sola vez al empezar.
+const MUSIC_LOOP_FROM := {"menu": 64.0}
+const MUSIC_FADE_OUT := 0.8  # segundos que tarda en irse el tema anterior
 
 ## Dificultad elegida. Cada una guarda sus propios huesitos, niveles terminados y marcas:
 ## bones, completed y best son siempre los de la elegida.
@@ -61,6 +69,12 @@ var retry := false
 var deaths := 0
 ## Controles que el jugador ya usó (no se vuelven a enseñar).
 var learned := {}
+## Controles practicados en el tutorial desde que se abrió el juego: los niveles no los vuelven a enseñar.
+var practiced := {}
+## El tutorial se ofrece una sola vez, al tocar "Jugar" (se guarda con el progreso).
+var tutorial_offered := false
+## true si se entró al tutorial desde "Jugar": al salir empieza la partida en vez de volver al menú.
+var tutorial_then_play := false
 ## Niveles cuyo texto inicial ya se leyó en esta partida (no se vuelve a mostrar).
 var intro_seen := {}
 ## Poderes de teclado cuyo cartel de "¡Nuevo poder!" ya se vio en esta partida (no se repite al reiniciar).
@@ -87,13 +101,12 @@ func _ready() -> void:
 	load_progress()
 	_apply_volumes()
 	_setup_input()
-	_start_music()
 	get_tree().node_added.connect(_add_button_sounds)
 
 
 func start_game() -> void:
 	deaths = 0
-	learned.clear()
+	learned = practiced.duplicate()
 	intro_seen.clear()
 	powers_shown.clear()
 	_step = -1
@@ -216,6 +229,7 @@ func save_progress() -> void:
 		for level in _progress[i]["best"]:
 			cfg.set_value("marcas" + suffix, str(level), _progress[i]["best"][level])
 	cfg.set_value("opciones", "dificultad", difficulty)
+	cfg.set_value("opciones", "tutorial_ofrecido", tutorial_offered)
 	cfg.set_value("opciones", "volumen_musica", music_volume)
 	cfg.set_value("opciones", "volumen_efectos", sfx_volume)
 	cfg.save(SAVE_PATH)
@@ -245,6 +259,7 @@ func load_progress() -> void:
 				_progress[i]["best"][int(key)] = cfg.get_value("marcas" + suffix, key)
 	var chosen: int = clampi(cfg.get_value("opciones", "dificultad", Difficulty.NORMAL), 0, DIFFICULTIES.size() - 1)
 	_use_difficulty(chosen if difficulty_unlocked(chosen) else Difficulty.NORMAL)
+	tutorial_offered = cfg.get_value("opciones", "tutorial_ofrecido", false)
 	music_volume = clampf(cfg.get_value("opciones", "volumen_musica", music_volume), 0.0, 1.0)
 	sfx_volume = clampf(cfg.get_value("opciones", "volumen_efectos", sfx_volume), 0.0, 1.0)
 
@@ -283,6 +298,19 @@ func total_bones() -> int:
 	return _count_bones(bones)
 
 
+## then_play: al terminar o salir del tutorial empieza la partida.
+func go_to_tutorial(then_play := false) -> void:
+	tutorial_then_play = then_play
+	mark_tutorial_offered()
+	get_tree().change_scene_to_file(TUTORIAL_SCENE)
+
+
+func mark_tutorial_offered() -> void:
+	if not tutorial_offered:
+		tutorial_offered = true
+		save_progress()
+
+
 func go_to_difficulty_select() -> void:
 	get_tree().change_scene_to_file(DIFFICULTY_SCENE)
 
@@ -317,16 +345,33 @@ func _load_audio(sound_name: String) -> AudioStream:
 	return null
 
 
-func _start_music() -> void:
-	var stream := _load_audio("music")
+## Música del lugar, en loop: res://audio/musica_<lugar>.ogg (menu, historia, parque, ciudad, perrera, barrio).
+## Si ese lugar no tiene tema propio usa music.ogg, y si tampoco está, queda en silencio.
+## Si ya suena ese tema, sigue de largo (al reiniciar el nivel no vuelve a empezar).
+func play_music(place: String) -> void:
+	var stream := _load_audio("musica_" + place)
+	if stream == null:
+		stream = _load_audio("music")
+	if _music and _music.stream == stream:
+		return
+	if _music:
+		var old := _music
+		_music = null
+		var fade_out := old.create_tween()
+		fade_out.tween_property(old, "volume_db", -50.0, MUSIC_FADE_OUT)
+		fade_out.tween_callback(old.queue_free)
 	if stream == null:
 		return
+	if stream is AudioStreamOggVorbis:
+		stream.loop = true  # vuelve a empezar sin corte
+		stream.loop_offset = MUSIC_LOOP_FROM.get(place, 0.0)
 	_music = AudioStreamPlayer.new()
+	_music.process_mode = Node.PROCESS_MODE_ALWAYS  # en la pausa sigue sonando
 	_music.stream = stream
-	_music.volume_db = -8.0
+	_music.volume_db = MUSIC_DB.get(place, MUSIC_DB_DEFAULT)
 	_music.bus = "Musica"
 	add_child(_music)
-	_music.finished.connect(_music.play)  # loop
+	_music.finished.connect(_music.play)  # loop de los .wav y .mp3
 	_music.play()
 
 

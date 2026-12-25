@@ -20,8 +20,8 @@
 
 [node name="Level_3" type="Node2D"]
 script = ExtResource("level")
-level_name = "La perrera"
-intro_text = "Que no lo vean los reflectores."
+level_name = "The Dog Pound"
+intro_text = "Don't let the searchlights spot him."
 powers = Array[String](["push", "wall", "hold", "catch", "bridge", "light", "pet", "cover"])
 unlocks = {
 "slow": 150.0
@@ -229,7 +229,7 @@ drift = Vector2(-15, -12)
 [node name="Pigeons1" parent="World" instance=ExtResource("pigeons")]
 position = Vector2(1580, 300)
 
-[node name="X100" parent="World" instance=ExtResource("runner")]
+[node name="Perrero_izq_270" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
 trigger_x = 269.7
 kind = "perrero"
@@ -237,7 +237,7 @@ speed = 110.0
 spawn_distance = 400.0
 color = Color(0.35, 0.45, 0.35, 1)
 
-[node name="X101" parent="World" instance=ExtResource("runner")]
+[node name="Perrero_der_605" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
 trigger_x = 605.0
 from_right = true
@@ -246,20 +246,20 @@ speed = 110.0
 spawn_distance = 420.0
 color = Color(0.35, 0.45, 0.35, 1)
 
-[node name="X102" parent="World" instance=ExtResource("backcar")]
+[node name="Perro_jaula_830" parent="World" instance=ExtResource("backcar")]
 position = Vector2(830, 300)
 trigger_x = 693.2
 kind = "perro_jaula"
 approach_time = 3.2
 color = Color(0.48, 0.35, 0.23, 1)
 
-[node name="X103" parent="World" instance=ExtResource("light")]
+[node name="Reflector_1420" parent="World" instance=ExtResource("light")]
 position = Vector2(1420, 300)
 sweep = 150.0
 period = 4.4
 phase = 0.6
 
-[node name="X104" parent="World" instance=ExtResource("runner")]
+[node name="Perro_bravo_izq_600" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
 trigger_x = 599.7
 kind = "perro_bravo"
@@ -267,12 +267,12 @@ speed = 110.0
 spawn_distance = 400.0
 color = Color(0.4, 0.3, 0.25, 1)
 
-[node name="X105" parent="World" instance=ExtResource("faller")]
+[node name="Balde_502" parent="World" instance=ExtResource("faller")]
 position = Vector2(-500, 300)
 trigger_x = 502.5
 kind = "balde"
 
-[node name="X106" parent="World" instance=ExtResource("runner")]
+[node name="Perrero_der_885" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
 trigger_x = 885.0
 from_right = true
@@ -281,7 +281,7 @@ speed = 110.0
 spawn_distance = 420.0
 color = Color(0.35, 0.45, 0.35, 1)
 
-[node name="X107" parent="World" instance=ExtResource("runner")]
+[node name="Perrero_izq_980" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
 trigger_x = 979.7
 kind = "perrero"
@@ -289,7 +289,7 @@ speed = 110.0
 spawn_distance = 400.0
 color = Color(0.35, 0.45, 0.35, 1)
 
-[node name="X108" parent="World" instance=ExtResource("runner")]
+[node name="Perrero_der_1175" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
 trigger_x = 1175.0
 from_right = true
@@ -298,11 +298,11 @@ speed = 110.0
 spawn_distance = 420.0
 color = Color(0.35, 0.45, 0.35, 1)
 
-[node name="X109" parent="World" instance=ExtResource("pit")]
+[node name="Pozo_1010" parent="World" instance=ExtResource("pit")]
 position = Vector2(1010, 300)
 trigger_x = 590.0
 
-[node name="X110" parent="World" instance=ExtResource("runner")]
+[node name="Perro_bravo_der_505" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
 trigger_x = 505.0
 from_right = true
@@ -311,7 +311,7 @@ speed = 110.0
 spawn_distance = 420.0
 color = Color(0.4, 0.3, 0.25, 1)
 
-[node name="X111" parent="World" instance=ExtResource("runner")]
+[node name="Perrero_izq_390" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
 trigger_x = 389.7
 kind = "perrero"
@@ -319,7 +319,7 @@ speed = 110.0
 spawn_distance = 400.0
 color = Color(0.35, 0.45, 0.35, 1)
 
-[node name="X112" parent="World" instance=ExtResource("runner")]
+[node name="Perrero_izq_840" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
 trigger_x = 839.7
 kind = "perrero"
@@ -327,38 +327,38 @@ speed = 110.0
 spawn_distance = 400.0
 color = Color(0.35, 0.45, 0.35, 1)
 
-[node name="X113" parent="World" instance=ExtResource("faller")]
+[node name="Balde_1222" parent="World" instance=ExtResource("faller")]
 position = Vector2(-500, 300)
 trigger_x = 1222.5
 kind = "balde"
 
-[node name="X114" parent="World" instance=ExtResource("backcar")]
+[node name="Perro_jaula_1330" parent="World" instance=ExtResource("backcar")]
 position = Vector2(1330, 300)
 trigger_x = 1193.2
 kind = "perro_jaula"
 approach_time = 3.2
 color = Color(0.48, 0.35, 0.23, 1)
 
-[node name="X115" parent="World" instance=ExtResource("faller")]
+[node name="Balde_792" parent="World" instance=ExtResource("faller")]
 position = Vector2(-500, 300)
 trigger_x = 792.5
 kind = "balde"
 
-[node name="X116" parent="World" instance=ExtResource("light")]
+[node name="Reflector_312" parent="World" instance=ExtResource("light")]
 position = Vector2(312, 300)
 sweep = 150.0
 period = 5.06
 phase = 0.82
 
-[node name="X117" parent="World" instance=ExtResource("pigeons")]
+[node name="Palomas_1138" parent="World" instance=ExtResource("pigeons")]
 position = Vector2(1138, 300)
 
-[node name="X118" parent="World" instance=ExtResource("faller")]
+[node name="Balde_1460" parent="World" instance=ExtResource("faller")]
 position = Vector2(-500, 300)
 trigger_x = 1460.5
 kind = "balde"
 
-[node name="X200" parent="World" instance=ExtResource("runner")]
+[node name="Guardia_der_1773" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
 trigger_x = 1772.7
 from_right = true
@@ -367,7 +367,7 @@ speed = 95.0
 spawn_distance = 420.0
 color = Color(0.25, 0.3, 0.42, 1)
 
-[node name="X201" parent="World" instance=ExtResource("runner")]
+[node name="Perrero_izq_1750" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
 trigger_x = 1749.7
 kind = "perrero"
@@ -375,14 +375,14 @@ speed = 110.0
 spawn_distance = 400.0
 color = Color(0.35, 0.45, 0.35, 1)
 
-[node name="X202" parent="World" instance=ExtResource("backcar")]
+[node name="Perro_jaula_2160" parent="World" instance=ExtResource("backcar")]
 position = Vector2(2160, 300)
 trigger_x = 2023.2
 kind = "perro_jaula"
 approach_time = 3.2
 color = Color(0.48, 0.35, 0.23, 1)
 
-[node name="X203" parent="World" instance=ExtResource("runner")]
+[node name="Perrero_der_2145" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
 trigger_x = 2145.0
 from_right = true
@@ -391,12 +391,12 @@ speed = 110.0
 spawn_distance = 420.0
 color = Color(0.35, 0.45, 0.35, 1)
 
-[node name="X204" parent="World" instance=ExtResource("faller")]
+[node name="Balde_1922" parent="World" instance=ExtResource("faller")]
 position = Vector2(-500, 300)
 trigger_x = 1922.5
 kind = "balde"
 
-[node name="X205" parent="World" instance=ExtResource("runner")]
+[node name="Perro_bravo_izq_1900" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
 trigger_x = 1899.7
 kind = "perro_bravo"
@@ -404,12 +404,12 @@ speed = 110.0
 spawn_distance = 400.0
 color = Color(0.4, 0.3, 0.25, 1)
 
-[node name="X206" parent="World" instance=ExtResource("faller")]
+[node name="Balde_2172" parent="World" instance=ExtResource("faller")]
 position = Vector2(-500, 300)
 trigger_x = 2172.5
 kind = "balde"
 
-[node name="X207" parent="World" instance=ExtResource("runner")]
+[node name="Perrero_izq_2050" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
 trigger_x = 2049.7
 kind = "perrero"
@@ -417,11 +417,11 @@ speed = 110.0
 spawn_distance = 400.0
 color = Color(0.35, 0.45, 0.35, 1)
 
-[node name="X208" parent="World" instance=ExtResource("pit")]
+[node name="Pozo_1980" parent="World" instance=ExtResource("pit")]
 position = Vector2(1980, 300)
 trigger_x = 1560.0
 
-[node name="X209" parent="World" instance=ExtResource("runner")]
+[node name="Perrero_der_1985" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
 trigger_x = 1985.0
 from_right = true
@@ -430,7 +430,7 @@ speed = 110.0
 spawn_distance = 420.0
 color = Color(0.35, 0.45, 0.35, 1)
 
-[node name="X300" parent="World" instance=ExtResource("runner")]
+[node name="Perrero_izq_2700" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
 trigger_x = 2699.7
 kind = "perrero"
@@ -438,7 +438,7 @@ speed = 110.0
 spawn_distance = 400.0
 color = Color(0.35, 0.45, 0.35, 1)
 
-[node name="X301" parent="World" instance=ExtResource("runner")]
+[node name="Perrero_der_3125" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
 trigger_x = 3125.0
 from_right = true
@@ -447,7 +447,7 @@ speed = 110.0
 spawn_distance = 420.0
 color = Color(0.35, 0.45, 0.35, 1)
 
-[node name="X302" parent="World" instance=ExtResource("runner")]
+[node name="Perrero_der_2995" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
 trigger_x = 2995.0
 from_right = true
@@ -456,12 +456,12 @@ speed = 110.0
 spawn_distance = 420.0
 color = Color(0.35, 0.45, 0.35, 1)
 
-[node name="X303" parent="World" instance=ExtResource("faller")]
+[node name="Balde_2852" parent="World" instance=ExtResource("faller")]
 position = Vector2(-500, 300)
 trigger_x = 2852.5
 kind = "balde"
 
-[node name="X304" parent="World" instance=ExtResource("runner")]
+[node name="Perrero_der_2875" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
 trigger_x = 2875.0
 from_right = true
@@ -470,7 +470,7 @@ speed = 110.0
 spawn_distance = 420.0
 color = Color(0.35, 0.45, 0.35, 1)
 
-[node name="X305" parent="World" instance=ExtResource("runner")]
+[node name="Perrero_izq_2800" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
 trigger_x = 2799.7
 kind = "perrero"
@@ -478,7 +478,7 @@ speed = 110.0
 spawn_distance = 400.0
 color = Color(0.35, 0.45, 0.35, 1)
 
-[node name="X306" parent="World" instance=ExtResource("runner")]
+[node name="Perrero_der_2495" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
 trigger_x = 2495.0
 from_right = true
@@ -487,19 +487,19 @@ speed = 110.0
 spawn_distance = 420.0
 color = Color(0.35, 0.45, 0.35, 1)
 
-[node name="X307" parent="World" instance=ExtResource("faller")]
+[node name="Balde_3112" parent="World" instance=ExtResource("faller")]
 position = Vector2(-500, 300)
 trigger_x = 3112.5
 kind = "balde"
 
-[node name="X308" parent="World" instance=ExtResource("backcar")]
+[node name="Perro_jaula_2900" parent="World" instance=ExtResource("backcar")]
 position = Vector2(2900, 300)
 trigger_x = 2763.2
 kind = "perro_jaula"
 approach_time = 3.2
 color = Color(0.48, 0.35, 0.23, 1)
 
-[node name="X309" parent="World" instance=ExtResource("runner")]
+[node name="Perrero_izq_2890" parent="World" instance=ExtResource("runner")]
 position = Vector2(-500, 300)
 trigger_x = 2889.7
 kind = "perrero"
@@ -507,7 +507,7 @@ speed = 110.0
 spawn_distance = 400.0
 color = Color(0.35, 0.45, 0.35, 1)
 
-[node name="X311" parent="World" instance=ExtResource("faller")]
+[node name="Balde_2800" parent="World" instance=ExtResource("faller")]
 position = Vector2(-500, 300)
 trigger_x = 2800.5
 kind = "balde"
@@ -517,7 +517,7 @@ position = Vector2(3400, 300)
 style = "agujero"
 sleep_offset = -8.0
 member_name = ""
-end_text = "Salió por el agujero y se durmió del otro lado."
+end_text = "He got out through the hole and fell asleep on the other side."
 
 [node name="Dog" parent="World" instance=ExtResource("dog")]
 position = Vector2(120, 300)

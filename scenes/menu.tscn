@@ -1,14 +1,7 @@
-[gd_scene load_steps=46 format=3]
+[gd_scene load_steps=37 format=3]
 
 [ext_resource type="Script" path="res://scripts/menu.gd" id="menu"]
-[ext_resource type="Texture2D" path="res://art/perro_caminar_01.png" id="perro1"]
-[ext_resource type="Texture2D" path="res://art/perro_caminar_02.png" id="perro2"]
-[ext_resource type="Texture2D" path="res://art/perro_caminar_03.png" id="perro3"]
-[ext_resource type="Texture2D" path="res://art/perro_caminar_04.png" id="perro4"]
-[ext_resource type="Texture2D" path="res://art/perro_caminar_05.png" id="perro5"]
-[ext_resource type="Texture2D" path="res://art/perro_caminar_06.png" id="perro6"]
-[ext_resource type="Texture2D" path="res://art/perro_caminar_07.png" id="perro7"]
-[ext_resource type="Texture2D" path="res://art/perro_caminar_08.png" id="perro8"]
+[ext_resource type="Texture2D" path="res://art/perro_dormido_01.png" id="perro_dormido"]
 [ext_resource type="Script" path="res://scripts/sketch_frames.gd" id="sketch"]
 [ext_resource type="Script" path="res://scripts/sign_button.gd" id="sign"]
 [ext_resource type="Texture2D" path="res://art/ui/titulo/titulo_0.png" id="t0"]
@@ -223,16 +216,14 @@ script = ExtResource("sketch")
 frames = Array[Texture2D]([ExtResource("dificultad0"), ExtResource("dificultad1"), ExtResource("dificultad2")])
 
 [node name="Perro" type="TextureRect" parent="Diorama"]
-offset_left = 850.0
+offset_left = 658.11
 offset_top = 582.0
-offset_right = 1210.0
+offset_right = 1018.1105
 offset_bottom = 872.0
 mouse_filter = 2
-texture = ExtResource("perro1")
+texture = ExtResource("perro_dormido")
 expand_mode = 1
 stretch_mode = 5
-script = ExtResource("sketch")
-frames = Array[Texture2D]([ExtResource("perro1"), ExtResource("perro2"), ExtResource("perro3"), ExtResource("perro4"), ExtResource("perro5"), ExtResource("perro6"), ExtResource("perro7"), ExtResource("perro8")])
 
 [node name="Titulo" type="TextureRect" parent="Diorama"]
 offset_left = 940.0
@@ -385,7 +376,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 theme_override_colors/font_color = Color(0.353, 0.208, 0.133, 1)
 theme_override_font_sizes/font_size = 36
-text = "Hecho para la BOB Game Jam 2026"
+text = "Made for the BOB Game Jam 2026"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -408,7 +399,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 theme_override_colors/font_color = Color(0.353, 0.208, 0.133, 1)
 theme_override_font_sizes/font_size = 36
-text = "Arte: Santiago Pereira, Camila Mariscal"
+text = "Art: Santiago Pereira, Camila Mariscal"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -431,7 +422,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 theme_override_colors/font_color = Color(0.353, 0.208, 0.133, 1)
 theme_override_font_sizes/font_size = 36
-text = "Música: Rocco Art, Salvador Vallejos"
+text = "Music: Rocco Art, Salvador Vallejos"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -454,6 +445,6 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 theme_override_colors/font_color = Color(0.353, 0.208, 0.133, 1)
 theme_override_font_sizes/font_size = 36
-text = "Código: Ramiro Martinez Castro, Camila Mariscal"
+text = "Code: Ramiro Martinez Castro, Camila Mariscal"
 horizontal_alignment = 1
 vertical_alignment = 1

@@ -8,14 +8,14 @@ signal done
 const GOD := preload("res://scripts/god.gd")
 
 const TEXTS := {
-	"push": ["Empuje", "Saca lo liviano"],
-	"wall": ["Muro", "Frena lo pesado"],
-	"slow": ["Lento", "Aguantá a uno mientras se recarga el Muro"],
+	"push": ["Push", "Knocks light things away"],
+	"wall": ["Wall", "Stops heavy things"],
+	"slow": ["Slow", "Hold one off while Wall recharges"],
 }
 const PROMPTS := {
-	"push": "Tocá dos veces A, W o D",
-	"wall": "Mantené A, W o D",
-	"slow": "Apuntá con el mouse y apretá E",
+	"push": "Double tap A, W or D",
+	"wall": "Hold A, W or D",
+	"slow": "Aim with the mouse and press E",
 }
 ## Tiempo mínimo en pantalla (ms), para que no se cierre con una tecla que ya venían apretando.
 const MIN_MSEC := 400
@@ -41,7 +41,7 @@ func setup(power: String) -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
 	center.add_child(box)
-	_label(box, "¡Nuevo poder: %s!" % TEXTS[power][0], 24, Color(1, 0.85, 0.35))
+	_label(box, "New power: %s!" % TEXTS[power][0], 24, Color(1, 0.85, 0.35))
 	var icon := PowerIcon.new(power, 84.0)
 	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	icon.selected = true

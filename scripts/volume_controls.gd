@@ -7,7 +7,7 @@ func _init(font_size := 12) -> void:
 	columns = 2
 	add_theme_constant_override("h_separation", 10)
 	add_theme_constant_override("v_separation", 6)
-	for pair in [["Música", "musica", GameManager.music_volume], ["Efectos", "efectos", GameManager.sfx_volume]]:
+	for pair in [["Music", "musica", GameManager.music_volume], ["Effects", "efectos", GameManager.sfx_volume]]:
 		var label := Label.new()
 		label.text = pair[0]
 		label.add_theme_font_size_override("font_size", font_size)

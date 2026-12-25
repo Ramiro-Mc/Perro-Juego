@@ -5,7 +5,7 @@ extends Node2D
 ## El nivel está dividido en secciones por puntos de control (banderitas, scenes/objects/checkpoint.tscn).
 ## Si el perrito se lastima: cámara lenta y el tiempo vuelve para atrás hasta el último punto de control.
 
-@export var level_name := "El parque"
+@export var level_name := "The Park"
 @export_multiline var intro_text := ""
 ## Cuánto más a la derecha que el perrito mira la cámara (perrito "un toquecito" a la izquierda).
 @export var camera_lead := 35.0
@@ -82,6 +82,7 @@ var _pause: PauseMenu = null
 
 
 func _ready() -> void:
+	GameManager.play_music($Background.scenery)
 	GameManager.play_ambience($Background.scenery)
 	dog.goal_x = goal.position.x + goal.sleep_offset
 	dog.sniff_enabled = random_sniff
@@ -101,13 +102,13 @@ func _ready() -> void:
 	hud.setup_powers(god.unlocked)
 	for bone in get_tree().get_nodes_in_group("bones"):
 		var i: int = bone.index
-		bone.collected.connect(func(): bones[i] = true; _update_bones(); hud.show_message("¡Huesito %d de 3!" % (i + 1), 1.2))
+		bone.collected.connect(func(): bones[i] = true; _update_bones(); hud.show_message("Bone %d of 3!" % (i + 1), 1.2))
 	for checkpoint in get_tree().get_nodes_in_group("checkpoints"):
 		checkpoint.reached.connect(_on_checkpoint)
 	_update_bones()
 	_update_camera()
 	camera.reset_smoothing()
-	hud.set_level_name("Nivel %d: %s%s" % [GameManager.current_level + 1, level_name,
+	hud.set_level_name("Level %d: %s%s" % [GameManager.current_level + 1, level_name,
 			"" if GameManager.difficulty == GameManager.Difficulty.NORMAL else " · " + GameManager.DIFFICULTIES[GameManager.difficulty]["name"]])
 	if _waiting_intro:
 		god.enabled = false
@@ -350,11 +351,8 @@ func _open_pause() -> void:
 
 
 func _update_bones() -> void:
-	# Se muestran también los que ya ganó en intentos anteriores.
-	var shown := GameManager.bones_of(GameManager.current_level)
-	for i in shown.size():
-		shown[i] = shown[i] or bones[i]
-	hud.set_bones(shown)
+	# Solo los de esta partida: los ganados antes se ven al elegir nivel y en la pantalla final.
+	hud.set_bones(bones.duplicate())
 
 
 ## Cuando el perrito se lastima: cámara lenta, y después el tiempo vuelve unos segundos para atrás
@@ -408,7 +406,7 @@ var _rewind_target_frame := {}
 func _on_checkpoint() -> void:
 	_history.append(_snapshot())
 	_checkpoint_index = _history.size() - 1
-	hud.show_message("¡Punto de control!", 1.2)
+	hud.show_message("Checkpoint!", 1.2)
 
 
 ## Sigue el juego desde el punto al que se rebobinó.
@@ -430,7 +428,7 @@ func _resume() -> void:
 		bones[bone.index] = bone.state == bone.State.COLLECTED
 	_update_bones()
 	hud.set_rewinding(false)
-	hud.show_message("¡Otra vez desde el punto de control!" if _checkpoint_index > 0 else "¡Otra vez!", 1.2)
+	hud.show_message("Again from the checkpoint!" if _checkpoint_index > 0 else "Try again!", 1.2)
 	_rewinding = false
 	_finished = false
 	god.enabled = true

@@ -5,6 +5,7 @@ extends Control
 
 
 func _ready() -> void:
+	GameManager.play_music("menu")
 	GameManager.play_ambience("parque")
 	var background := ColorRect.new()
 	background.color = Color(0.25, 0.35, 0.55)
@@ -17,11 +18,11 @@ func _ready() -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 12)
 	center.add_child(column)
-	var title := _label("Elegí nivel", 28)
+	var title := _label("Choose a level", 28)
 	title.add_theme_constant_override("outline_size", 8)
 	column.add_child(title)
-	column.add_child(_label("Dificultad: " + GameManager.DIFFICULTIES[GameManager.difficulty]["name"], 14))
-	column.add_child(_label("Huesitos en total: %d de %d" % [GameManager.total_bones(), GameManager.LEVELS.size() * GameManager.BONES_PER_LEVEL], 12))
+	column.add_child(_label("Difficulty: " + GameManager.DIFFICULTIES[GameManager.difficulty]["name"], 14))
+	column.add_child(_label("Total bones: %d of %d" % [GameManager.total_bones(), GameManager.LEVELS.size() * GameManager.BONES_PER_LEVEL], 12))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	column.add_child(row)
@@ -32,7 +33,7 @@ func _ready() -> void:
 		if first_button == null and GameManager.is_unlocked(i):
 			first_button = card.get_meta("button")
 	var back := Button.new()
-	back.text = "Volver al menú"
+	back.text = "Back to menu"
 	back.add_theme_font_size_override("font_size", 13)
 	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	back.pressed.connect(GameManager.go_to_menu)
@@ -55,23 +56,23 @@ func _card(i: int) -> PanelContainer:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)
 	card.add_child(box)
-	box.add_child(_label("Nivel %d" % (i + 1), 11))
+	box.add_child(_label("Level %d" % (i + 1), 11))
 	box.add_child(_label(GameManager.LEVEL_NAMES[i], 16))
 	var bones := BoneRow.new(GameManager.bones_of(i))
 	bones.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(bones)
 	var record: Dictionary = GameManager.best.get(i, {})
-	var info := "Sin jugar"
+	var info := "Not played yet"
 	if not unlocked:
-		info = "Bloqueado\nTerminá el nivel %d" % i
+		info = "Locked\nFinish level %d" % i
 	elif record.has("time"):
-		info = "Mejor tiempo: %s\nMenos vueltas: %d" % [format_time(record["time"]), record["returns"]]
+		info = "Best time: %s\nFewest returns: %d" % [format_time(record["time"]), record["returns"]]
 	box.add_child(_label(info, 10))
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(spacer)
 	var button := Button.new()
-	button.text = "Jugar" if unlocked else "Bloqueado"
+	button.text = "Play" if unlocked else "Locked"
 	button.disabled = not unlocked
 	button.add_theme_font_size_override("font_size", 14)
 	button.pressed.connect(GameManager.play_from_select.bind(i))

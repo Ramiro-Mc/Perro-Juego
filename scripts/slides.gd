@@ -13,6 +13,7 @@ var _busy := false
 
 
 func _ready() -> void:
+	GameManager.play_music("historia")
 	_group = GameManager.current_slides
 	_slides = Story.SLIDES.get(_group, [])
 	if _slides.is_empty():
@@ -34,9 +35,9 @@ func _show(index: int) -> void:
 	else:
 		picture.texture = null
 		placeholder.visible = true
-		placeholder.text = "[ Ilustración %s_%d.png ]\n%s" % [_group, index + 1, slide["art"]]
+		placeholder.text = "[ Illustration %s_%d.png ]\n%s" % [_group, index + 1, slide["art"]]
 	text_label.text = slide["text"]
-	hint.text = "Clic o cualquier tecla para seguir  ·  Esc para saltear  (%d/%d)" % [index + 1, _slides.size()]
+	hint.text = "Click or press any key to continue  ·  Esc to skip  (%d/%d)" % [index + 1, _slides.size()]
 	modulate.a = 0.0
 	var tween := create_tween()
 	tween.tween_property(self, "modulate:a", 1.0, 0.35)

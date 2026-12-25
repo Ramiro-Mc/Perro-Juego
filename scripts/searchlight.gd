@@ -1,5 +1,5 @@
 extends Node2D
-## Reflector de la perrera: su luz barre el piso (lento). Si ilumina al perrito, "¡TE VIERON!", suena la alarma
+## Reflector de la perrera: su luz barre el piso (lento). Si ilumina al perrito, "SPOTTED!", suena la alarma
 ## y salta de todo: dos perreros (uno de cada lado), un perro bravo y un perro de las jaulas del fondo.
 ## Solución (MOUSE, "cover"): un clic en el reflector lo tapa cover_time segundos. Hay varios a la vez y se destapan
 ## solos: aunque esté tapado se ve adónde apunta, así elegís cuál tapar y cuándo.
@@ -34,7 +34,7 @@ var alarmed := false
 var _clock := 0.0
 var _seen := 0.0
 var _flash := 0.0
-## Segundos que quedan del aviso "¡TE VIERON!" con las líneas hacia los bordes por donde entran los perreros.
+## Segundos que quedan del aviso "SPOTTED!" con las líneas hacia los bordes por donde entran los perreros.
 var _spotted := 0.0
 var rewind_props: Array[String] = ["covered", "_cover_left", "alarmed", "_clock", "_seen", "_flash", "_spotted"]
 const SPOTTED_TIME := 1.8
@@ -107,13 +107,13 @@ func _alarm(dog: Node2D) -> void:
 	_flash = 1.0
 	_spotted = SPOTTED_TIME
 	GameManager.play_sound("alarm")
-	# Que se entienda la causa: el tiempo se frena un momento, "¡TE VIERON!" sobre la lámpara,
+	# Que se entienda la causa: el tiempo se frena un momento, "SPOTTED!" sobre la lámpara,
 	# líneas hasta los bordes por donde entran, y la primera vez un aviso que lo explica.
 	var god := get_tree().get_first_node_in_group("god")
 	if god:
-		god._show_hint("hint_light", "Tapá la luz", self)
+		god._show_hint("hint_light", "Cover the light", self)
 	if catch_on_sight:
-		# lo atrapan: el tiempo se frena un instante con "¡TE VIERON!" y después vuelve a la banderita
+		# lo atrapan: el tiempo se frena un instante con "SPOTTED!" y después vuelve a la banderita
 		Engine.time_scale = SPOTTED_SCALE
 		await get_tree().create_timer(0.7, true, false, true).timeout
 		Engine.time_scale = 1.0
@@ -200,7 +200,7 @@ func _draw_spotted(lamp: Vector2) -> void:
 		var dir := signf(target.x - lamp.x)
 		draw_colored_polygon(PackedVector2Array([target + Vector2(-14 * dir, -10), target + Vector2(-14 * dir, 10), target]), Color(1, 0.3, 0.2, a))
 	var font := ThemeDB.fallback_font
-	var text := "¡TE VIERON!"
+	var text := "SPOTTED!"
 	var size := 22
 	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	var pos := lamp + Vector2(-w / 2.0, -26)

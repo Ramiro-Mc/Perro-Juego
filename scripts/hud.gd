@@ -79,7 +79,7 @@ var _intro_prompt: Label
 func show_intro(text: String) -> void:
 	show_message(text, INF)
 	_intro_prompt = Label.new()
-	_intro_prompt.text = "Apretá cualquier tecla o hacé clic para empezar"
+	_intro_prompt.text = "Press any key or click to start"
 	_intro_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_intro_prompt.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	_intro_prompt.offset_top = -58.0
@@ -156,7 +156,7 @@ func set_flash(amount: float) -> void:
 	_flash_rect.visible = amount > 0.01
 
 
-## Huesitos del nivel: [1, 2, 3] (true = agarrado, con borde dorado).
+## Huesitos del nivel: [1, 2, 3] (true = agarrado, a color).
 func set_bones(earned: Array) -> void:
 	bones_box.earned = earned
 	bones_box.queue_redraw()

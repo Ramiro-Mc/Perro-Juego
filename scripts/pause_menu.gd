@@ -34,14 +34,14 @@ func _ready() -> void:
 	box.add_theme_constant_override("separation", 8)
 	panel.add_child(box)
 	var title := Label.new()
-	title.text = "Pausa"
+	title.text = "Paused"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 24)
 	box.add_child(title)
-	_resume_button = _button(box, "Seguir", close)
-	_button(box, "Reiniciar nivel", func(): _leave(); GameManager.restart_level())
-	_button(box, "Elegir nivel", func(): _leave(); GameManager.go_to_level_select())
-	_button(box, "Menú principal", func(): _leave(); GameManager.go_to_menu())
+	_resume_button = _button(box, "Resume", close)
+	_button(box, "Restart level", func(): _leave(); GameManager.restart_level())
+	_button(box, "Choose level", func(): _leave(); GameManager.go_to_level_select())
+	_button(box, "Main menu", func(): _leave(); GameManager.go_to_menu())
 	var volume := VolumeControls.new()
 	volume.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(volume)

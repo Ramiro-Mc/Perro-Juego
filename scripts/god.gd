@@ -242,7 +242,7 @@ func _use_slow() -> void:
 	# mientras se enseña, solo vale apuntando a la amenaza: si no, se aprende mal y se gasta
 	var wrong: bool = tutorial_power == "slow" and _tutorial_target is Threat and side != power_side(_tutorial_target)
 	if wrong or (cooldowns["slow"] <= 0.0 and not _something_comes(side)):
-		var text := "apuntá con el mouse" if wrong else "de ahí no viene nada"
+		var text := "aim with the mouse" if wrong else "nothing coming from there"
 		_effects.append({"pos": dog.global_position + AIM_OFFSETS[side], "age": 0.0, "ok": false, "text": text})
 		GameManager.play_sound("miss", -6.0)
 		return
@@ -278,7 +278,7 @@ func use_power(power: String, side: String) -> void:
 	if not power in unlocked or not side in unlocked_sides():
 		return
 	if cooldowns[power] > 0.0:
-		_effects.append({"pos": dog.global_position + Vector2(0, -70), "age": 0.0, "ok": false, "text": "recargando"})
+		_effects.append({"pos": dog.global_position + Vector2(0, -70), "age": 0.0, "ok": false, "text": "recharging"})
 		GameManager.play_sound("miss", -6.0)
 		return
 	match power:
@@ -325,7 +325,7 @@ func _push(side: String) -> void:
 	var heavy := _closest_threat(side, true)
 	var offsets := {"left": Vector2(-60, -20), "right": Vector2(60, -20), "back": Vector2(0, -50)}
 	if heavy and heavy.in_reach(dog.global_position, reach):
-		_effects.append({"pos": heavy.visual_position(), "age": 0.0, "ok": false, "text": "¡pesado! Mantené %s" % KEYS[side] if "wall" in unlocked else "¡pesado!"})
+		_effects.append({"pos": heavy.visual_position(), "age": 0.0, "ok": false, "text": "Heavy! Hold %s" % KEYS[side] if "wall" in unlocked else "Heavy!"})
 	else:
 		_effects.append({"pos": dog.global_position + offsets[side], "age": 0.0, "ok": false})
 		_ring_flash = 0.5  # el círculo titila: "solo alcanzo lo que está acá adentro"
@@ -666,20 +666,20 @@ const ALWAYS := ["bone", "lamp", "umbrella", "pigeons"]
 ## Una frase corta por control: la tecla dibujada ya dice qué apretar.
 ## Las de los poderes de teclado dependen del lado: las dibuja draw_power_keys.
 const TUTORIAL := {
-	"push": ["", "¡Dos toques rápidos!"],
-	"wall": ["", "¡Pesado! Mantené apretado"],
-	"slow": ["", "¡El Muro se recarga! Apuntale y apretá E"],
-	"hold": ["CLIC", "Sostenelo: después queda quieto"],
-	"catch": ["CLIC", "Agarralo y tiralo lejos"],
-	"bridge": ["CLIC", "Uní los dos bordes"],
-	"light": ["CLIC", "Es tu linterna"],
-	"pet": ["CLIC", "¡Se asustó! Acaricialo"],
-	"cover": ["CLIC", "Clic: la tapás un rato"],
-	"cloud": ["CLIC", "Rompé las que le van a pegar"],
-	"bone": ["CLIC", "¡Llevaselo!"],
-	"lamp": ["CLIC", "Prendelo antes de que pase"],
-	"umbrella": ["CLIC", "Ponéselo al perrito"],
-	"pigeons": ["MOUSE", "¡Espantalas! Mouse rápido"],
+	"push": ["", "Quick double tap!"],
+	"wall": ["", "Heavy! Press and hold"],
+	"slow": ["", "Wall is recharging! Aim at it and press E"],
+	"hold": ["CLIC", "Hold it: then it stays still"],
+	"catch": ["CLIC", "Grab it and throw it away"],
+	"bridge": ["CLIC", "Connect both edges"],
+	"light": ["CLIC", "It's your flashlight"],
+	"pet": ["CLIC", "He got scared! Pet him"],
+	"cover": ["CLIC", "Click: cover it for a while"],
+	"cloud": ["CLIC", "Break the ones about to hit him"],
+	"bone": ["CLIC", "Take it to him!"],
+	"lamp": ["CLIC", "Light it before he walks by"],
+	"umbrella": ["CLIC", "Put it over the puppy"],
+	"pigeons": ["MOUSE", "Shoo them! Move the mouse fast"],
 }
 
 
@@ -815,6 +815,11 @@ func _tutorial_anchor() -> Vector2:
 	return target.global_position
 
 
+## true si el cartel de la enseñanza ya muestra la tecla de esto: la de siempre no se dibuja, así no sale dos veces.
+func is_teaching(target: Node2D) -> bool:
+	return tutorial_power != "" and target == _tutorial_target
+
+
 func _draw_tutorial() -> void:
 	if tutorial_power == "" or not is_instance_valid(_tutorial_target):
 		return
@@ -871,17 +876,15 @@ func _update_hints(real_delta: float) -> void:
 	if dog == null or not dog.is_alive():
 		return
 	if dog._nervous > 0.0 and not dog.is_scared():
-		_show_hint("hint_nervous", "Muchos poderes lo asustan", dog)
+		_show_hint("hint_nervous", "Too many powers scare him", dog)
 	for threat in get_tree().get_nodes_in_group("threats"):
 		if threat.has_method("hit_by_hail") and threat.active and dog.global_position.x - threat.global_position.x < 230.0:
-			_show_hint("hint_van", "¡Tirale cosas encima!", threat)
+			_show_hint("hint_van", "Throw things at it!", threat)
 	if is_instance_valid(_held) and _held is Threat and _held.has_method("throw_target"):
 		for dir in [-1.0, 1.0]:
 			var target: Threat = _held.throw_target(dir)
 			if target != null:
-				_show_hint("hint_throw", "¡Tiráselo!", target)
-	if is_instance_valid(_held) and _held.is_in_group("bones"):
-		_show_hint("hint_bone", "Lo huele y corre más", dog)
+				_show_hint("hint_throw", "Throw it at them!", target)
 
 
 func _draw_hint() -> void:
@@ -993,13 +996,13 @@ func _draw() -> void:
 				continue
 			var big := 1.8 if threat == _near_miss_target else 1.0
 			# Tecla en pantalla ("quick time event")
-			if threat.side in KEYS and threat.needed_power() in unlocked and threat.can_be_pushed() and threat.in_reach(dog.global_position, reach):
+			if threat.side in KEYS and threat.needed_power() in unlocked and threat.can_be_pushed() and threat.in_reach(dog.global_position, reach) and not is_teaching(threat):
 				var ready: bool = cooldowns[suggested_power(threat)] <= 0.0
 				var pos := to_local(threat.visual_position() + Vector2(0, -34))
 				_draw_threat_keys(threat, pos, 20.0 * pulse * big, ready, threat.in_close_zone(dog.global_position))
 			# Mouse en pantalla para lo que cae y los pozos
 			elif threat.side == "mouse" and threat.in_reach(dog.global_position, reach):
-				if threat.has_method("can_grab") and threat.state == 0 and "catch" in unlocked:
+				if threat.has_method("can_grab") and threat.state == 0 and "catch" in unlocked and not is_teaching(threat):
 					KeyCap.draw_key(self, to_local(threat.visual_position() + Vector2(18, -18)), "CLIC", 18.0 * pulse * big)
 				elif threat.has_method("try_bridge") and "bridge" in unlocked:
 					var a := to_local(threat.left_edge())
@@ -1007,36 +1010,37 @@ func _draw() -> void:
 					for i in 6:
 						var t0 := i / 6.0
 						draw_line(a.lerp(b, t0), a.lerp(b, t0 + 0.08), Color(1, 1, 1, 0.8), 2.0)
-					KeyCap.draw_key(self, to_local(threat.visual_position() + Vector2(0, -30)), "CLIC", 18.0 * pulse * big)
+					if not is_teaching(threat):
+						KeyCap.draw_key(self, to_local(threat.visual_position() + Vector2(0, -30)), "CLIC", 18.0 * pulse * big)
 			# Juegos de la plaza: si no pasa, CLIC encima para agarrarlo y frenarlo
-			elif threat.side == "rhythm" and "hold" in unlocked and _playground_blocks(threat):
+			elif threat.side == "rhythm" and "hold" in unlocked and _playground_blocks(threat) and not is_teaching(threat):
 				KeyCap.draw_key(self, to_local(threat.global_position + Vector2(0, -122)), "CLIC", 19.0 * pulse * big)
 		# Reflectores: el mouse encima para taparlos
 		if "cover" in unlocked:
 			for light in get_tree().get_nodes_in_group("searchlights"):
-				if light.threatening() and not light.covered:
+				if light.threatening() and not light.covered and not is_teaching(light):
 					KeyCap.draw_key(self, to_local(light.lamp_position() + Vector2(0, -24)), "CLIC", 17.0 * pulse)
 		for lamp in get_tree().get_nodes_in_group("street_lamps"):
-			if lamp.needs_light(dog):
+			if lamp.needs_light(dog) and not is_teaching(lamp):
 				KeyCap.draw_key(self, to_local(lamp.bulb_position() + Vector2(0, -26)), "CLIC", 17.0 * pulse)
 		for flock in get_tree().get_nodes_in_group("pigeons"):
-			if flock.in_the_way(dog):
+			if flock.in_the_way(dog) and not is_teaching(flock):
 				var f := to_local(flock.center() + Vector2(0, -34))
 				KeyCap.draw_key(self, f + Vector2(5.0 * sin(Time.get_ticks_msec() / 60.0), 0), "MOUSE", 17.0)
 				draw_line(f + Vector2(-24, 0), f + Vector2(-14, 0), Color.WHITE, 2.0)
 				draw_line(f + Vector2(14, 0), f + Vector2(24, 0), Color.WHITE, 2.0)
 		for umbrella in get_tree().get_nodes_in_group("grabbables"):
-			if umbrella.state == umbrella.State.FLOATING:
+			if umbrella.state == umbrella.State.FLOATING and not is_teaching(umbrella):
 				KeyCap.draw_key(self, to_local(umbrella.global_position + Vector2(0, -34)), "CLIC", 17.0 * pulse)
 		# Perrito asustado: mouse para acariciar
-		if dog.is_scared():
+		if dog.is_scared() and tutorial_power != "pet":
 			KeyCap.draw_key(self, to_local(dog.global_position + Vector2(0, -78)), "CLIC", 18.0 * pulse)
 			var c := to_local(dog.global_position + Vector2(0, -78))
 			draw_line(c + Vector2(-22, 0), c + Vector2(-14, 0), Color.WHITE, 2.0)
 			draw_line(c + Vector2(14, 0), c + Vector2(22, 0), Color.WHITE, 2.0)
 		# Huesitos flotando
 		for bone in get_tree().get_nodes_in_group("bones"):
-			if bone.state == 1:
+			if bone.state == 1 and not is_teaching(bone):
 				KeyCap.draw_key(self, to_local(bone.global_position + Vector2(0, -28)), "CLIC", 17.0 * pulse)
 
 	_draw_walls_and_slows()

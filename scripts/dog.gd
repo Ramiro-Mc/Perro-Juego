@@ -9,19 +9,25 @@ extends Area2D
 ##   perro_despertar_01.png ...            despertándose (una vez; si no está, usa dormirse al revés)
 ##   perro_dormirse_01.png ...             acostándose a dormir (una vez)
 ##   perro_sentado_01.png ...              sentado esperando (cuando el dios lo hace sentar)
+##   perro_asustado_01.png ...             agachado, temblando de miedo (loop)
 ##   perro_uy_01.png ...                   cuando se lastima
 ## Si falta alguna, se usa la de quieto con un efecto provisorio.
 
 signal died
 signal woke_up
 signal fell_asleep
+signal bumped  ## con safe: algo lo tocó (en vez de lastimarse)
+
+## Cuánto dura cada dibujo de perro_despertar (1 = un cuadro normal): sentado, parado, se agacha, se estira y otra vez parado.
+## En total siempre tarda wake_duration. Si cambia la cantidad de dibujos, duran todos lo mismo.
+const WAKE_UNITS := [1.0, 1.0, 1.0, 7.0, 1.5]
 
 enum State { SLEEPING, WAKING, WALKING, STOPPED, SNIFFING, DEAD, GOING_TO_SLEEP, ASLEEP_AT_GOAL, REWIND }
 
 @export var walk_speed := 45.0
 ## Segundos que duerme al empezar el nivel antes de despertarse.
 @export var sleep_time_at_start := 2.0
-## Duración de la animación de despertarse / dormirse (si no hay frames dibujados).
+## Lo que tarda en despertarse. También en dormirse, si no hay dibujos.
 @export var wake_duration := 1.6
 @export var art_scale := 0.13
 ## Olfato al azar: cada cuántos segundos (entre min y max) se frena a oler algo.
@@ -38,10 +44,16 @@ enum State { SLEEPING, WAKING, WALKING, STOPPED, SNIFFING, DEAD, GOING_TO_SLEEP,
 @export var animation_fps := 10.0
 ## Velocidad de la caminata y de acostarse (la del dibujo original: 6 dibujos por segundo). Si apura el paso, se acelera sola.
 @export var walk_fps := 6.0
+## Velocidad de los dibujos de asustado (la del dibujo original).
+@export var scared_fps := 12.0
 
 var state := State.SLEEPING
 ## Hasta dónde camina (x de la meta). Lo pone el nivel.
 var goal_x := INF
+## Para el tutorial: se queda oliendo en esta x hasta que se la cambien (INF = no espera).
+var wait_x := INF
+## Para el tutorial: nada lo lastima, solo avisa con "bumped".
+var safe := false
 var _timer := 0.0
 var _anim_time := 0.0
 var _sprite_base_y := 0.0
@@ -100,7 +112,7 @@ func predict_x(seconds: float) -> float:
 		walking = 0.0
 	elif _sniff_warn > 0.0:  # está por frenarse a oler
 		walking = minf(seconds, _sniff_warn) + maxf(0.0, seconds - _sniff_warn - sniff_duration)
-	return minf(position.x + current_speed() * walking, goal_x)
+	return minf(position.x + current_speed() * walking, minf(goal_x, wait_x))
 
 
 func is_alive() -> bool:
@@ -109,6 +121,11 @@ func is_alive() -> bool:
 
 func is_walking() -> bool:
 	return state == State.WALKING
+
+
+## true si está parado en wait_x esperando.
+func is_waiting() -> bool:
+	return state == State.WALKING and not is_scared() and position.x >= wait_x
 
 
 func is_scared() -> bool:
@@ -190,21 +207,9 @@ func hit_from_above(world_x: float, old_height: float, new_height: float) -> boo
 func current_speed() -> float:
 	if is_scared():
 		return -scared_retreat_speed if _retreat > 0.0 and _can_retreat() else 0.0
-	var speed := walk_speed
-	if _bone_held():
-		speed *= bone_speed_multiplier  # lo huele y apura el paso
-	return speed
-
-
-## Cuánto apura el paso mientras le traen un huesito: agarrar huesitos tiene su riesgo.
-@export var bone_speed_multiplier := 1.3
-
-
-func _bone_held() -> bool:
-	for bone in get_tree().get_nodes_in_group("bones"):
-		if bone.state == bone.State.HELD:
-			return true
-	return false
+	if is_waiting():
+		return 0.0
+	return walk_speed
 
 
 ## Frena al perrito un rato (por ejemplo, si el dios silba). Después sigue solo.
@@ -220,6 +225,9 @@ func _near_rhythm_hazard() -> bool:
 
 
 func die() -> void:
+	if safe:
+		bumped.emit()
+		return
 	if state == State.DEAD or state == State.GOING_TO_SLEEP or state == State.ASLEEP_AT_GOAL:
 		return
 	state = State.DEAD
@@ -273,7 +281,8 @@ func _physics_process(delta: float) -> void:
 				state = State.WALKING
 				woke_up.emit()
 		State.WALKING:
-			position.x += current_speed() * delta
+			var step := current_speed() * delta
+			position.x = minf(position.x + step, wait_x) if step > 0.0 else position.x + step
 			if sniff_enabled and not is_scared():
 				_sniff_timer -= delta
 				if _sniff_timer <= 0.0 and _sniff_warn <= 0.0:
@@ -349,7 +358,9 @@ func _update_animation() -> void:
 		State.WAKING: anim = "despertar"
 		State.GOING_TO_SLEEP: anim = "dormirse"
 		State.WALKING:
-			if not is_scared() or current_speed() < 0.0:
+			if is_waiting():
+				anim = "olfatear"
+			elif not is_scared() or current_speed() < 0.0:
 				anim = "walk"  # al retroceder, las patas van al revés
 			elif _frames_info.get("asustado", 0) > 0:
 				anim = "asustado"
@@ -424,13 +435,21 @@ func _build_animations() -> void:
 		if textures.is_empty():
 			textures = idle_textures
 		frames.add_animation(anim)
-		frames.set_animation_speed(anim, walk_fps if anim in ["walk", "dormirse"] else animation_fps)
+		var fps := animation_fps
+		if anim in ["walk", "dormirse"]:
+			fps = walk_fps
+		elif anim == "asustado":
+			fps = scared_fps
+		frames.set_animation_speed(anim, fps)
 		frames.set_animation_loop(anim, sources[anim][1])
 		for i in textures.size():
 			# Al acostarse, el último dibujo (ya echado) se queda el doble, como en el original.
 			var held: bool = textures.size() > 1 and ((anim == "dormirse" and i == textures.size() - 1) or (reversed and i == 0))
-			frames.add_frame(anim, textures[i], 2.0 if held else 1.0)
-		if reversed and textures.size() > 1:
+			var units := 2.0 if held else 1.0
+			if anim == "despertar" and not reversed and textures.size() == WAKE_UNITS.size():
+				units = WAKE_UNITS[i]
+			frames.add_frame(anim, textures[i], units)
+		if anim == "despertar" and textures.size() > 1:
 			# Despertarse tarda siempre wake_duration, para no cambiar el ritmo del nivel.
 			frames.set_animation_speed(anim, _anim_units(frames, anim) / wake_duration)
 	sprite.sprite_frames = frames
@@ -464,8 +483,11 @@ func _draw() -> void:
 	var head := Vector2(18, _sprite_base_y * 2.0)
 	if is_scared():
 		# gotitas de susto
-		draw_circle(head + Vector2(-30, 6 + fmod(_anim_time * 20.0, 8.0)), 2.0, Color(0.6, 0.85, 1.0))
-		draw_circle(head + Vector2(-38, 2 + fmod(_anim_time * 20.0 + 4.0, 8.0)), 2.0, Color(0.6, 0.85, 1.0))
+		var sweat := head + Vector2(-30, 6)
+		if sprite.animation == "asustado" and _frames_info.get("asustado", 0) > 0:
+			sweat += Vector2(40, 10)  # agachado, la cabeza queda más abajo y adelante
+		draw_circle(sweat + Vector2(0, fmod(_anim_time * 20.0, 8.0)), 2.0, Color(0.6, 0.85, 1.0))
+		draw_circle(sweat + Vector2(-8, -4 + fmod(_anim_time * 20.0 + 4.0, 8.0)), 2.0, Color(0.6, 0.85, 1.0))
 	if _nervous > 0.0 and not is_scared():
 		draw_string(font, head + Vector2(-34, -2), "?!", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 0.8, 0.3))
 	if _hearts > 0.0:
@@ -482,15 +504,15 @@ func _draw() -> void:
 		State.STOPPED:
 			draw_string(font, head + Vector2(4, -4), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)
 		State.SNIFFING:
-			draw_string(font, head + Vector2(2, -4), "snif snif", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color.WHITE)
+			draw_string(font, head + Vector2(2, -4), "sniff sniff", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color.WHITE)
 		State.WALKING:
 			if _sniff_warn > 0.0:
-				draw_string(font, head + Vector2(2, -4), "snif?", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 1, 0.6))
+				draw_string(font, head + Vector2(2, -4), "sniff?", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 1, 0.6))
 		State.DEAD:
 			var cloud := Color(0.9, 0.9, 0.95, 0.9)
 			for p in [Vector2(-10, -12), Vector2(0, -18), Vector2(10, -12), Vector2(0, -8)]:
 				draw_circle(p, 10.0, cloud)
-			draw_string(font, Vector2(-14, -10), "¡uy!", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.3, 0.2, 0.2))
+			draw_string(font, Vector2(-14, -10), "ouch!", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.3, 0.2, 0.2))
 
 
 func _draw_heart(center: Vector2) -> void:

@@ -11,14 +11,14 @@ Todos los frames de una misma animación: **mismo tamaño de lienzo** (unos 512 
 | Archivo | Frames | Para qué | Prioridad |
 |---|---|---|---|
 | `perro_quieto.png` | 1 (ya está) | quieto | listo |
-| `perro_caminar_01.png` … `_08.png` | 8 (ya están) | caminando, a 6 dibujos por segundo; también en el menú | listo |
+| `perro_caminar_01.png` … `_08.png` | 8 (ya están) | caminando, a 6 dibujos por segundo | listo |
 | `perro_sentado_01.png` … | 1 a 2 | sentado esperando (hoy no se usa: ya no se frena al perrito) | extra |
-| `perro_dormido_01.png` … | 2 a 4 | durmiendo (loop, respira) | MVP |
-| `perro_despertar_01.png` … | 4 a 8 | se despierta al empezar el nivel (se reproduce una vez) | MVP |
+| `perro_dormido_01.png` … | 1 (ya está) | durmiendo; también en el menú. Si se suma `_02`…, se anima solo | listo |
+| `perro_despertar_01.png` … | 5 (ya están) | se levanta y se estira al empezar el nivel (una vez). Lienzo de 512 x 532: el de siempre con 60 px más arriba y abajo, porque la cola y las patas se salen. Cuánto dura cada uno: `WAKE_UNITS` en `dog.gd` | listo |
 | `perro_dormirse_01.png` … | 4 a 8 | se acuesta a dormir al llegar a la meta (una vez) | MVP |
 | `perro_uy_01.png` … | 1 a 2 | cuando se lastima (nubecita, nada explícito) | MVP |
 | `perro_olfatear_01.png` | 1 (ya está) | se frena a olfatear; si se suman `_02`, `_03`…, se anima solo | listo |
-| `perro_asustado_01.png` … | 4 a 6 | quieto, asustado y temblando (si no está, se usa quieto temblando) | extra |
+| `perro_asustado_01.png` … `_03.png` | 3 (ya están; el 2 es igual al 1, como en el original) | agachado y temblando después de un susto, a 12 dibujos por segundo (`scared_fps` en `dog.gd`) | listo |
 | `perro_quieto_01.png` … | 2 a 4 | respirando quieto (reemplaza al de 1 frame) | extra |
 
 Se ponen en `art/` con esos nombres y el juego los usa solo.

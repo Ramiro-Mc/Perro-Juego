@@ -40,3 +40,31 @@ func _set_hot(hot: bool) -> void:
 	_tween.tween_property(self, "scale", target_scale, 0.18)
 	_tween.tween_property(self, "rotation", target_rotation, 0.18)
 	_tween.tween_property(_word, "modulate", INK_HOT if hot else INK, 0.12)
+
+
+## Papel claro con borde de tinta, para cuadros y botones que combinan con los carteles.
+static func paper_style(color: Color, margin: int, border := 4) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = color
+	style.border_color = INK
+	style.set_border_width_all(border)
+	style.set_corner_radius_all(border * 2)
+	style.set_content_margin_all(margin)
+	return style
+
+
+static func paper_button(parent: Control, text: String, action: Callable, font_size: int) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.add_theme_font_size_override("font_size", font_size)
+	var margin := int(font_size * 0.4)
+	var border := maxi(1, font_size / 10)
+	button.add_theme_stylebox_override("normal", paper_style(Color("f3e3c6"), margin, border))
+	for state in ["hover", "focus", "pressed", "hover_pressed"]:
+		button.add_theme_stylebox_override(state, paper_style(Color("ffd98a"), margin, border))
+	for color in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+		button.add_theme_color_override(color, INK)
+	button.mouse_entered.connect(button.grab_focus)
+	button.pressed.connect(action)
+	parent.add_child(button)
+	return button

@@ -119,7 +119,7 @@ func _draw() -> void:
 	draw_colored_polygon(PackedVector2Array([Vector2(22, -44 + y), Vector2(36, -30 + y), Vector2(36, -8 + y), Vector2(22, -8 + y)]), body)
 	draw_colored_polygon(PackedVector2Array([Vector2(24, -40 + y), Vector2(33, -30 + y), Vector2(24, -30 + y)]), Color("9fd3f0"))
 	draw_rect(Rect2(-40, -30 + y, 62, 6), Color("3b6ea5"))
-	draw_string(ThemeDB.fallback_font, Vector2(-36, -34 + y), "PERRERA", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("3b6ea5"))
+	draw_string(ThemeDB.fallback_font, Vector2(-40, -34 + y), "DOG POUND", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("3b6ea5"))
 	draw_circle(Vector2(-26, -6), 7.0, Color("222"))
 	draw_circle(Vector2(22, -6), 7.0, Color("222"))
 	# sirena

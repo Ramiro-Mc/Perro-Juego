@@ -18,7 +18,7 @@ const BOX_FLOOR := 15.0
 ## Dónde se duerme el perrito, respecto de la meta (negativo = antes de llegar).
 @export var sleep_offset := 0.0
 ## Texto al llegar.
-@export var end_text := "¡Llegó!"
+@export var end_text := "Made it!"
 
 var _done := false
 var _time := 0.0

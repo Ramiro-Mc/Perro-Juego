@@ -1,0 +1,48 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/tutorial.gd" id="tutorial"]
+[ext_resource type="Script" path="res://scripts/background.gd" id="bg"]
+[ext_resource type="Script" path="res://scripts/god.gd" id="god"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="hud"]
+[ext_resource type="PackedScene" path="res://scenes/dog.tscn" id="dog"]
+[ext_resource type="PackedScene" path="res://scenes/objects/goal.tscn" id="goal"]
+[ext_resource type="PackedScene" path="res://scenes/objects/playground.tscn" id="play"]
+
+[node name="Tutorial" type="Node2D"]
+script = ExtResource("tutorial")
+
+[node name="Background" type="Node2D" parent="."]
+script = ExtResource("bg")
+length = 2300.0
+scenery = "parque"
+
+[node name="Signs" type="Node2D" parent="."]
+
+[node name="World" type="Node2D" parent="."]
+
+[node name="Start" type="Marker2D" parent="World"]
+position = Vector2(180, 300)
+
+[node name="Swing" parent="World" instance=ExtResource("play")]
+position = Vector2(1080, 300)
+period = 3.4
+
+[node name="Goal" parent="World" instance=ExtResource("goal")]
+position = Vector2(1960, 300)
+
+[node name="Dog" parent="World" instance=ExtResource("dog")]
+position = Vector2(180, 300)
+walk_speed = 65.0
+scared_max_time = 600.0
+walk_fps = 8.0
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(215, 196)
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0
+
+[node name="God" type="Node2D" parent="."]
+script = ExtResource("god")
+tutorial_scale = 0.03
+
+[node name="HUD" parent="." instance=ExtResource("hud")]

@@ -15,7 +15,7 @@ func _ready() -> void:
 	$Diorama/CartelJugar.pressed.connect(GameManager.start_game)
 	$Diorama/CartelNiveles.pressed.connect(GameManager.go_to_level_select)
 	$Diorama/NotaDificultad.pressed.connect(GameManager.go_to_difficulty_select)
-	$Diorama/NotaDificultad/Contenido/Palabra.text = "Dificultad:\n" + GameManager.DIFFICULTIES[GameManager.difficulty]["name"]
+	$Diorama/NotaDificultad/Contenido/Palabra.text = "Dificultad: " + GameManager.DIFFICULTIES[GameManager.difficulty]["name"]
 	$Diorama/NotaCreditos.pressed.connect(func(): credits.visible = not credits.visible)
 	# CartelControles todavía no lleva a ningún lado: el juego no tiene pantalla de controles.
 	credits.gui_input.connect(func(event: InputEvent):
@@ -27,18 +27,26 @@ func _ready() -> void:
 		if child is Label:
 			child.add_theme_color_override("font_color", SignButton.INK)
 	var paper := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("fff8ec")
-	style.border_color = SignButton.INK
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(4)
-	style.set_content_margin_all(8)
+	var style := StyleBoxEmpty.new()
+	style.set_content_margin_all(10)
 	paper.add_theme_stylebox_override("panel", style)
 	paper.add_child(volume)
 	diorama.add_child(paper)
 	diorama.move_child(paper, credits.get_index())  # debajo del cartel de créditos
 	paper.scale = Vector2(2.2, 2.2)
 	paper.position = Vector2(64, DIORAMA_SIZE.y - 64 - paper.get_combined_minimum_size().y * paper.scale.y)
+	# la madera de atrás, aparte: así el trazo no se agranda con la escala
+	var wood := NinePatchRect.new()
+	wood.texture = preload("res://art/ui/menu/madera_controles.png")
+	wood.patch_margin_left = 24
+	wood.patch_margin_right = 24
+	wood.patch_margin_top = 24
+	wood.patch_margin_bottom = 24
+	wood.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	wood.position = paper.position
+	wood.size = paper.get_combined_minimum_size() * paper.scale
+	diorama.add_child(wood)
+	diorama.move_child(wood, paper.get_index())
 	resized.connect(_fit)
 	_fit()
 	$Diorama/CartelJugar.grab_focus.call_deferred()

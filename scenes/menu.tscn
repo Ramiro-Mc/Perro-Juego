@@ -38,30 +38,6 @@
 [ext_resource type="Texture2D" path="res://art/ui/palabras/creditos_1.png" id="creditos1"]
 [ext_resource type="Texture2D" path="res://art/ui/palabras/creditos_2.png" id="creditos2"]
 
-[sub_resource type="StyleBoxFlat" id="st_nota"]
-bg_color = Color(1, 0.973, 0.925, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.353, 0.208, 0.133, 1)
-
-[sub_resource type="StyleBoxFlat" id="st_papel"]
-bg_color = Color(1, 0.973, 0.925, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.353, 0.208, 0.133, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-content_margin_left = 40.0
-content_margin_top = 30.0
-content_margin_right = 40.0
-content_margin_bottom = 30.0
-
 [sub_resource type="ShaderMaterial" id="mat_nubes"]
 shader = ExtResource("vaiven")
 shader_parameter/arriba = 28.0
@@ -161,6 +137,86 @@ offset_bottom = 1080.0
 mouse_filter = 2
 texture = ExtResource("pasto_frente")
 expand_mode = 1
+
+[node name="PosteChico" type="TextureRect" parent="Diorama"]
+offset_left = 531.2
+offset_top = 457.4
+offset_right = 552.8
+offset_bottom = 672.0
+mouse_filter = 2
+texture = ExtResource("poste")
+expand_mode = 1
+
+[node name="NotaCreditos" type="Button" parent="Diorama"]
+offset_left = 437.0
+offset_top = 491.4
+offset_right = 647.0
+offset_bottom = 551.4
+rotation = -0.02
+pivot_offset = Vector2(105.0, 4)
+script = ExtResource("sign")
+
+[node name="Contenido" type="Control" parent="Diorama/NotaCreditos"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Madera" type="TextureRect" parent="Diorama/NotaCreditos/Contenido"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 210.0
+offset_bottom = 60.0
+mouse_filter = 2
+texture = ExtResource("madera_niveles")
+expand_mode = 1
+
+[node name="Palabra" type="TextureRect" parent="Diorama/NotaCreditos/Contenido"]
+offset_left = 42.0
+offset_top = 5.0
+offset_right = 168.0
+offset_bottom = 54.0
+mouse_filter = 2
+texture = ExtResource("creditos0")
+expand_mode = 1
+script = ExtResource("sketch")
+frames = Array[Texture2D]([ExtResource("creditos0"), ExtResource("creditos1"), ExtResource("creditos2")])
+
+[node name="NotaDificultad" type="Button" parent="Diorama"]
+offset_left = 408.0
+offset_top = 559.4
+offset_right = 676.0
+offset_bottom = 617.4
+rotation = 0.015
+pivot_offset = Vector2(134.0, 4)
+script = ExtResource("sign")
+
+[node name="Contenido" type="Control" parent="Diorama/NotaDificultad"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Madera" type="TextureRect" parent="Diorama/NotaDificultad/Contenido"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 268.0
+offset_bottom = 58.0
+mouse_filter = 2
+texture = ExtResource("madera_controles")
+expand_mode = 1
+
+[node name="Palabra" type="Label" parent="Diorama/NotaDificultad/Contenido"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_font_sizes/font_size = 23
+text = "Dificultad: Normal"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Perro" type="TextureRect" parent="Diorama"]
 offset_left = 850.0
@@ -299,103 +355,101 @@ expand_mode = 1
 script = ExtResource("sketch")
 frames = Array[Texture2D]([ExtResource("niveles0"), ExtResource("niveles1"), ExtResource("niveles2")])
 
-[node name="NotaCreditos" type="Button" parent="Diorama"]
-offset_left = 1392.0
-offset_top = 824.0
-offset_right = 1612.0
-offset_bottom = 934.0
-pivot_offset = Vector2(110, 4)
-script = ExtResource("sign")
-
-[node name="Contenido" type="Control" parent="Diorama/NotaCreditos"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-
-[node name="Madera" type="Panel" parent="Diorama/NotaCreditos/Contenido"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-rotation = 0.052360
-pivot_offset = Vector2(110.0, 55.0)
-mouse_filter = 2
-theme_override_styles/panel = SubResource("st_nota")
-
-[node name="Palabra" type="TextureRect" parent="Diorama/NotaCreditos/Contenido"]
-offset_left = 26.0
-offset_top = 16.0
-offset_right = 193.0
-offset_bottom = 81.0
-mouse_filter = 2
-texture = ExtResource("creditos0")
-expand_mode = 1
-script = ExtResource("sketch")
-frames = Array[Texture2D]([ExtResource("creditos0"), ExtResource("creditos1"), ExtResource("creditos2")])
-
-[node name="NotaDificultad" type="Button" parent="Diorama"]
-offset_left = 1640.0
-offset_top = 836.0
-offset_right = 1880.0
-offset_bottom = 946.0
-pivot_offset = Vector2(120, 4)
-script = ExtResource("sign")
-
-[node name="Contenido" type="Control" parent="Diorama/NotaDificultad"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-
-[node name="Madera" type="Panel" parent="Diorama/NotaDificultad/Contenido"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-rotation = -0.034907
-pivot_offset = Vector2(120.0, 55.0)
-mouse_filter = 2
-theme_override_styles/panel = SubResource("st_nota")
-
-[node name="Palabra" type="Label" parent="Diorama/NotaDificultad/Contenido"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-rotation = -0.034907
-pivot_offset = Vector2(120.0, 55.0)
-theme_override_font_sizes/font_size = 32
-text = "Dificultad:
-Normal"
-horizontal_alignment = 1
-vertical_alignment = 1
-
 [node name="CreditosPanel" type="ColorRect" parent="Diorama"]
 offset_left = 0.0
 offset_top = 0.0
 offset_right = 1920.0
 offset_bottom = 1080.0
-color = Color(0.08, 0.06, 0.1, 0.45)
+color = Color(0.08, 0.06, 0.1, 0.7)
 
-[node name="Papel" type="PanelContainer" parent="Diorama/CreditosPanel"]
-offset_left = 490.0
-offset_top = 340.0
-offset_right = 1430.0
-offset_bottom = 740.0
+[node name="Madera1" type="NinePatchRect" parent="Diorama/CreditosPanel"]
+offset_left = 580.0
+offset_top = 300.0
+offset_right = 1340.0
+offset_bottom = 454.0
+rotation = 0.0
+pivot_offset = Vector2(380.0, 77.0)
 mouse_filter = 2
-theme_override_styles/panel = SubResource("st_papel")
+texture = ExtResource("madera_jugar")
+patch_margin_left = 24
+patch_margin_right = 24
 
-[node name="Texto" type="Label" parent="Diorama/CreditosPanel/Papel"]
-layout_mode = 2
+[node name="Texto" type="Label" parent="Diorama/CreditosPanel/Madera1"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 theme_override_colors/font_color = Color(0.353, 0.208, 0.133, 1)
 theme_override_font_sizes/font_size = 36
-text = "Hecho para la BOB Game Jam 2026
+text = "Hecho para la BOB Game Jam 2026"
+horizontal_alignment = 1
+vertical_alignment = 1
 
-Arte: Santiago Pereira, Camila Mariscal
-Música: Rocco Art, Salvador Vallejos
-Código: Ramiro Martinez Castro, Camila Mariscal"
+[node name="Madera2" type="NinePatchRect" parent="Diorama/CreditosPanel"]
+offset_left = 530.0
+offset_top = 466.0
+offset_right = 1390.0
+offset_bottom = 567.0
+rotation = 0.012
+pivot_offset = Vector2(430.0, 50.5)
+mouse_filter = 2
+texture = ExtResource("madera_controles")
+patch_margin_left = 24
+patch_margin_right = 24
+
+[node name="Texto" type="Label" parent="Diorama/CreditosPanel/Madera2"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_colors/font_color = Color(0.353, 0.208, 0.133, 1)
+theme_override_font_sizes/font_size = 36
+text = "Arte: Santiago Pereira, Camila Mariscal"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Madera3" type="NinePatchRect" parent="Diorama/CreditosPanel"]
+offset_left = 550.0
+offset_top = 579.0
+offset_right = 1370.0
+offset_bottom = 673.0
+rotation = -0.01
+pivot_offset = Vector2(410.0, 47.0)
+mouse_filter = 2
+texture = ExtResource("madera_niveles")
+patch_margin_left = 40
+patch_margin_right = 40
+
+[node name="Texto" type="Label" parent="Diorama/CreditosPanel/Madera3"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_colors/font_color = Color(0.353, 0.208, 0.133, 1)
+theme_override_font_sizes/font_size = 36
+text = "Música: Rocco Art, Salvador Vallejos"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Madera4" type="NinePatchRect" parent="Diorama/CreditosPanel"]
+offset_left = 460.0
+offset_top = 685.0
+offset_right = 1460.0
+offset_bottom = 786.0
+rotation = 0.008
+pivot_offset = Vector2(500.0, 50.5)
+mouse_filter = 2
+texture = ExtResource("madera_controles")
+patch_margin_left = 24
+patch_margin_right = 24
+
+[node name="Texto" type="Label" parent="Diorama/CreditosPanel/Madera4"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_colors/font_color = Color(0.353, 0.208, 0.133, 1)
+theme_override_font_sizes/font_size = 36
+text = "Código: Ramiro Martinez Castro, Camila Mariscal"
 horizontal_alignment = 1
 vertical_alignment = 1

@@ -4,6 +4,11 @@ extends Threat
 
 @export var width := 56.0
 
+const HOLE := preload("res://art/objetos/pozo.png")
+const CONE := preload("res://art/objetos/conito.png")
+const PLANK := preload("res://art/objetos/tabla.png")
+const ART_SCALE := 0.2375
+
 var bridged := false
 
 
@@ -70,12 +75,9 @@ func visual_position() -> Vector2:
 
 func _draw() -> void:
 	var w := width
-	draw_rect(Rect2(-w / 2.0, -1, w, 24), Color("1d1712"))
-	draw_rect(Rect2(-w / 2.0, -1, w, 4), Color("3a2e24"))
-	# conitos
+	draw_texture_rect(HOLE, Rect2(-w / 2.0 - 1.0, -2.0, w + 2.0, HOLE.get_height() * ART_SCALE), false)
+	var cone := CONE.get_size() * ART_SCALE
 	for x in [-w / 2.0 - 8.0, w / 2.0 + 8.0]:
-		draw_colored_polygon(PackedVector2Array([Vector2(x - 5, 0), Vector2(x + 5, 0), Vector2(x, -14)]), Color("ff7a1a"))
-		draw_line(Vector2(x - 3, -5), Vector2(x + 3, -5), Color.WHITE, 2.0)
+		draw_texture_rect(CONE, Rect2(x - cone.x / 2.0, -cone.y + 1.0, cone.x, cone.y), false)
 	if bridged:
-		draw_rect(Rect2(-w / 2.0 - 6, -6, w + 12, 7), Color("a0703c"))
-		draw_rect(Rect2(-w / 2.0 - 6, -6, w + 12, 7), Color("5e3d1c"), false, 1.5)
+		draw_texture_rect(PLANK, Rect2(-w / 2.0 - 7.0, -7.0, w + 14.0, PLANK.get_height() * ART_SCALE), false)

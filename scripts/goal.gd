@@ -5,6 +5,12 @@ extends Area2D
 signal reached
 
 const BENCH := preload("res://art/objetos/banco.png")
+const BOX_BACK := preload("res://art/objetos/caja_fondo.png")
+const BOX_FRONT := preload("res://art/objetos/caja_frente.png")
+const HOLE := preload("res://art/objetos/agujero.png")
+const ART_SCALE := 0.2375
+## Cuánto sube el perrito al meterse en la caja.
+const BOX_FLOOR := 15.0
 
 @export var style := "banco"
 @export var member_name := ""
@@ -20,12 +26,21 @@ var _time := 0.0
 
 func _ready() -> void:
 	area_entered.connect(_on_area_entered)
+	if style == "caja":
+		# el frente de la caja va por delante del perrito, así queda adentro
+		var front := Node2D.new()
+		front.z_index = 4
+		front.draw.connect(func() -> void: _draw_art(BOX_FRONT, 0.0, front))
+		add_child(front)
 
 
 func _on_area_entered(area: Area2D) -> void:
 	if _done or not area.is_in_group("dog") or not area.is_alive():
 		return
 	_done = true
+	if style == "caja":
+		# se sube al fondo de la caja, para que se lo vea dormir por encima del frente
+		create_tween().tween_property(area, "position:y", area.position.y - BOX_FLOOR, 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	reached.emit()
 
 
@@ -42,17 +57,19 @@ func _draw() -> void:
 		"banco":
 			draw_texture_rect(BENCH, Rect2(-50, -55.5, 100, 56.5), false)
 		"caja":
-			draw_colored_polygon(PackedVector2Array([Vector2(-32, 0), Vector2(-32, -40), Vector2(32, -40), Vector2(32, 0)]), Color("c79a5f"))
-			draw_rect(Rect2(-28, -36, 56, 36), Color("7a5a35"))
-			draw_line(Vector2(-32, -40), Vector2(-44, -52), Color("c79a5f"), 4.0)
+			_draw_art(BOX_BACK, 0.0)
 		"agujero":
-			draw_rect(Rect2(-60, -120, 120, 120), Color("50505a"))
-			draw_colored_polygon(PackedVector2Array([Vector2(-22, 0), Vector2(-22, -28), Vector2(-10, -38), Vector2(10, -38), Vector2(22, -28), Vector2(22, 0)]), Color("181820"))
-			draw_circle(Vector2(0, -60), 2.0 + sin(_time * 3.0), Color(1, 1, 0.8, 0.6))
+			_draw_art(HOLE, 0.0)
 		_:
 			_draw_family()
 	if member_name != "":
 		draw_string(ThemeDB.fallback_font, Vector2(-60, -58), member_name, HORIZONTAL_ALIGNMENT_CENTER, 120, 9, Color.WHITE)
+
+
+## Dibuja la imagen centrada en x y apoyada en el piso.
+func _draw_art(art: Texture2D, x: float, canvas: CanvasItem = self) -> void:
+	var size := art.get_size() * ART_SCALE
+	canvas.draw_texture_rect(art, Rect2(x - size.x / 2.0, -size.y + 1.0, size.x, size.y), false)
 
 
 func _draw_family() -> void:

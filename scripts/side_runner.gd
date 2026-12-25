@@ -13,6 +13,14 @@ extends Threat
 @export var spawn_distance := 420.0
 
 const HEAVY_KINDS := ["carrito", "perro_bravo", "guardia"]
+const CART := preload("res://art/objetos/carrito.png")
+const ART_SCALE := 0.2375
+const CATCHER := [preload("res://art/objetos/perrero_1.png"), preload("res://art/objetos/perrero_2.png"), preload("res://art/objetos/perrero_3.png"), preload("res://art/objetos/perrero_4.png")]
+const GUARD := [preload("res://art/objetos/guardia_1.png"), preload("res://art/objetos/guardia_2.png"), preload("res://art/objetos/guardia_3.png"), preload("res://art/objetos/guardia_4.png")]
+## Cuadros por segundo al caminar.
+const WALK_FPS := 6.0
+## Dónde está el centro del cuerpo y el piso dentro de cada cuadro (en píxeles del dibujo).
+const WALK_PIVOT := Vector2(65, 271)
 const SOUNDS := {"bici": "bike_bell", "skate": "skate_roll", "carrito": "cart_rattle", "perrero": "dogcatcher", "perro_bravo": "big_bark", "guardia": "dogcatcher"}
 
 var _velocity := Vector2.ZERO
@@ -107,33 +115,17 @@ func _draw() -> void:
 			draw_line(Vector2(0, -30), Vector2(0, -46), color, 5.0)
 			draw_circle(Vector2(0, -52), 6.0, skin)
 		"carrito":
-			var metal := Color("9aa3ad")
-			draw_rect(Rect2(-16, -34, 32, 20), color)
-			draw_rect(Rect2(-16, -34, 32, 20), metal, false, 2.0)
-			draw_line(Vector2(16 * -flip, -34), Vector2(24 * -flip, -42), metal, 2.0)
-			draw_circle(Vector2(-11, -5), 4.0, wheel)
-			draw_circle(Vector2(11, -5), 4.0, wheel)
+			var size := CART.get_size() * ART_SCALE
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2(flip, 1.0))
+			draw_texture_rect(CART, Rect2(-size.x / 2.0, -size.y + 1.0, size.x, size.y), false)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		"perrero":
-			draw_line(Vector2(-5, 0), Vector2(-2, -24), Color("2f3b4c"), 4.0)
-			draw_line(Vector2(5, 0), Vector2(2, -24), Color("2f3b4c"), 4.0)
-			draw_rect(Rect2(-8, -46, 16, 24), color)
-			draw_circle(Vector2(0, -52), 6.0, skin)
-			draw_rect(Rect2(-7, -60, 14, 4), Color("2f3b4c"))  # gorra
-			# red
-			var tip := Vector2(26 * flip, -40)
-			draw_line(Vector2(6 * flip, -38), tip, Color("6b4b3a"), 2.0)
-			draw_arc(tip + Vector2(6 * flip, 6), 9.0, 0, TAU, 16, Color(0.9, 0.9, 0.9), 1.5)
+			_draw_walker(CATCHER, flip)
 		"guardia":
-			draw_line(Vector2(-5, 0), Vector2(-2, -24), Color("22262e"), 4.0)
-			draw_line(Vector2(5, 0), Vector2(2, -24), Color("22262e"), 4.0)
-			draw_rect(Rect2(-9, -46, 18, 24), color)
-			draw_circle(Vector2(0, -52), 6.0, skin)
-			draw_rect(Rect2(-8, -60, 16, 4), Color("22262e"))  # gorra
-			draw_rect(Rect2(-3 * flip - 1, -60, 5 * flip, 2), Color("22262e"))  # visera
-			# linterna con su luz
-			var lamp := Vector2(12 * flip, -34)
-			draw_rect(Rect2(lamp - Vector2(3, 2), Vector2(7, 4)), Color("555555"))
-			draw_colored_polygon(PackedVector2Array([lamp, lamp + Vector2(40 * flip, 22), lamp + Vector2(40 * flip, 34)]), Color(1, 1, 0.7, 0.25))
+			# la luz de la linterna
+			var lamp := Vector2(24 * flip, -40)
+			draw_colored_polygon(PackedVector2Array([lamp + Vector2(0, -4), lamp + Vector2(40 * flip, 18), lamp + Vector2(40 * flip, 36), lamp + Vector2(0, 4)]), Color(1, 1, 0.7, 0.25))
+			_draw_walker(GUARD, flip)
 		"perro_bravo":
 			var fur := color
 			draw_rect(Rect2(-22, -30, 44, 18), fur)
@@ -145,3 +137,11 @@ func _draw() -> void:
 			draw_circle(Vector2(27 * flip, -36), 2.0, Color(1, 0.2, 0.2))
 			if slow >= 1.0:
 				draw_string(ThemeDB.fallback_font, Vector2(-10, -50), "GRR", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1, 0.3, 0.3))
+
+
+## Dibuja el cuadro que toca de alguien caminando. Todos miran a la derecha: si viene del otro lado, se da vuelta.
+func _draw_walker(frames: Array, flip: float) -> void:
+	var art: Texture2D = frames[int(_life * WALK_FPS) % frames.size()]
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(flip * ART_SCALE, ART_SCALE))
+	draw_texture(art, -WALK_PIVOT)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

@@ -2,7 +2,7 @@ extends Node2D
 ## Palomas en el camino. Se espantan pasando el mouse rápido por encima.
 ## Si siguen ahí cuando llega el perrito, se frena a olerlas (y lo que viene, sigue viniendo).
 ##
-## ARTE: si le agregás un hijo Sprite2D, dejan de dibujarse las palomas provisorias.
+## ARTE: art/objetos/paloma_*.png. Si le agregás un hijo Sprite2D, dejan de dibujarse estas palomas.
 
 ## Cuánto se queda oliéndolas el perrito.
 @export var smell_time := 2.4
@@ -10,6 +10,10 @@ extends Node2D
 @export var swipe_speed := 350.0
 @export var swipe_amount := 90.0
 const RADIUS := 46.0
+const STAND := [preload("res://art/objetos/paloma_parada_1.png"), preload("res://art/objetos/paloma_parada_2.png")]
+const FLY := [preload("res://art/objetos/paloma_vuela_1.png"), preload("res://art/objetos/paloma_vuela_2.png"), preload("res://art/objetos/paloma_vuela_3.png")]
+## Más chicas que el resto de los objetos: son cuatro y tienen que entrar juntas.
+const ART_SCALE := 0.15
 
 var _gone := false
 var _fly := 0.0
@@ -75,23 +79,15 @@ func _draw() -> void:
 		if child is Sprite2D:
 			return
 	for i in 4:
-		var p := Vector2(-24 + i * 16, 0)
-		var flying := _fly > 0.0
-		if flying:
-			var side := -1.0 if i < 2 else 1.0
-			p += Vector2(side * (60.0 + i * 20.0) * _fly, -(150.0 + i * 25.0) * _fly)
+		var p := Vector2(-33 + i * 22, 0)
+		var look := -1.0 if i < 2 else 1.0  # dos miran para cada lado, y para ahí salen volando
+		var art: Texture2D
+		if _fly > 0.0:
+			p += Vector2(look * (60.0 + i * 20.0) * _fly, -(150.0 + i * 25.0) * _fly)
+			art = FLY[[0, 1, 2, 1][int(_time * 10.0 + i) % 4]]
 		else:
-			p.y -= absf(sin(_time * 5.0 + i * 1.7)) * 2.0
-		var body := [Color("8d95a8"), Color("a9afbd"), Color("757d92"), Color("c9ccd4")][i] as Color
-		draw_set_transform(p + Vector2(0, -7), 0.0, Vector2(1.0, 0.7))
-		draw_circle(Vector2.ZERO, 8.0, body)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		draw_circle(p + Vector2(7, -13), 4.0, body.darkened(0.2))
-		draw_line(p + Vector2(10, -13), p + Vector2(14, -12), Color("e8a33d"), 2.0)
-		if flying:
-			var flap := sin(_time * 30.0 + i) * 9.0
-			draw_line(p + Vector2(-2, -9), p + Vector2(-10, -12 - flap), body.darkened(0.1), 3.0)
-			draw_line(p + Vector2(2, -9), p + Vector2(10, -12 - flap), body.darkened(0.1), 3.0)
-		else:
-			draw_line(p + Vector2(-2, -2), p + Vector2(-2, 1), Color("d9705a"), 1.5)
-			draw_line(p + Vector2(2, -2), p + Vector2(2, 1), Color("d9705a"), 1.5)
+			art = STAND[1 if fmod(_time + i * 0.7, 2.2) < 0.6 else 0]  # cada tanto picotea
+		var size := art.get_size() * ART_SCALE
+		draw_set_transform(p, 0.0, Vector2(look, 1.0))
+		draw_texture_rect(art, Rect2(-size.x / 2.0, -size.y + 1.0, size.x, size.y), false)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

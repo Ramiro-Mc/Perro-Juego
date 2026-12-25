@@ -12,6 +12,14 @@ extends Threat
 ## Corre el punto donde cae (0 = justo donde va a estar el perrito).
 @export var land_offset := 0.0
 
+## Dibujos: entero en el aire y roto en el piso.
+const ART := {
+	"pina": [preload("res://art/objetos/pina.png"), preload("res://art/objetos/pina_rota.png")],
+	"maceta": [preload("res://art/objetos/maceta.png"), preload("res://art/objetos/maceta_rota.png")],
+	"balde": [preload("res://art/objetos/balde.png"), preload("res://art/objetos/balde_caido.png")],
+}
+const ART_SCALE := 0.2375
+
 enum State { FALLING, HELD, THROWN, LANDED }
 var state := State.FALLING
 var _t := 0.0  # 0 = arriba, 1 = en el piso
@@ -183,6 +191,10 @@ func _draw() -> void:
 		draw_circle(Vector2.ZERO, 6.0 + 12.0 * _t, Color(0, 0, 0, 0.2 + 0.35 * _t))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if state == State.LANDED:
+		if ART.has(kind):
+			var broken: Vector2 = ART[kind][1].get_size() * ART_SCALE
+			draw_texture_rect(ART[kind][1], Rect2(-broken.x / 2.0, -broken.y + 1.0, broken.x, broken.y), false)
+			return
 		for p in [Vector2(-9, -2), Vector2(7, -3), Vector2(1, -5)]:
 			draw_rect(Rect2(p, Vector2(5, 4)), Color("8a5a3a"))
 		return
@@ -192,20 +204,12 @@ func _draw() -> void:
 				child.position = _air_offset + Vector2(0, -8)
 		return
 	var c := _air_offset + Vector2(0, -8)
+	if ART.has(kind):
+		var size: Vector2 = ART[kind][0].get_size() * ART_SCALE
+		draw_texture_rect(ART[kind][0], Rect2(c - size / 2.0, size), false)
+		return
 	match kind:
-		"pina":
-			draw_set_transform(c, 0.0, Vector2(0.8, 1.0))
-			draw_circle(Vector2.ZERO, 8.0, Color("8a5a2b"))
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-			draw_line(c + Vector2(-5, -3), c + Vector2(5, 3), Color("5e3d1c"), 1.5)
-			draw_line(c + Vector2(-5, 3), c + Vector2(5, -3), Color("5e3d1c"), 1.5)
 		"rama":
 			draw_line(c + Vector2(-16, 4), c + Vector2(16, -4), Color("6b4b2a"), 4.0)
 			draw_line(c + Vector2(0, 0), c + Vector2(6, -10), Color("6b4b2a"), 3.0)
 			draw_circle(c + Vector2(8, -12), 5.0, Color("4e9a3a"))
-		"balde":
-			draw_colored_polygon(PackedVector2Array([c + Vector2(-9, -9), c + Vector2(9, -9), c + Vector2(7, 8), c + Vector2(-7, 8)]), Color("4a7fb5"))
-			draw_arc(c + Vector2(0, -9), 9.0, PI, TAU, 12, Color("333333"), 1.5)
-		_:
-			draw_colored_polygon(PackedVector2Array([c + Vector2(-8, -4), c + Vector2(8, -4), c + Vector2(6, 8), c + Vector2(-6, 8)]), Color("c9643f"))
-			draw_circle(c + Vector2(0, -8), 7.0, Color("4e9a3a"))

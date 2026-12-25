@@ -5,6 +5,9 @@ extends Node2D
 
 signal collected
 
+const ART := preload("res://art/objetos/huesito.png")
+const ART_SCALE := 0.2375
+
 @export var trigger_x := 1000.0
 ## Dónde aparece, respecto del perrito.
 @export var spawn_offset := Vector2(150, -80)
@@ -81,10 +84,7 @@ func release(_velocity: Vector2) -> void:
 
 
 func _draw() -> void:
-	var gold := Color(1, 0.85, 0.35)
 	draw_circle(Vector2.ZERO, 16.0, Color(1, 0.9, 0.5, 0.25 + 0.1 * sin(_time * 6.0)))
-	draw_rect(Rect2(-8, -2.5, 16, 5), gold)
-	for p in [Vector2(-9, -3), Vector2(-9, 3), Vector2(9, -3), Vector2(9, 3)]:
-		draw_circle(p, 3.5, gold)
+	draw_texture_rect(ART, Rect2(-ART.get_size() * ART_SCALE / 2.0, ART.get_size() * ART_SCALE), false)
 	if state == State.FLOATING:
 		draw_arc(Vector2.ZERO, 19.0, -PI / 2, -PI / 2 + TAU * (_left / life), 24, Color(1, 1, 1, 0.8), 2.0)

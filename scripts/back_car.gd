@@ -1,6 +1,6 @@
 extends Threat
 ## Amenaza que sale del fondo y cruza la vereda hacia la pantalla.
-## kind (dibujo provisorio): "auto", "pelota", "carro" (carro de limpieza) o "perro_jaula"
+## kind: "auto" (se dibuja como un contenedor de basura con ruedas), "pelota", "carro" (carro de limpieza) o "perro_jaula"
 ## (en la perrera: se abre una jaula del fondo y sale un perro corriendo hacia la vereda).
 ## Aviso: se ve chiquito al fondo con un "!" y va creciendo.
 ## Le apunta al perrito: mientras se acerca se corre hacia donde el perrito va a estar (aunque esté asustado
@@ -28,6 +28,10 @@ func _init() -> void:
 
 
 const HEAVY_KINDS := ["auto", "carro"]
+const BALL := preload("res://art/objetos/pelota.png")
+const DUMPSTER := preload("res://art/objetos/contenedor.png")
+const CAGE := preload("res://art/objetos/jaula.png")
+const ART_SCALE := 0.2375
 
 
 func _ready() -> void:
@@ -115,7 +119,7 @@ func _draw() -> void:
 	var o := _offset()
 	var s := _scale()
 	if not pushed and depth < 0.9:
-		draw_warning(o + Vector2(0, -50 * s - 12))
+		draw_warning(o + Vector2(0, (-64 if kind == "auto" else -50) * s - 12))
 	if has_art():
 		for child in get_children():
 			if child is Node2D and not child is CollisionShape2D:
@@ -125,18 +129,17 @@ func _draw() -> void:
 	draw_set_transform(o, 0.0, Vector2.ONE)
 	if kind == "pelota":
 		var bounce := -absf(sin(depth * 14.0)) * 20.0 * s
-		draw_circle(Vector2(0, -10 * s + bounce), 10.0 * s, color)
-		draw_arc(Vector2(0, -10 * s + bounce), 10.0 * s, 0.3, 2.2, 12, Color.WHITE, 2.0 * s)
+		var ball := BALL.get_size() * ART_SCALE * s
+		draw_set_transform(o + Vector2(0, -ball.y / 2.0 + bounce), depth * 9.0, Vector2.ONE)
+		draw_texture_rect(BALL, Rect2(-ball / 2.0, ball), false)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		return
 	if kind == "perro_jaula":
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		# la jaula del fondo, abierta
 		var cage := Vector2(_home_x - position.x, -70)
-		draw_rect(Rect2(cage + Vector2(-16, -22), Vector2(32, 22)), Color("3a3f48"))
-		for i in 5:
-			draw_line(cage + Vector2(-14 + i * 7, -22), cage + Vector2(-14 + i * 7, 0), Color("9aa3ad"), 1.5)
-		draw_line(cage + Vector2(16, -22), cage + Vector2(26, -14), Color("9aa3ad"), 2.0)  # puerta abierta
+		var cage_size := CAGE.get_size() * ART_SCALE
+		draw_texture_rect(CAGE, Rect2(cage + Vector2(-17, -cage_size.y + 1.5), cage_size), false)
 		draw_set_transform(o, 0.0, Vector2.ONE)
 		var fur := Color("7a5a3a")
 		var run := sin(depth * 30.0) * 3.0 * s
@@ -156,15 +159,8 @@ func _draw() -> void:
 		draw_circle(Vector2(14 * s, -4 * s), 4.0 * s, Color("222222"))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		return
-	# Auto de frente
-	var w := 64.0 * s
-	var h := 34.0 * s
-	draw_set_transform(o, 0.0, Vector2.ONE)
-	draw_rect(Rect2(-w / 2, -h, w, h * 0.75), color)
-	draw_rect(Rect2(-w * 0.35, -h * 1.45, w * 0.7, h * 0.5), color.darkened(0.15))
-	draw_rect(Rect2(-w * 0.3, -h * 1.38, w * 0.6, h * 0.36), Color("bfe3f5"))  # parabrisas
-	draw_circle(Vector2(-w * 0.32, -h * 0.62), 4.0 * s, Color(1, 1, 0.7))  # faros
-	draw_circle(Vector2(w * 0.32, -h * 0.62), 4.0 * s, Color(1, 1, 0.7))
-	draw_rect(Rect2(-w / 2 + 3 * s, -h * 0.25, 10 * s, h * 0.3), Color("222222"))  # ruedas
-	draw_rect(Rect2(w / 2 - 13 * s, -h * 0.25, 10 * s, h * 0.3), Color("222222"))
+	# Contenedor de frente, con un tembleque al rodar
+	var size := DUMPSTER.get_size() * ART_SCALE * s
+	draw_set_transform(o, sin(depth * 45.0) * 0.025, Vector2.ONE)
+	draw_texture_rect(DUMPSTER, Rect2(-size.x / 2.0, -size.y + 1.0 * s, size.x, size.y), false)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

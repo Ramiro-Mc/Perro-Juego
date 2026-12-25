@@ -1,4 +1,4 @@
-[gd_scene load_steps=43 format=3]
+[gd_scene load_steps=46 format=3]
 
 [ext_resource type="Script" path="res://scripts/menu.gd" id="menu"]
 [ext_resource type="Texture2D" path="res://art/perro_caminar_01.png" id="perro1"]
@@ -37,6 +37,9 @@
 [ext_resource type="Texture2D" path="res://art/ui/palabras/creditos_0.png" id="creditos0"]
 [ext_resource type="Texture2D" path="res://art/ui/palabras/creditos_1.png" id="creditos1"]
 [ext_resource type="Texture2D" path="res://art/ui/palabras/creditos_2.png" id="creditos2"]
+[ext_resource type="Texture2D" path="res://art/ui/palabras/dificultad_0.png" id="dificultad0"]
+[ext_resource type="Texture2D" path="res://art/ui/palabras/dificultad_1.png" id="dificultad1"]
+[ext_resource type="Texture2D" path="res://art/ui/palabras/dificultad_2.png" id="dificultad2"]
 
 [sub_resource type="ShaderMaterial" id="mat_nubes"]
 shader = ExtResource("vaiven")
@@ -173,10 +176,10 @@ texture = ExtResource("madera_niveles")
 expand_mode = 1
 
 [node name="Palabra" type="TextureRect" parent="Diorama/NotaCreditos/Contenido"]
-offset_left = 42.0
-offset_top = 5.0
-offset_right = 168.0
-offset_bottom = 54.0
+offset_left = 32.0
+offset_top = 12.2
+offset_right = 178.0
+offset_bottom = 45.8
 mouse_filter = 2
 texture = ExtResource("creditos0")
 expand_mode = 1
@@ -208,15 +211,16 @@ mouse_filter = 2
 texture = ExtResource("madera_controles")
 expand_mode = 1
 
-[node name="Palabra" type="Label" parent="Diorama/NotaDificultad/Contenido"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-theme_override_font_sizes/font_size = 23
-text = "Dificultad: Normal"
-horizontal_alignment = 1
-vertical_alignment = 1
+[node name="Palabra" type="TextureRect" parent="Diorama/NotaDificultad/Contenido"]
+offset_left = 53.0
+offset_top = 12.3
+offset_right = 215.0
+offset_bottom = 45.7
+mouse_filter = 2
+texture = ExtResource("dificultad0")
+expand_mode = 1
+script = ExtResource("sketch")
+frames = Array[Texture2D]([ExtResource("dificultad0"), ExtResource("dificultad1"), ExtResource("dificultad2")])
 
 [node name="Perro" type="TextureRect" parent="Diorama"]
 offset_left = 850.0

@@ -15,7 +15,6 @@ func _ready() -> void:
 	$Diorama/CartelJugar.pressed.connect(GameManager.start_game)
 	$Diorama/CartelNiveles.pressed.connect(GameManager.go_to_level_select)
 	$Diorama/NotaDificultad.pressed.connect(GameManager.go_to_difficulty_select)
-	$Diorama/NotaDificultad/Contenido/Palabra.text = "Dificultad: " + GameManager.DIFFICULTIES[GameManager.difficulty]["name"]
 	$Diorama/NotaCreditos.pressed.connect(func(): credits.visible = not credits.visible)
 	# CartelControles todavía no lleva a ningún lado: el juego no tiene pantalla de controles.
 	credits.gui_input.connect(func(event: InputEvent):

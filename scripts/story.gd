@@ -25,8 +25,8 @@ const SLIDES := {
 		 "art": "Huge clouds; among them, a giant glowing hand resting like someone looking out a window."},  # Nubes enormes; entre ellas, una mano gigante y luminosa apoyada como quien mira por una ventana.
 		{"text": "Until one fateful day, while watching a family walk through the city, you grew fond of a little dog named Corki. You noticed that Corki couldn't see, and so he walked along without a care in the world.",
 		 "bubble": "top_right", "width": 285.0, "zoom": 1.12, "art": "The family walking; the puppy with his eyes closed, nose up, wagging his tail."},  # La familia caminando; el perrito con los ojitos cerrados, la nariz para arriba, moviendo la cola.
-		{"text": "Along the way, the family crossed paths with a man in a suit, distracted and talking on his phone. Not noticing Corki, he kicked him by accident. Frightened, Corki ran away.",
-		 "zoom": 1.12, "zoom_from": 1.0, "art": "Close-up: the shoe, the puppy flying a little, the man doesn't even turn around."},  # Primer plano: el zapato, el perrito volando un poquito, el señor ni se da vuelta.
+		{"text": "Along the way, the family crossed paths with a man in a suit, distracted and talking on his phone. Not noticing Corki, he bumped him with his briefcase by accident. Frightened, Corki ran away.",
+		 "art": "Close-up: the man's legs and his big briefcase hitting Corki, who runs off scared, leash loose."},  # Primer plano: las piernas del señor y su maletín grande, que le pega a Corki; él sale corriendo asustado, con la correa suelta.
 		{"text": "That day, you decided to take matters into your own hands. You couldn't let anything happen to that defenseless dog. You swore to protect Corki's journey.",
 		 "art": "Corki asleep in the dark city, lit from above by a beam of divine light."},  # Corki dormido en la ciudad a oscuras, iluminado desde arriba por un haz de luz divina.
 	],

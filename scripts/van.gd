@@ -6,8 +6,12 @@ extends Threat
 ##   - algo que cae, agarrado y tirado encima de ella: es lo que más la aleja, y le corta la acelerada,
 ##   - una bici, skate o carrito que venga de la izquierda, empujado (hoy no hay en ningún nivel): igual que lo anterior,
 ##   - el Muro: la aleja un poco y no la deja pasar mientras dura,
-##   - el Lento: mientras dura va a la par del perrito, sin acercarse,
-##   - las piedras de granizo que no deshiciste y le caen encima: la alejan apenas.
+##   - el Lento: mientras dura va a la par del perrito, sin acercarse.
+## El granizo no le hace nada.
+## Si desde el último golpe no cayó nada para tirarle, se queda pisándole los talones (wait_distance) sin atraparlo:
+## solo pierde el que tuvo con qué frenarla. Si el perrito se para a oler, ella sigue avanzando igual; con las palomas
+## (que se podían espantar) también lo atrapa.
+## Suelta perros en los lugares marcados a mano (scenes/objects/van_dog.tscn). Al rebotar no la chocan.
 
 ## Cuánto más rápido que el perrito avanza (píxeles por segundo).
 @export var chase_gain := 26.0
@@ -15,25 +19,31 @@ extends Threat
 @export var scared_chase_speed := 32.0
 ## A qué distancia arranca, detrás del perrito.
 @export var start_distance := 340.0
-## Cuánto la hace retroceder un choque (bici o lo que cae), el Muro y una piedra de granizo.
+## Cuánto la hace retroceder un choque (bici o lo que cae) y el Muro.
 @export var crash_distance := 170.0
 @export var wall_distance := 40.0
-@export var hail_distance := 10.0
 ## Nunca queda más lejos que esto, por más cosas que le tiren: apenas afuera de la pantalla, siempre por volver.
 @export var max_distance := 370.0
+## Hasta dónde se acerca mientras no haya caído nada para tirarle.
+@export var wait_distance := 170.0
+## Parado a oler sin que haya caído nada: hasta acá se arrima sin atraparlo. Después afloja (píxeles por segundo) hasta wait_distance.
+@export var sniff_distance := 70.0
+@export var ease_off := 25.0
 ## Al volver a una banderita arranca por lo menos a esta distancia, para que siempre dé tiempo.
 @export var retry_distance := 300.0
 ## Tamaño del dibujo (1 = unos 100 x 50 px). La trompa queda siempre en el mismo lugar: crece hacia atrás y hacia arriba.
 @export var art_size := 1.8
 
-const ART := [preload("res://art/objetos/camioneta_1.png"), preload("res://art/objetos/camioneta_2.png"), preload("res://art/objetos/camioneta_3.png"), preload("res://art/objetos/camioneta_4.png")]
-const ART_SCALE := 0.2375
+## Por ahora la camioneta nueva tiene un solo dibujo; si llegan más, se agregan a la lista.
+const ART := [preload("res://art/objetos/camioneta_1.png")]
+## El dibujo va a tamaño original, más grande que los demás, para que se vea bien en grande.
+const ART_SCALE := 0.122
 const ART_FPS := 6.0
 ## Acelerando, los dibujos pasan más rápido.
 const SURGE_FPS := 14.0
 ## Dónde están la trompa y el piso en el dibujo, y cuánto miden la camioneta de largo y de alto (en píxeles del dibujo).
-const ART_NOSE := Vector2(440, 220)
-const ART_BODY := Vector2(432, 215)
+const ART_NOSE := Vector2(864, 434)
+const ART_BODY := Vector2(841, 414)
 ## La trompa va esta distancia adelante de la posición.
 const NOSE := 36.0
 ## Lo atrapa cuando la trompa le toca la cola: a esta distancia entre la posición y el perrito.
@@ -47,10 +57,11 @@ var _bounce := 0.0
 var _frame := 0.0
 var _surge: Node2D = null  # el tramo donde está acelerando (null = va normal)
 var _surge_done := ""  # el tramo que ya se cortó con un golpe: hasta el próximo no acelera
+var _had_chance := false  # desde el último golpe cayó algo para tirarle: ya lo puede atrapar
 
 
 func _init() -> void:
-	rewind_props.append_array(["_knockback", "_knock_speed", "_dizzy", "_hit_by", "_surge_done"])
+	rewind_props.append_array(["_knockback", "_knock_speed", "_dizzy", "_hit_by", "_surge_done", "_had_chance"])
 
 
 func _ready() -> void:
@@ -58,7 +69,6 @@ func _ready() -> void:
 	side = "chase"
 	pushable = false
 	push_priority = -1
-	add_to_group("hail_targets")
 
 
 ## La golpea algo: retrocede `distance` píxeles en 0.6 s y queda mareada.
@@ -67,12 +77,6 @@ func knock(distance: float) -> void:
 	_knock_speed = distance / 0.6
 	_dizzy = 1.2
 	GameManager.play_sound("van_hit")
-
-
-func hit_by_hail(x: float) -> void:
-	var body := _body()
-	if active and not retired and x > body.position.x and x < body.end.x:
-		knock(hail_distance)
 
 
 ## La camioneta tal como se ve, en el mundo.
@@ -93,8 +97,10 @@ func after_rewind() -> void:
 		global_position.x = minf(global_position.x, dog.global_position.x - retry_distance)
 
 
-func blocks_checkpoint(dog: Node2D) -> bool:
-	return active and not retired and dog.global_position.x - global_position.x < 160.0
+## Al volver a una banderita no se va: arranca más lejos (after_rewind). Lo que caía se despejó,
+## así que no atrapa al perrito hasta que caiga otra cosa para tirarle.
+func clear_for_retry(_dog: Node2D) -> void:
+	_had_chance = false
 
 
 ## En el editor, la posición es donde está el perrito cuando arranca. Hasta entonces espera escondida.
@@ -125,15 +131,40 @@ func _update(delta: float) -> void:
 		_knockback -= delta
 		global_position.x -= _knock_speed * delta
 		return
+	var before := global_position.x
 	if dog.is_scared():
 		global_position.x += scared_chase_speed * delta
 	elif slow < 1.0 and dog.is_walking():
 		global_position.x += dog.walk_speed * delta / slow  # con el Lento va a la par: no se acerca ni se aleja
 	else:
-		global_position.x += (dog.walk_speed + (_surge.speed if _surge else chase_gain)) * delta
+		global_position.x += (dog.walk_speed + current_gain()) * delta
 	global_position.x = maxf(global_position.x, dog.global_position.x - max_distance)
+	if not _had_chance:
+		_had_chance = _something_to_throw(dog)
+		global_position.x = minf(global_position.x, _wait_limit(dog, before, delta))
 	if dog.is_alive() and dog.global_position.x - global_position.x < CATCH_DISTANCE:
 		dog.die()
+
+
+## Cuánto más rápido que el perrito va ahora.
+func current_gain() -> float:
+	return _surge.speed if _surge else chase_gain
+
+
+## Hasta dónde puede avanzar mientras no haya caído nada para tirarle. Nunca se queda quieta.
+func _wait_limit(dog: Node2D, before: float, delta: float) -> float:
+	if dog.is_walking():
+		return maxf(before + (dog.walk_speed - ease_off) * delta, dog.global_position.x - wait_distance)
+	if get_tree().get_nodes_in_group("pigeons").any(func(p): return p.being_smelled()):
+		return INF
+	return maxf(before, dog.global_position.x - sniff_distance)
+
+
+## true si está cayendo algo y ella está a tiro.
+func _something_to_throw(dog: Node2D) -> bool:
+	if dog.global_position.x - global_position.x > 300.0:
+		return false
+	return get_tree().get_nodes_in_group("threats").any(func(t): return t.has_method("can_grab") and t.active and not t.retired and t.state == t.State.FALLING)
 
 
 ## Acelera mientras el perrito camina por un tramo marcado, hasta que le pegan con algo.
@@ -157,12 +188,13 @@ func _check_crashes() -> void:
 		var flying := false
 		if threat.has_method("can_grab"):
 			flying = threat.state == threat.State.THROWN
-		elif threat.get("from_right") != null and threat.pushed:
+		elif threat.get("from_right") != null and threat.pushed and not threat.get("from_van"):  # sus perros pasan de largo
 			flying = true
 		if flying and _body().grow(10.0).has_point(threat.visual_position()):
 			_hit_by[threat.name] = true
 			if _surge:
 				_surge_done = _surge.name
+			_had_chance = false
 			knock(crash_distance)
 			threat.retire()
 

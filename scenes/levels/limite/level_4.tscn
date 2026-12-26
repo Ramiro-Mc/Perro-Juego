@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://scripts/level.gd" id="level"]
 [ext_resource type="Script" path="res://scripts/background.gd" id="bg"]
@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/playground.tscn" id="play"]
 [ext_resource type="PackedScene" path="res://scenes/objects/searchlight.tscn" id="light"]
 [ext_resource type="PackedScene" path="res://scenes/objects/van.tscn" id="van"]
+[ext_resource type="PackedScene" path="res://scenes/objects/van_dog.tscn" id="vandog"]
 [ext_resource type="PackedScene" path="res://scenes/objects/checkpoint.tscn" id="check"]
 [ext_resource type="PackedScene" path="res://scenes/objects/pigeons.tscn" id="pigeons"]
 [ext_resource type="PackedScene" path="res://scenes/objects/van_surge.tscn" id="surge"]
@@ -22,7 +23,7 @@
 [node name="Level_4" type="Node2D"]
 script = ExtResource("level")
 level_name = "The Neighborhood"
-intro_text = "The van is after him!"
+intro_text = "Beware of the dog pound van and the hailstorms!"
 powers = Array[String](["push", "wall", "slow", "hold", "catch", "bridge", "light", "pet", "cover", "cloud"])
 
 [node name="Background" type="Node2D" parent="."]
@@ -526,6 +527,15 @@ kind = "maceta"
 [node name="Pozo_3385" parent="World" instance=ExtResource("pit")]
 position = Vector2(3385, 300)
 trigger_lead = 420.0
+
+[node name="Suelta_perro_1285" parent="World" instance=ExtResource("vandog")]
+position = Vector2(1285, 300)
+
+[node name="Suelta_perro_1510" parent="World" instance=ExtResource("vandog")]
+position = Vector2(1510, 300)
+
+[node name="Suelta_perro_2590" parent="World" instance=ExtResource("vandog")]
+position = Vector2(2590, 300)
 
 [node name="Goal" parent="World" instance=ExtResource("goal")]
 position = Vector2(3600, 300)

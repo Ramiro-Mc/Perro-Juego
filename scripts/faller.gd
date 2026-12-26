@@ -170,7 +170,7 @@ func _hit_threats() -> void:
 			return
 
 
-func blocks_checkpoint(dog: Node2D) -> bool:
+func too_close(dog: Node2D) -> bool:
 	return super(dog) and (state == State.FALLING or state == State.HELD)
 
 

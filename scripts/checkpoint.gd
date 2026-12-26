@@ -1,7 +1,8 @@
 extends Node2D
 ## Punto de control (banderita). Divide el nivel en secciones: cuando el perrito pasa por acá
-## y no hay ninguna amenaza encima, se guarda el momento. Si después se lastima, el tiempo
-## vuelve hasta el último punto de control (no al principio del nivel).
+## se guarda el momento, siempre, aunque tenga una amenaza encima. Si después se lastima, el tiempo
+## vuelve hasta el último punto de control (no al principio del nivel) y el nivel despeja lo que
+## había encima (clear_for_retry en cada amenaza, el granizo y los reflectores).
 ##
 ## ARTE: si le agregás un hijo Sprite2D, deja de dibujarse la banderita provisoria.
 
@@ -38,24 +39,9 @@ func _physics_process(delta: float) -> void:
 	var dog := get_tree().get_first_node_in_group("dog")
 	if dog == null or not dog.is_walking() or dog.global_position.x < global_position.x:
 		return
-	if _calm(dog):
-		taken = true
-		GameManager.play_sound("checkpoint")
-		reached.emit()
-
-
-## Solo guarda si en ese momento no hay nada a punto de lastimarlo (si no, espera un toque más).
-func _calm(dog: Node2D) -> bool:
-	for threat in get_tree().get_nodes_in_group("threats"):
-		if threat.blocks_checkpoint(dog):
-			return false
-	for zone in get_tree().get_nodes_in_group("hail_zones"):
-		if zone.is_raining():
-			return false
-	for light in get_tree().get_nodes_in_group("searchlights"):
-		if light.threatening() and light.time_to_hit(dog.global_position.x, dog.current_speed()) < 1.5:
-			return false
-	return true
+	taken = true
+	GameManager.play_sound("checkpoint")
+	reached.emit()
 
 
 func _draw() -> void:

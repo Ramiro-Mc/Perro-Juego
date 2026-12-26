@@ -55,6 +55,14 @@ func cover() -> void:
 	GameManager.play_sound("cover")
 
 
+## La llama el nivel al volver a una banderita: si la luz está por ver al perrito, arranca tapada.
+func clear_for_retry(dog: Node2D) -> void:
+	if threatening() and time_to_hit(dog.global_position.x, dog.walk_speed) < 1.5:
+		_seen = 0.0
+		_cover_left = cover_time
+		covered = true
+
+
 func lamp_position() -> Vector2:
 	return global_position + Vector2(0, -lamp_height)
 

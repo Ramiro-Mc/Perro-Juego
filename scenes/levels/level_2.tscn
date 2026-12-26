@@ -11,11 +11,11 @@
 [ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="hud"]
 [ext_resource type="PackedScene" path="res://scenes/objects/street_lamp.tscn" id="lamp"]
 [ext_resource type="Script" uid="uid://dkj85fe4gxkbx" path="res://scripts/level.gd" id="level"]
+[ext_resource type="PackedScene" path="res://scenes/objects/lightning.tscn" id="lightning"]
 [ext_resource type="PackedScene" path="res://scenes/objects/pigeons.tscn" id="pigeons"]
 [ext_resource type="PackedScene" path="res://scenes/objects/pit.tscn" id="pit"]
 [ext_resource type="PackedScene" path="res://scenes/objects/side_runner.tscn" id="runner"]
 [ext_resource type="PackedScene" path="res://scenes/objects/thunder.tscn" id="thunder"]
-[ext_resource type="PackedScene" path="res://scenes/objects/lightning.tscn" id="lightning"]
 
 [node name="Level_2" type="Node2D" unique_id=893195063]
 script = ExtResource("level")
@@ -41,11 +41,6 @@ position = Vector2(300, 300)
 position = Vector2(818, 300)
 trigger_lead = 420.0
 
-[node name="Maceta_1086" parent="World" unique_id=1636788498 instance=ExtResource("faller")]
-position = Vector2(1086, 150)
-kind = "maceta"
-trigger_lead = 117.5
-
 [node name="Carrito_der_1150" parent="World" unique_id=2095558320 instance=ExtResource("runner")]
 position = Vector2(1204, 360)
 from_right = true
@@ -63,11 +58,6 @@ trigger_lead = 240.0
 [node name="Contenedor_1500" parent="World" unique_id=258883378 instance=ExtResource("backcar")]
 position = Vector2(1500, 300)
 color = Color(0.3, 0.55, 0.85, 1)
-
-[node name="Maceta_1536" parent="World" unique_id=926819851 instance=ExtResource("faller")]
-position = Vector2(1536, 150)
-kind = "maceta"
-trigger_lead = 117.5
 
 [node name="Bici_izq_1877" parent="World" unique_id=310753982 instance=ExtResource("runner")]
 position = Vector2(1877, 330)
@@ -285,37 +275,37 @@ kind = "skate"
 color = Color(0.9, 0.5, 0.2, 1)
 trigger_lead = 122.0
 
-[node name="Trueno_520" parent="World" instance=ExtResource("thunder")]
+[node name="Trueno_520" parent="World" unique_id=1386218878 instance=ExtResource("thunder")]
 position = Vector2(520, 300)
 
-[node name="Trueno_1240" parent="World" instance=ExtResource("thunder")]
+[node name="Trueno_1240" parent="World" unique_id=1531216594 instance=ExtResource("thunder")]
 position = Vector2(1240, 300)
 
-[node name="Trueno_2110" parent="World" instance=ExtResource("thunder")]
+[node name="Trueno_2110" parent="World" unique_id=397414043 instance=ExtResource("thunder")]
 position = Vector2(2110, 300)
 
-[node name="Trueno_2990" parent="World" instance=ExtResource("thunder")]
+[node name="Trueno_2990" parent="World" unique_id=383934259 instance=ExtResource("thunder")]
 position = Vector2(2990, 300)
 
-[node name="Relampago_760" parent="World" instance=ExtResource("lightning")]
+[node name="Relampago_760" parent="World" unique_id=679271237 instance=ExtResource("lightning")]
 position = Vector2(760, 300)
 
-[node name="Relampago_1000" parent="World" instance=ExtResource("lightning")]
+[node name="Relampago_1000" parent="World" unique_id=1197813796 instance=ExtResource("lightning")]
 position = Vector2(1000, 300)
 
-[node name="Relampago_1520" parent="World" instance=ExtResource("lightning")]
+[node name="Relampago_1520" parent="World" unique_id=1693152227 instance=ExtResource("lightning")]
 position = Vector2(1520, 300)
 
-[node name="Relampago_1810" parent="World" instance=ExtResource("lightning")]
+[node name="Relampago_1810" parent="World" unique_id=1832866231 instance=ExtResource("lightning")]
 position = Vector2(1810, 300)
 
-[node name="Relampago_2400" parent="World" instance=ExtResource("lightning")]
+[node name="Relampago_2400" parent="World" unique_id=754379716 instance=ExtResource("lightning")]
 position = Vector2(2400, 300)
 
-[node name="Relampago_2690" parent="World" instance=ExtResource("lightning")]
+[node name="Relampago_2690" parent="World" unique_id=1224274880 instance=ExtResource("lightning")]
 position = Vector2(2690, 300)
 
-[node name="Relampago_3270" parent="World" instance=ExtResource("lightning")]
+[node name="Relampago_3270" parent="World" unique_id=1585457555 instance=ExtResource("lightning")]
 position = Vector2(3270, 300)
 
 [node name="Goal" parent="World" unique_id=1410647584 instance=ExtResource("goal")]

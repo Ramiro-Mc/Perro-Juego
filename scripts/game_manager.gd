@@ -57,11 +57,28 @@ const BONES_PER_LEVEL := 3
 const AUDIO_FOLDER := "res://audio/"
 ## Volumen de la música según el lugar, en decibeles: los temas vienen grabados a volúmenes distintos
 ## y esto los empareja. Más cerca de 0 = más fuerte.
-const MUSIC_DB := {"menu": -13.5, "historia": -1.0, "parque": -7.0, "ciudad": -8.0}
+const MUSIC_DB := {"menu": -13.5, "historia": -1.0, "parque": -7.0, "ciudad": -8.0, "perrera": 1.0, "barrio": -7.5, "victoria": 9.0}
 const MUSIC_DB_DEFAULT := -8.0
 ## Temas con introducción: segundo desde el que se repiten. Lo de antes suena una sola vez al empezar.
-const MUSIC_LOOP_FROM := {"menu": 64.0, "ciudad": 11.66667}
+const MUSIC_LOOP_FROM := {"menu": 64.0, "ciudad": 8.0, "perrera": 56.88887, "barrio": 38.4}
+## Temas que suenan una sola vez (los demás van en loop).
+const MUSIC_ONCE := ["victoria"]
 const MUSIC_FADE_OUT := 0.8  # segundos que tarda en irse el tema anterior
+## Al ganar, la música del nivel se va más despacio y tapa el comienzo del tema de victoria, que casi no se oye.
+const MUSIC_FADE_OUT_ONCE := 2.2
+## Segundo desde el que arranca un tema: en el de victoria, para que la melodía entre a los 1,8 s, junto con los resultados.
+const MUSIC_START_FROM := {"victoria": 0.7}
+## Volumen de cada sonido de fondo, en dB: queda unos 27 dB por debajo de la música para no taparla.
+const AMBIENCE_DB := {"parque": -23.0, "barrio": -17.0}
+const AMBIENCE_DB_DEFAULT := -24.0
+## Cuánto sube el sonido de fondo cuando termina la música de ganar, y en cuántos segundos.
+const AMBIENCE_WIN_BOOST := 23.0
+const AMBIENCE_WIN_TIME := 2.0
+## Volumen de cada efecto, en dB (los que no están van en 0). Se suma al que pide cada lugar del código.
+const SOUND_DB := {"hand_push": 8.0, "rewind": 3.0, "bone_get": 3.0, "checkpoint": 6.0, "bike_bell": 5.0,
+	"dogcatcher": -4.0, "alarm": 6.0, "thunder": 4.0, "van_engine": 9.0}
+## Efectos largos: no se enciman consigo mismos y se cortan al rebobinar, al ganar o al salir del nivel.
+const LONG_SOUNDS := ["alarm", "thunder", "van_engine"]
 
 ## Dificultad elegida. Cada una guarda sus propios huesitos, niveles terminados y marcas:
 ## bones, completed y best son siempre los de la elegida.
@@ -102,6 +119,8 @@ var run_saves := 0  # empujones en el último instante (tecla dorada)
 var _music: AudioStreamPlayer
 var _ambience: AudioStreamPlayer
 var _ambience_name := ""
+var _ambience_tween: Tween
+var _long_sounds := {}  # nombre -> reproductor, de los LONG_SOUNDS que están sonando
 ## Volumen de 0 a 1, por separado para la música y los efectos (se guarda con el progreso).
 var music_volume := 0.8
 var sfx_volume := 0.8
@@ -384,13 +403,34 @@ func play_sound(sound_name: String, volume_db := 0.0) -> void:
 	var stream := _load_audio(sound_name)
 	if stream == null:
 		return
+	var current = _long_sounds.get(sound_name)
+	if is_instance_valid(current) and current.get_playback_position() < 1.0:
+		return  # recién empezó: no arranca de nuevo
 	var player := AudioStreamPlayer.new()
 	player.stream = stream
-	player.volume_db = volume_db
+	player.volume_db = volume_db + SOUND_DB.get(sound_name, 0.0)
 	player.bus = "Efectos"
 	add_child(player)
 	player.finished.connect(player.queue_free)
+	if LONG_SOUNDS.has(sound_name):
+		_fade_long_sound(sound_name)
+		_long_sounds[sound_name] = player
 	player.play()
+
+
+## Corta los efectos largos que sigan sonando (truenos, alarma, camioneta).
+func stop_long_sounds() -> void:
+	for sound_name in _long_sounds.keys():
+		_fade_long_sound(sound_name)
+
+
+func _fade_long_sound(sound_name: String) -> void:
+	var old = _long_sounds.get(sound_name)
+	_long_sounds.erase(sound_name)
+	if is_instance_valid(old) and not old.is_queued_for_deletion():
+		var fade_out: Tween = old.create_tween()
+		fade_out.tween_property(old, "volume_db", -50.0, 0.4)
+		fade_out.tween_callback(old.queue_free)
 
 
 func _load_audio(sound_name: String) -> AudioStream:
@@ -402,6 +442,7 @@ func _load_audio(sound_name: String) -> AudioStream:
 
 
 ## Música del lugar, en loop: res://audio/musica_<lugar>.ogg (menu, historia, parque, ciudad, perrera, barrio).
+## Los de MUSIC_ONCE (victoria) suenan una vez y después queda en silencio.
 ## Si ese lugar no tiene tema propio usa music.ogg, y si tampoco está, queda en silencio.
 ## Si ya suena ese tema, sigue de largo (al reiniciar el nivel no vuelve a empezar).
 func play_music(place: String) -> void:
@@ -414,12 +455,15 @@ func play_music(place: String) -> void:
 		var old := _music
 		_music = null
 		var fade_out := old.create_tween()
-		fade_out.tween_property(old, "volume_db", -50.0, MUSIC_FADE_OUT)
+		if MUSIC_ONCE.has(place):
+			fade_out.tween_property(old, "volume_linear", 0.0, MUSIC_FADE_OUT_ONCE).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)  # se mantiene y después baja
+		else:
+			fade_out.tween_property(old, "volume_db", -50.0, MUSIC_FADE_OUT)
 		fade_out.tween_callback(old.queue_free)
 	if stream == null:
 		return
 	if stream is AudioStreamOggVorbis:
-		stream.loop = true  # vuelve a empezar sin corte
+		stream.loop = not MUSIC_ONCE.has(place)  # vuelve a empezar sin corte
 		stream.loop_offset = MUSIC_LOOP_FROM.get(place, 0.0)
 	_music = AudioStreamPlayer.new()
 	_music.process_mode = Node.PROCESS_MODE_ALWAYS  # en la pausa sigue sonando
@@ -427,8 +471,11 @@ func play_music(place: String) -> void:
 	_music.volume_db = MUSIC_DB.get(place, MUSIC_DB_DEFAULT)
 	_music.bus = "Musica"
 	add_child(_music)
-	_music.finished.connect(_music.play)  # loop de los .wav y .mp3
-	_music.play()
+	if not MUSIC_ONCE.has(place):
+		_music.finished.connect(_music.play)  # loop de los .wav y .mp3
+	else:
+		_music.finished.connect(_fade_ambience.bind(AMBIENCE_WIN_BOOST, AMBIENCE_WIN_TIME))
+	_music.play(MUSIC_START_FROM.get(place, 0.0))
 
 
 ## Calla la música y el sonido de fondo (para un video con su propio sonido); con false siguen desde donde estaban.
@@ -438,20 +485,25 @@ func pause_music(paused: bool) -> void:
 			player.stream_paused = paused
 
 
-## Sonido de fondo del lugar, en loop: res://audio/ambiente_<lugar>.ogg. Si ya suena ese, sigue de largo.
+## Sonido de fondo del lugar, en loop: res://audio/ambiente_<lugar>.ogg. Si ya suena ese, sigue de largo
+## (y vuelve a su volumen, si había subido al ganar).
 func play_ambience(place: String) -> void:
 	if place == _ambience_name:
+		_fade_ambience(0.0, 0.8)
 		return
 	_ambience_name = place
 	if _ambience:
 		var old := _ambience
 		_ambience = null
-		var fade_out := create_tween()
+		_ambience_tween.kill()
+		var fade_out := old.create_tween()
 		fade_out.tween_property(old, "volume_db", -50.0, 0.8)
 		fade_out.tween_callback(old.queue_free)
 	var stream := _load_audio("ambiente_" + place)
 	if stream == null:
 		return
+	if stream is AudioStreamOggVorbis:
+		stream.loop = true  # vuelve a empezar sin corte
 	_ambience = AudioStreamPlayer.new()
 	_ambience.stream = stream
 	_ambience.volume_db = -40.0
@@ -459,7 +511,17 @@ func play_ambience(place: String) -> void:
 	add_child(_ambience)
 	_ambience.finished.connect(_ambience.play)  # loop
 	_ambience.play()
-	create_tween().tween_property(_ambience, "volume_db", -12.0, 0.8)
+	_fade_ambience(0.0, 0.8)
+
+
+## Lleva el sonido de fondo a su volumen más boost (en dB).
+func _fade_ambience(boost: float, time: float) -> void:
+	if _ambience == null:
+		return
+	if _ambience_tween:
+		_ambience_tween.kill()
+	_ambience_tween = _ambience.create_tween()
+	_ambience_tween.tween_property(_ambience, "volume_db", AMBIENCE_DB.get(_ambience_name, AMBIENCE_DB_DEFAULT) + boost, time)
 
 
 ## Todos los botones del juego suenan igual, sin tener que conectarlos uno por uno.

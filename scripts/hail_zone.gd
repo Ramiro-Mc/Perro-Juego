@@ -59,6 +59,11 @@ func is_raining() -> bool:
 	return is_active() or not _stones.is_empty()
 
 
+## La llama el nivel al volver a una banderita: las piedras que ya estaban cayendo se van.
+func clear_for_retry(_dog: Node2D) -> void:
+	_stones.clear()
+
+
 func _physics_process(delta: float) -> void:
 	var dog := get_tree().get_first_node_in_group("dog")
 	if dog == null:
@@ -92,7 +97,6 @@ func _physics_process(delta: float) -> void:
 			else:
 				dog.die()
 		elif stone["t"] >= 1.0:
-			get_tree().call_group("hail_targets", "hit_by_hail", stone["x"])
 			_splashes.append({"x": stone["x"], "y": global_position.y, "age": 0.0})
 			stone["t"] = 99.0
 	_stones = _stones.filter(func(s): return s["t"] < 2.0)

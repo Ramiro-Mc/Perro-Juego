@@ -34,11 +34,9 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = 6.0
-offset_bottom = -96.0
 mouse_filter = 2
 expand_mode = 1
-stretch_mode = 5
+stretch_mode = 6
 
 [node name="Placeholder" type="Label" parent="."]
 layout_mode = 1
@@ -84,15 +82,13 @@ autowrap_mode = 3
 
 [node name="Hint" type="Label" parent="."]
 layout_mode = 1
-anchors_preset = 3
+anchors_preset = 1
 anchor_left = 1.0
-anchor_top = 1.0
 anchor_right = 1.0
-anchor_bottom = 1.0
 offset_left = -500.0
-offset_top = -20.0
-offset_right = -10.0
-offset_bottom = -4.0
+offset_top = 9.0
+offset_right = -18.0
+offset_bottom = 25.0
 theme_override_colors/font_color = Color(0.95, 0.95, 1, 1)
 theme_override_colors/font_outline_color = Color(0.169, 0.09, 0.051, 1)
 theme_override_constants/outline_size = 4

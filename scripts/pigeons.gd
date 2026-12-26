@@ -38,6 +38,11 @@ func in_the_way(dog: Node2D) -> bool:
 	return not _gone and ahead > 0.0 and ahead < 210.0
 
 
+## true mientras el perrito está parado oliéndolas.
+func being_smelled() -> bool:
+	return _gone and _fly < 0.0
+
+
 ## Lo llama el dios cuando se mueve el mouse. Devuelve true si se espantaron.
 func swipe(world: Vector2, amount: float, speed: float) -> bool:
 	if _gone or world.distance_to(center()) > RADIUS or speed < swipe_speed:

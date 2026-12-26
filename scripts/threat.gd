@@ -132,9 +132,16 @@ func retire() -> void:
 	set_deferred("monitoring", false)
 
 
-## true si esta amenaza está por lastimar al perrito (entonces todavía no se guarda el punto de control).
-func blocks_checkpoint(dog: Node2D) -> bool:
+## true si está tan cerca que, al volver a una banderita, no daría tiempo a reaccionar.
+func too_close(dog: Node2D) -> bool:
 	return active and visible and not retired and not pushed and absf(global_position.x - dog.global_position.x) < 260.0
+
+
+## La llama el nivel al volver a una banderita: lo que estaba encima del perrito se va.
+func clear_for_retry(dog: Node2D) -> void:
+	if too_close(dog):
+		retire()
+		active = false  # no lastima ni se puede empujar; retired evita que vuelva a aparecer
 
 
 ## Después de rebobinar (lo llama el nivel).

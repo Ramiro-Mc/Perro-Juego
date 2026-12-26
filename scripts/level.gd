@@ -312,6 +312,9 @@ func _update_camera() -> void:
 
 ## El perrito llegó y se está acostando: ya no hay nada que hacer, la cámara se acerca y se va la interfaz.
 func _start_end_zoom() -> void:
+	if GameManager.level_of_scene(scene_file_path) >= 0:  # en el tutorial no
+		GameManager.play_music("victoria")  # la melodía entra a los 1,8 s, con los resultados
+	GameManager.stop_long_sounds()
 	_end_zoom = 0.0
 	if god.tutorial_power != "":
 		god._end_tutorial()  # si no, sin poderes quedaría en cámara lenta
@@ -417,6 +420,7 @@ func _rewind() -> void:
 	if _rain:
 		_rain.backwards = true
 	hud.set_rewinding(true)
+	GameManager.stop_long_sounds()
 	GameManager.play_sound("rewind")
 	dog.start_rewind()
 	# Nadie actúa por su cuenta mientras se rebobina: solo se muestran las fotos guardadas.
@@ -450,6 +454,13 @@ func _on_checkpoint() -> void:
 	hud.show_message("Checkpoint!", 1.2)
 
 
+## La banderita se guarda aunque haya algo encima del perrito: al volver se despeja, para no lastimarse enseguida otra vez.
+func _clear_around_dog() -> void:
+	for node in get_tree().get_nodes_in_group("rewindable"):
+		if node.has_method("clear_for_retry") and not node.is_queued_for_deletion():
+			node.clear_for_retry(dog)
+
+
 ## Sigue el juego desde el punto al que se rebobinó.
 func _resume() -> void:
 	# Lo que apareció después (por ejemplo, perreros de una alarma) se borra.
@@ -462,6 +473,8 @@ func _resume() -> void:
 		if node.has_method("after_rewind"):
 			node.after_rewind()
 	god.reset_after_rewind()
+	if _checkpoint_index > 0:
+		_clear_around_dog()
 	if _history.is_empty():
 		dog.setup($World/Start.position.x, true)
 	# Los huesitos de este intento quedan como estaban en ese momento.
@@ -503,4 +516,5 @@ func _on_dog_asleep() -> void:
 
 
 func _exit_tree() -> void:
+	GameManager.stop_long_sounds()
 	Engine.time_scale = 1.0

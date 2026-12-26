@@ -277,6 +277,12 @@ func after_rewind() -> void:
 	_update_animation()
 
 
+
+## Con un perro de la camioneta atrás no se frena a oler solo: no daría tiempo a sacarlo.
+func _van_dog_coming() -> bool:
+	return get_tree().get_nodes_in_group("threats").any(func(t): return t.get("from_van") and t.active and not t.pushed and not t.retired)
+
+
 func _physics_process(delta: float) -> void:
 	_anim_time += delta
 	if state == State.REWIND:
@@ -301,13 +307,13 @@ func _physics_process(delta: float) -> void:
 			if sniff_enabled and not is_scared():
 				_sniff_timer -= delta
 				if _sniff_timer <= 0.0 and _sniff_warn <= 0.0:
-					if _near_rhythm_hazard():
+					if _near_rhythm_hazard() or _van_dog_coming():
 						_sniff_timer = 1.0  # no se frena a oler en medio de las hamacas: lo deja para después
 					else:
 						_sniff_warn = sniff_warning
 				if _sniff_warn > 0.0:
 					_sniff_warn -= delta
-					if _sniff_warn <= 0.0:
+					if _sniff_warn <= 0.0 and not _van_dog_coming():
 						state = State.SNIFFING
 						_timer = sniff_duration
 						_sniff_timer = randf_range(sniff_every_min, sniff_every_max)

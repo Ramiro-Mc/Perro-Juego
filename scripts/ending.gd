@@ -17,6 +17,7 @@ func _ready() -> void:
 	board.add_child(dog)
 	var stats := "Scares along the way: %d   ·   Bones: %d of %d" % [GameManager.deaths, GameManager.total_bones(), GameManager.LEVELS.size() * GameManager.BONES_PER_LEVEL]
 	WoodSign.add_title(board, stats, Rect2(480, 304, 960, 110), 42, 0.6)
+	WoodSign.add_title(board, "Thanks for playing!", Rect2(670, 440, 580, 124), 50, -0.7)
 	var back := WoodSign.new("Back to menu", Rect2(710, 890, 500, 124), 50, 1.0)
 	back.pressed.connect(GameManager.go_to_menu)
 	board.add_child(back)

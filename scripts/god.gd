@@ -667,10 +667,10 @@ const TUTORIAL := {
 	"bridge": ["CLIC", "Connect both edges on holes to cover them"],
 	"pet": ["CLIC", "You can pet Corki when he gets scared"],
 	"cover": ["CLIC", "With your mouse, cover the lights for a short time"],
-	"cloud": ["CLIC", "Break the ones about to hit him"],
+	"cloud": ["CLIC", "Click the hailstones to break them"],
 	"bone": ["CLIC", "Take it to him!"],
 	"lamp": ["CLIC", "Click on light poles to turn them on"],
-	"umbrella": ["CLIC", "Put it over the puppy"],
+	"umbrella": ["CLIC", "Use the umbrella to block some of the hail"],
 	"pigeons": ["MOUSE", "Shoo them! Move the mouse fast"],
 }
 
@@ -855,19 +855,40 @@ func _show_hint(id: String, text: String, target: Node2D) -> void:
 func _update_hints(real_delta: float) -> void:
 	if _hint_left > 0.0:
 		_hint_left -= real_delta
-		if _hint_left <= 0.0 or not is_instance_valid(_hint_target):
+		if _hint_left <= 0.0 or not is_instance_valid(_hint_target) or _hint_item_gone():
+			if is_instance_valid(_hint_target) and _hint_target.has_method("can_grab") and _hint_target.state == _hint_target.State.LANDED:
+				GameManager.learned.erase("hint_van")  # se le cayó sin tirarla: se avisa otra vez con la próxima
 			_hint_text = ""
+			_hint_left = 0.0
 		return
 	if dog == null or not dog.is_alive():
 		return
 	for threat in get_tree().get_nodes_in_group("threats"):
-		if threat.has_method("hit_by_hail") and threat.active and dog.global_position.x - threat.global_position.x < 230.0:
-			_show_hint("hint_van", "Throw things at it!", threat)
+		if threat.side == "chase" and threat.active and dog.global_position.x - threat.global_position.x < 300.0:
+			var item := _falling_item()
+			if item != null:
+				_show_hint("hint_van", "Throw things at the van to keep it away", item)
 	if is_instance_valid(_held) and _held is Threat and _held.has_method("throw_target"):
 		for dir in [-1.0, 1.0]:
 			var target: Threat = _held.throw_target(dir)
 			if target != null:
 				_show_hint("hint_throw", "Throw it at them!", target)
+
+
+## Lo que está cayendo y se puede agarrar: ahí apunta el aviso de la camioneta. Espera a que se vea en pantalla.
+func _falling_item() -> Threat:
+	var canvas := get_viewport().get_canvas_transform()
+	for threat in get_tree().get_nodes_in_group("threats"):
+		if threat.has_method("can_grab") and threat.active and not threat.retired and threat.in_reach(dog.global_position, reach) and (canvas * threat.visual_position()).y > 12.0:
+			return threat
+	return null
+
+
+## true si el aviso apunta a algo que ya cayó al piso o desapareció.
+func _hint_item_gone() -> bool:
+	if not _hint_target.has_method("can_grab"):
+		return false
+	return not _hint_target.active or _hint_target.retired or _hint_target.state == _hint_target.State.LANDED
 
 
 func _draw_hint() -> void:

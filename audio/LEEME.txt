@@ -5,16 +5,18 @@ musica_menu      menú, elegir nivel y dificultad (ya está)
 musica_historia  slides de la historia y final (ya está)
 musica_parque    nivel 1 (ya está)
 musica_ciudad    nivel 2 (ya está)
-musica_perrera   nivel 3
-musica_barrio    nivel 4
+musica_perrera   nivel 3 (ya está)
+musica_barrio    nivel 4 (ya está)
+musica_victoria  al ganar un nivel, una sola vez: arranca cuando el perrito se acuesta (ya está)
 music            los lugares que no tengan tema propio
 El volumen de cada tema se ajusta en MUSIC_DB, en scripts/game_manager.gd.
 musica_menu es la intro y el loop pegados en un solo archivo: la intro suena una vez y se repite
 desde el segundo 64 (MUSIC_LOOP_FROM, en el mismo script). Si cambia el largo de la intro, cambiar ese número.
-musica_ciudad también tiene intro y se repite desde el segundo 11,67. La cola del final está mezclada
-con el comienzo de la melodía para que no quede un hueco: si llega otra versión, hay que volver a armarla.
+musica_ciudad y musica_perrera también son intro y loop pegados: se repiten desde el segundo 8 y el 56,889.
+musica_barrio, igual: se repite desde el segundo 38,4.
 
-Efectos:
+Efectos (el volumen de cada uno se ajusta en SOUND_DB, en scripts/game_manager.gd).
+Ya están: hand_push, rewind, bone_get, checkpoint, bike_bell, dogcatcher, alarm, thunder y van_engine.
 dog_wake         el perrito se despierta (bostezo)
 dog_happy        llega con la familia
 dog_yelp         el perrito se lastima ("¡uy!")
@@ -54,7 +56,7 @@ Nuevos en la versión 6:
 hail_zap         se deshace una piedra de granizo con un clic
 combo_key        tecla correcta de una combinación
 tutorial         aparece la explicación de un control nuevo (el tiempo se pone lento)
-- van_hit: la camioneta recibe un golpe (bici, maceta o granizo)
+- van_hit: la camioneta recibe un golpe (maceta o Muro)
 - checkpoint: el perrito pasa una banderita de punto de control
 
 Nuevos en la versión 11:
@@ -77,10 +79,13 @@ Interfaz (suenan solos en todos los botones):
 ui_hover         el mouse pasa por un botón
 ui_click         se aprieta un botón
 
-Ambiente (en loop, cambia solo según el lugar):
-ambiente_parque  menú, elegir nivel y nivel 1
+Ambiente (en loop, cambia solo según el lugar; va por debajo de la música y sube cuando termina la de ganar.
+El volumen se ajusta en AMBIENCE_DB, en scripts/game_manager.gd):
+ambiente_parque  nivel 1 y tutorial (ya está)
 ambiente_ciudad  nivel 2 (noche con tormenta)
 ambiente_perrera nivel 3
-ambiente_barrio  nivel 4
+ambiente_barrio  nivel 4 (ya está)
+ambiente_menu    menú, elegir nivel y dificultad
+ambiente_historia  slides de la historia
 
 El perrito va sin sonidos: dejá sin archivo los que empiezan con dog_ y big_bark.

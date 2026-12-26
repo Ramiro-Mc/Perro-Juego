@@ -128,7 +128,7 @@ func safe_to_cross(dog_x: float, speed: float) -> bool:
 	return true
 
 
-func blocks_checkpoint(_dog: Node2D) -> bool:
+func too_close(_dog: Node2D) -> bool:
 	return false  # se mueve siempre igual: no molesta
 
 

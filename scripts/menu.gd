@@ -12,7 +12,7 @@ const DIORAMA_SIZE := Vector2(1920, 1080)
 
 func _ready() -> void:
 	GameManager.play_music("menu")
-	GameManager.play_ambience("parque")
+	GameManager.play_ambience("menu")
 	$Diorama/CartelJugar.pressed.connect(_on_play)
 	$Diorama/CartelNiveles.pressed.connect(GameManager.go_to_level_select)
 	$Diorama/NotaDificultad.pressed.connect(GameManager.go_to_difficulty_select)

@@ -61,8 +61,11 @@ func about_to_hit(dog_position: Vector2) -> bool:
 	return not bridged and dog_position.x > left_edge().x - 40.0 and dog_position.x < left_edge().x
 
 
-func blocks_checkpoint(dog: Node2D) -> bool:
-	return super(dog) and not bridged and global_position.x > dog.global_position.x
+## Un pozo no se puede ir: si está pegado a la banderita, al volver ya tiene la tabla puesta.
+func clear_for_retry(dog: Node2D) -> void:
+	var ahead := global_position.x - dog.global_position.x
+	if active and not bridged and ahead > 0.0 and ahead < 100.0:
+		bridged = true
 
 
 func in_reach(dog_position: Vector2, reach: float) -> bool:

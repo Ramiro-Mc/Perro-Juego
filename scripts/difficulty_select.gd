@@ -5,7 +5,7 @@ extends Control
 
 func _ready() -> void:
 	GameManager.play_music("menu")
-	GameManager.play_ambience("parque")
+	GameManager.play_ambience("menu")
 	WoodSign.add_backdrop(self)
 	var board := WoodSign.make_board(self)
 	WoodSign.add_title(board, "Choose a difficulty", Rect2(560, 60, 800, 140), 64, -1.0)

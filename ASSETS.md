@@ -57,7 +57,7 @@ Se ponen en `art/` con esos nombres y el juego los usa solo.
 | Paraguas (barrio): `art/paraguas.png` | 68 x 51 px, la tela arriba y el mango al centro | 1 frame | MVP |
 | Reflector con poste (perrera) | ~30 x 130 px | la luz la dibuja el juego | MVP |
 | Mano divina tapando el reflector | ~40 x 30 px | | extra |
-| Camioneta de la perrera (barrio): `camioneta_1.png` … `_4` | ~100 x 50 px | de costado, mirando a la derecha; 4 frames | listo |
+| Camioneta de la perrera (barrio): `camioneta_1.png` | ~100 x 50 px (se ve a 1,8 veces) | de costado, mirando a la derecha; por ahora 1 dibujo, a tamaño original | listo |
 
 ## 4. Escenarios (fondos en capas, de costado, para parallax)
 

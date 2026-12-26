@@ -23,7 +23,7 @@ const STATIONS := [
 const READ_TIME := 0.5
 const RETRY_TIME := 1.0
 ## Avisos sueltos de los niveles que acá molestan: se dan por vistos solo durante el tutorial.
-const MUTED_HINTS := ["hint_nervous", "hint_throw"]
+const MUTED_HINTS := ["hint_throw"]
 
 var _station := 0
 var _acting := false  # la estación está en marcha (si no, el perrito viene caminando o está por empezar)
@@ -46,6 +46,7 @@ func _ready() -> void:
 	# Se enseña todo de nuevo, aunque ya lo haya usado en un nivel. Al salir vuelve lo de antes.
 	_learned_before = GameManager.learned
 	GameManager.learned = {}
+	GameManager.assumed.clear()
 	for hint in MUTED_HINTS:
 		GameManager.learned[hint] = true
 	dog.goal_x = goal.position.x + goal.sleep_offset
@@ -68,7 +69,7 @@ func _ready() -> void:
 	hud.set_level_name("Controls")
 	_exit_label = Label.new()
 	_exit_label.text = "Esc: skip" if GameManager.tutorial_then_play else "Esc: exit"
-	_exit_label.add_theme_font_size_override("font_size", 12)
+	_exit_label.add_theme_font_size_override("font_size", Tipo.LABEL)
 	WoodSign.back_label(_exit_label)
 	hud.add_child(_exit_label)
 	_exit_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 18)

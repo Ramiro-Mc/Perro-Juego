@@ -18,7 +18,9 @@ Todos los frames de una misma animación: **mismo tamaño de lienzo** (unos 512 
 | `perro_dormirse_01.png` … | 4 a 8 | se acuesta a dormir al llegar a la meta (una vez) | MVP |
 | `perro_uy_01.png` … | 1 a 2 | cuando se lastima (nubecita, nada explícito) | MVP |
 | `perro_olfatear_01.png` | 1 (ya está) | se frena a olfatear; si se suman `_02`, `_03`…, se anima solo | listo |
-| `perro_asustado_01.png` … `_03.png` | 3 (ya están; el 2 es igual al 1, como en el original) | agachado y temblando después de un susto, a 12 dibujos por segundo (`scared_fps` en `dog.gd`) | listo |
+| `perro_asustado_01.png` … `_03.png` | 3 (ya están; el 2 es igual al 1, como en el original) | se agacha una sola vez después de un susto, a 12 dibujos por segundo (`scared_fps` en `dog.gd`), y se queda en el último tapándose los ojos | listo |
+| `perro_media_vuelta_01.png` … `_04.png` | 4 (ya están) | se da media vuelta al asustarse (una vez, en `scared_turn_time`). Lienzo de 512 x 532, como el de despertar. Después camina hacia atrás con `perro_caminar` espejado | listo |
+| `perro_volver_01.png` | 1 (ya está) | vuelve a mirar hacia adelante al calmarse, después de `perro_media_vuelta_04` (`turn_back_time`). Mismo lienzo | listo |
 | `perro_quieto_01.png` … | 2 a 4 | respirando quieto (reemplaza al de 1 frame) | extra |
 
 Se ponen en `art/` con esos nombres y el juego los usa solo.
@@ -36,14 +38,14 @@ Se ponen en `art/` con esos nombres y el juego los usa solo.
 
 | Asset | Tamaño en pantalla | Frames / notas | Prioridad |
 |---|---|---|---|
-| Bici con ciclista mirando el celular | ~40 x 50 px | mirando a la derecha (se espeja); 2 a 4 frames | MVP |
-| Skater | ~30 x 55 px | 1 a 2 | MVP |
+| Bici: `art/objetos/bici_1.png` … `_3` | ~46 x 30 px | mirando a la derecha (se espeja); 3 frames, a 6 por segundo | listo |
+| Patineta: `patineta_1.png` … `_4` | ~34 x 7 px | sola, sin skater; 4 frames | listo |
 | Carrito de súper desbocado | ~40 x 40 px | 1 a 2 | MVP |
 | Perrero con red (nivel 3) | ~40 x 60 px | 2 a 4 | MVP |
-| Perro bravo (nivel 3 y 4) | ~45 x 35 px | corriendo 2 a 4 + "retrocede" 1 | MVP |
+| Perro bravo (nivel 3 y 4): `perro_bravo_1.png` … `_8` | ~68 x 44 px | corriendo, mirando a la derecha; 8 frames | listo |
 | Auto que sale del fondo | ~64 x 50 px | **de frente**; se agranda solo | MVP |
 | Pelota (parque) | ~30 px | de frente | MVP |
-| Perro que se escapa de una jaula del fondo (perrera) | ~30 x 25 px | **de frente**, corriendo 2 frames; jaula abierta aparte (~32 x 22) | MVP |
+| Perro que se escapa de una jaula del fondo (perrera): `perro_jaula_1.png` … `_6` | ~20 x 40 px | **de frente**, corriendo 6 frames; jaula abierta aparte (~32 x 22) | listo |
 | Guardia de ronda con linterna (perrera) | ~40 x 60 px | caminando 2 a 4 frames; la luz de la linterna la dibuja el juego | MVP |
 | Cosas que caen: piña, rama, maceta, balde | ~16 a 24 px | 1 frame + pedacitos rotos | MVP |
 | Pozo de obra con conos y tabla | ~60 x 30 px | tabla aparte (para el puente) | MVP |
@@ -55,7 +57,7 @@ Se ponen en `art/` con esos nombres y el juego los usa solo.
 | Paraguas (barrio): `art/paraguas.png` | 68 x 51 px, la tela arriba y el mango al centro | 1 frame | MVP |
 | Reflector con poste (perrera) | ~30 x 130 px | la luz la dibuja el juego | MVP |
 | Mano divina tapando el reflector | ~40 x 30 px | | extra |
-| Camioneta de la perrera (barrio) | ~80 x 50 px | de costado, mirando a la derecha; sirena 2 frames | MVP |
+| Camioneta de la perrera (barrio): `camioneta_1.png` … `_4` | ~100 x 50 px | de costado, mirando a la derecha; 4 frames | listo |
 
 ## 4. Escenarios (fondos en capas, de costado, para parallax)
 
@@ -84,7 +86,7 @@ Tiras de ~1280 x 250 que se puedan repetir para lo lejano y piezas sueltas (~120
 | `art/slides/ending_1.png` | La familia en la puerta, el nene corriendo a abrazarlo |
 | `art/slides/ending_2.png` | El perrito dormido en su almohadón, panza llena |
 | `art/slides/ending_3.png` | El perrito mirando al cielo; la mano luminosa saluda |
-| `art/slides/secret_1.png` | De noche, la mano chiquita le rasca la panza; doce huesitos alrededor |
+| `art/slides/secret_1.png` | De noche, la mano chiquita le rasca la panza; doce huesitos alrededor (no se usa: el final secreto se sacó) |
 
 ## 6. Interfaz
 

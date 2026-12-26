@@ -6,21 +6,18 @@ extends Control
 const DIORAMA_SIZE := Vector2(1920, 1080)
 
 @onready var diorama: Control = $Diorama
-@onready var credits: Control = $Diorama/CreditosPanel
+@onready var credits: CreditsPanel = $Diorama/CreditosPanel
 
 
 func _ready() -> void:
 	GameManager.play_music("menu")
 	GameManager.play_ambience("parque")
-	credits.visible = false
 	$Diorama/CartelJugar.pressed.connect(_on_play)
 	$Diorama/CartelNiveles.pressed.connect(GameManager.go_to_level_select)
 	$Diorama/NotaDificultad.pressed.connect(GameManager.go_to_difficulty_select)
-	$Diorama/NotaCreditos.pressed.connect(func(): credits.visible = not credits.visible)
+	$Diorama/NotaCreditos.pressed.connect(credits.open)
+	credits.closed.connect($Diorama/NotaCreditos.grab_focus)
 	$Diorama/CartelControles.pressed.connect(GameManager.go_to_tutorial)
-	credits.gui_input.connect(func(event: InputEvent):
-		if event is InputEventMouseButton and event.pressed:
-			credits.visible = false)
 	# Volumen de música y efectos (provisorio, hasta que esté el parlantito dibujado)
 	var volume := VolumeControls.new(11)
 	for child in volume.get_children():
@@ -110,10 +107,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		_offer.queue_free()
 		_offer = null
 		$Diorama/CartelJugar.grab_focus()
-		get_viewport().set_input_as_handled()
-		return
-	if credits.visible and event.is_action_pressed("ui_cancel"):
-		credits.visible = false
 		get_viewport().set_input_as_handled()
 
 

@@ -108,38 +108,95 @@ func fade_out(seconds: float) -> void:
 			tween.tween_property(item, "modulate:a", 0.0, seconds)
 
 
-var _intro_prompt: Label
+var _tip: Label
 
 
-## Texto del inicio del nivel: queda hasta que el jugador aprieta algo (lo maneja el nivel).
-func show_intro(text: String) -> void:
-	show_message(text, INF)
-	_intro_prompt = Label.new()
-	_intro_prompt.text = "Press any key or click to start"
-	_intro_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_intro_prompt.add_theme_font_size_override("font_size", 14)
-	_intro_prompt.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	WoodSign.back_label(_intro_prompt, Vector4(14, 5, 14, 5), SignButton.INK_HOT)
-	add_child(_intro_prompt)
-	_intro_prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE)
-	_intro_prompt.offset_top -= 34.0
-	_intro_prompt.offset_bottom -= 34.0
-	# late apenas, sin perder contraste
-	_intro_prompt.pivot_offset = _intro_prompt.size / 2.0
-	var tween := _intro_prompt.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
-	tween.tween_property(_intro_prompt, "scale", Vector2.ONE * 1.05, 0.6)
-	tween.tween_property(_intro_prompt, "scale", Vector2.ONE, 0.6)
+## Texto chico arriba en el medio: enseña algo sin tapar el juego. "" = sacarlo.
+func show_tip(text: String) -> void:
+	if _tip == null:
+		_tip = Label.new()
+		_tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_tip.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_tip.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+		_tip.offset_top = 62.0
+		_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_tip.add_theme_font_size_override("font_size", Tipo.BODY)
+		WoodSign.back_label(_tip)
+		add_child(_tip)
+	_tip.text = text
+
+
+const INTRO_TEXT_WIDTH := 320.0
+var _intro: Control
+
+
+## Cartel de madera del inicio del nivel: queda hasta que el jugador aprieta algo (lo maneja el nivel).
+func show_intro(number: String, title: String, text: String) -> void:
+	_intro = Control.new()
+	_intro.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_intro.mouse_filter = Control.MOUSE_FILTER_IGNORE  # el clic lo recibe el nivel
+	add_child(_intro)
+	var shade := ColorRect.new()
+	shade.color = Color(0, 0, 0, 0.55)
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_intro.add_child(shade)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_intro.add_child(center)
+	var panel := PanelContainer.new()
+	var margins := StyleBoxEmpty.new()
+	margins.set_content_margin_all(18)
+	panel.add_theme_stylebox_override("panel", margins)
+	panel.draw.connect(func(): WoodSign.draw_wood(panel, Rect2(Vector2.ZERO, panel.size)))
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	center.add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 4)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(box)
+	_intro_label(box, number, Tipo.LABEL, Tipo.ACCENT)
+	_intro_label(box, title, Tipo.H1, Tipo.INK)
+	_intro_label(box, text, Tipo.H3, Tipo.INK)
+	var gap := Control.new()
+	gap.custom_minimum_size.y = 4.0
+	box.add_child(gap)
+	var prompt := _intro_label(box, "Click or press any key", Tipo.LABEL, Tipo.ACCENT)
+	# el mismo triángulo que sube y baja de las slides
+	var arrow := Polygon2D.new()
+	arrow.polygon = PackedVector2Array([Vector2(-5, -3), Vector2(5, -3), Vector2(0, 4)])
+	arrow.color = Tipo.ACCENT
+	prompt.add_child(arrow)
+	var text_width := prompt.get_theme_font("font").get_string_size(prompt.text, HORIZONTAL_ALIGNMENT_LEFT, -1, Tipo.LABEL).x
+	arrow.position = Vector2((INTRO_TEXT_WIDTH + text_width) / 2.0 + 11.0, 7.0)
+	var bounce := arrow.create_tween().set_loops()
+	bounce.tween_property(arrow, "position:y", 11.0, 0.5).set_trans(Tween.TRANS_SINE)
+	bounce.tween_property(arrow, "position:y", 7.0, 0.5).set_trans(Tween.TRANS_SINE)
+	_intro.modulate.a = 0.0
+	_intro.create_tween().tween_property(_intro, "modulate:a", 1.0, 0.2)
+
+
+func _intro_label(parent: Control, text: String, font_size: int, color: Color) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.custom_minimum_size.x = INTRO_TEXT_WIDTH
+	label.add_theme_font_size_override("font_size", font_size)
+	Tipo.ink(label, color)
+	parent.add_child(label)
+	return label
 
 
 func hide_intro() -> void:
-	show_message("", 0.0)
-	if _intro_prompt:
-		_intro_prompt.queue_free()
-		_intro_prompt = null
+	if _intro:
+		_intro.queue_free()
+		_intro = null
 
 
 ## Oscuridad con linterna (nivel de la ciudad). Posiciones en coordenadas de pantalla (640x360 en 16:9).
-func set_darkness(active: bool, light_pos := Vector2.ZERO, dog_pos := Vector2.ZERO, amount := 0.93, light_radius := 75.0, lamps: Array = [], lamp_height := 170.0) -> void:
+func set_darkness(active: bool, light_pos := Vector2.ZERO, dog_pos := Vector2.ZERO, amount := 0.93, light_radius := 75.0, lamps: Array = [], lamp_height := 170.0, halo_radius := 110.0, halo_light := 0.35, dog_light := 0.0) -> void:
 	darkness.visible = active and amount > 0.01
 	if darkness.visible:
 		_place_darkness_in_world()
@@ -148,6 +205,9 @@ func set_darkness(active: bool, light_pos := Vector2.ZERO, dog_pos := Vector2.ZE
 		material.set_shader_parameter("dog_pos", dog_pos)
 		material.set_shader_parameter("darkness", amount)
 		material.set_shader_parameter("light_radius", light_radius)
+		material.set_shader_parameter("halo_radius", halo_radius)
+		material.set_shader_parameter("halo_light", halo_light)
+		material.set_shader_parameter("dog_light", dog_light)
 		var spots := PackedVector4Array()  # el shader siempre recibe 8
 		for i in 8:
 			spots.append(lamps[i] if i < lamps.size() else Vector4.ZERO)
@@ -163,8 +223,8 @@ func set_darkness(active: bool, light_pos := Vector2.ZERO, dog_pos := Vector2.ZE
 		material.set_shader_parameter("screen_size", get_viewport().get_visible_rect().size)
 
 
-## La oscuridad va en el mundo (no en la interfaz), justo debajo del dios: así las teclas, los avisos
-## y la enseñanza se ven por encima de la oscuridad, y no hay que pasar la linterna para leerlos.
+## La oscuridad va en el mundo (no en la interfaz), justo debajo del dios: así los carteles de enseñanza se leen
+## sin pasar la linterna. Las teclas de las amenazas van más abajo (KEYS_Z en god.gd): se ven solo con luz.
 func _place_darkness_in_world() -> void:
 	var level := get_parent()
 	if darkness.get_parent() == self and level is Node2D:

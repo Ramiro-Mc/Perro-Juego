@@ -9,7 +9,9 @@ extends Area2D
 ##   perro_despertar_01.png ...            despertándose (una vez; si no está, usa dormirse al revés)
 ##   perro_dormirse_01.png ...             acostándose a dormir (una vez)
 ##   perro_sentado_01.png ...              sentado esperando (cuando el dios lo hace sentar)
-##   perro_asustado_01.png ...             agachado, temblando de miedo (loop)
+##   perro_media_vuelta_01.png ...         se da vuelta al asustarse (una vez)
+##   perro_volver_01.png ...               vuelve a mirar hacia adelante (una vez, después del último de media_vuelta)
+##   perro_asustado_01.png ...             se agacha (una vez) y se queda en el último, tapándose los ojos
 ##   perro_uy_01.png ...                   cuando se lastima
 ## Si falta alguna, se usa la de quieto con un efecto provisorio.
 
@@ -36,9 +38,14 @@ enum State { SLEEPING, WAKING, WALKING, STOPPED, SNIFFING, DEAD, GOING_TO_SLEEP,
 @export var sniff_duration := 1.4
 ## Aviso antes de frenarse a oler ("snif").
 @export var sniff_warning := 0.5
-## Asustado: primero retrocede estos segundos a esta velocidad, y después se queda quieto temblando.
+## Asustado: se da media vuelta, se va hacia atrás y se queda quieto tapándose los ojos.
+## La vuelta y la huida duran scared_retreat_time en total; retrocede scared_retreat_time x scared_retreat_speed px.
 @export var scared_retreat_time := 1.5
 @export var scared_retreat_speed := 36.0
+## Lo que tarda en darse media vuelta, sin moverse (sale de scared_retreat_time; el resto lo camina más rápido).
+@export var scared_turn_time := 0.5
+## Lo que tarda en volver a mirar hacia adelante cuando se calma. Es solo el dibujo: ya va caminando.
+@export var turn_back_time := 0.25
 ## Si nadie lo calma, se le pasa solo después de estos segundos (en total, contando el retroceso).
 @export var scared_max_time := 6.0
 @export var animation_fps := 10.0
@@ -62,16 +69,13 @@ var sniff_enabled := true
 var _sniff_timer := 0.0
 var _sniff_warn := 0.0
 var _scared := 0.0  # segundos que le quedan asustado (0 = tranquilo)
-## Segundos que le quedan sin asustarse de los truenos (después de un susto): si no, en la tormenta no avanzaría nunca.
-var _brave := 0.0
-@export var brave_time := 12.0
-var _retreat := 0.0  # segundos que le quedan retrocediendo por el susto
+var _retreat := 0.0  # segundos que le quedan retrocediendo por el susto (contando la media vuelta)
+var _facing_left := false  # ya se dio vuelta por el susto
+var _turn_back := 0.0  # segundos que le quedan de volver a mirar hacia adelante
 var _start_x := -INF  # no retrocede más atrás que el inicio del nivel
 var _hearts := 0.0
-## Nervioso: aviso de que si seguís usando poderes encima de él, se asusta.
-var _nervous := 0.0
 ## Lo que se guarda para rebobinar unos segundos.
-var rewind_props: Array[String] = ["state", "_timer", "_scared", "_retreat", "_brave", "_sniff_timer", "_sniff_warn", "_hearts", "_nervous"]
+var rewind_props: Array[String] = ["state", "_timer", "_scared", "_retreat", "_facing_left", "_turn_back", "_sniff_timer", "_sniff_warn", "_hearts"]
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 
@@ -103,7 +107,8 @@ func wake_in(seconds: float) -> void:
 ## La usan las amenazas del fondo para apuntarle.
 func predict_x(seconds: float) -> float:
 	if is_scared() and state == State.WALKING:
-		var back := minf(seconds, _retreat) * scared_retreat_speed if _can_retreat() else 0.0
+		var running := minf(seconds, _retreat) - maxf(0.0, _retreat - _run_time())  # sin contar la media vuelta
+		var back := maxf(0.0, running) * _run_speed() if _can_retreat() else 0.0
 		return minf(position.x - back + walk_speed * maxf(0.0, seconds - _scared), goal_x)
 	var walking := seconds
 	if state == State.SNIFFING or state == State.STOPPED:
@@ -132,8 +137,26 @@ func is_scared() -> bool:
 	return _scared > 0.0 and is_alive()
 
 
-## Se asusta: retrocede un poco y se queda quieto, temblando, hasta que lo acaricien.
+## Cuánto camina hacia atrás en un susto, sin contar la media vuelta.
+func _run_time() -> float:
+	return maxf(0.1, scared_retreat_time - scared_turn_time) if _frames_info.get("media_vuelta", 0) > 0 else scared_retreat_time
+
+
+## Va más rápido para retroceder lo mismo que si no se diera vuelta.
+func _run_speed() -> float:
+	return scared_retreat_speed * scared_retreat_time / _run_time()
+
+
+## Se terminó el susto: si había quedado mirando hacia atrás, se da vuelta otra vez.
+func _face_forward() -> void:
+	if _facing_left and _frames_info.get("volver", 0) > 0:
+		_turn_back = turn_back_time
+	_facing_left = false
+
+
+## Se asusta: se da media vuelta, retrocede un poco y se queda quieto, tapándose los ojos, hasta que lo acaricien.
 ## Si ya está asustado no vuelve a empezar: si no, los truenos lo podrían dejar trabado.
+## Lo único que lo asusta son los truenos (thunder.gd).
 func scare() -> void:
 	if not is_alive() or state == State.GOING_TO_SLEEP or state == State.ASLEEP_AT_GOAL:
 		return
@@ -142,15 +165,10 @@ func scare() -> void:
 	GameManager.play_sound("dog_whimper")
 	_scared = scared_max_time
 	_retreat = scared_retreat_time
+	_turn_back = 0.0
 	_sniff_warn = 0.0
 	if state == State.SNIFFING:
 		state = State.WALKING  # deja de oler
-
-
-## Trueno: lo asusta, salvo que se haya asustado hace poco.
-func hear_thunder() -> void:
-	if _brave <= 0.0:
-		scare()
 
 
 ## Retrocede solo si atrás no hay nada que lo lastime (el susto cuesta tiempo, no lo mete en un golpe inevitable).
@@ -169,16 +187,10 @@ func _can_retreat() -> bool:
 	return true
 
 
-## Aviso antes del susto: tiembla un poquito y aparece "?!".
-func make_nervous() -> void:
-	if is_alive() and not is_scared():
-		_nervous = 1.5
-
-
 func calm() -> void:
 	_scared = 0.0
 	_retreat = 0.0
-	_brave = brave_time
+	_face_forward()
 	_hearts = 1.2
 	GameManager.play_sound("dog_calm")
 
@@ -206,7 +218,7 @@ func hit_from_above(world_x: float, old_height: float, new_height: float) -> boo
 ## Velocidad a la que camina ahora (asustado: negativa mientras retrocede, 0 cuando se queda quieto).
 func current_speed() -> float:
 	if is_scared():
-		return -scared_retreat_speed if _retreat > 0.0 and _can_retreat() else 0.0
+		return -_run_speed() if _retreat > 0.0 and _retreat <= _run_time() and _can_retreat() else 0.0
 	if is_waiting():
 		return 0.0
 	return walk_speed
@@ -244,6 +256,7 @@ var _rewind_x := 0.0
 func start_rewind() -> void:
 	state = State.REWIND
 	sprite.visible = true
+	sprite.flip_h = false
 	sprite.speed_scale = 1.0
 	sprite.play_backwards("walk")
 	_rewind_x = position.x
@@ -281,6 +294,8 @@ func _physics_process(delta: float) -> void:
 				state = State.WALKING
 				woke_up.emit()
 		State.WALKING:
+			if _retreat > 0.0 and not _can_retreat():
+				_retreat = 0.0  # no puede seguir: se agacha ahí y ya no se levanta hasta calmarse
 			var step := current_speed() * delta
 			position.x = minf(position.x + step, wait_x) if step > 0.0 else position.x + step
 			if sniff_enabled and not is_scared():
@@ -313,13 +328,14 @@ func _physics_process(delta: float) -> void:
 
 	if _scared > 0.0:
 		_scared = maxf(0.0, _scared - delta)
-		_retreat = maxf(0.0, _retreat - delta)
+		if _retreat > 0.0:
+			_retreat = maxf(0.0, _retreat - delta)
+			_facing_left = _retreat <= _run_time() + scared_turn_time * 0.5  # desde la mitad de la vuelta
 		if _scared <= 0.0:
-			_brave = brave_time
+			_face_forward()
 	else:
-		_brave = maxf(0.0, _brave - delta)
+		_turn_back = maxf(0.0, _turn_back - delta)
 	_hearts = maxf(0.0, _hearts - delta)
-	_nervous = maxf(0.0, _nervous - delta)
 	if state == State.WALKING or state == State.STOPPED or state == State.SNIFFING:
 		_check_danger()
 	_update_animation()
@@ -360,8 +376,12 @@ func _update_animation() -> void:
 		State.WALKING:
 			if is_waiting():
 				anim = "olfatear"
-			elif not is_scared() or current_speed() < 0.0:
-				anim = "walk"  # al retroceder, las patas van al revés
+			elif not is_scared():
+				anim = "volver" if _turn_back > 0.0 else "walk"
+			elif current_speed() < 0.0:
+				anim = "walk"
+			elif _retreat > _run_time() and _can_retreat():
+				anim = "media_vuelta"
 			elif _frames_info.get("asustado", 0) > 0:
 				anim = "asustado"
 		State.STOPPED: anim = "sentado"
@@ -370,7 +390,8 @@ func _update_animation() -> void:
 		State.REWIND: return
 	if sprite.animation != anim:
 		sprite.play(anim)
-	sprite.speed_scale = current_speed() / walk_speed if anim == "walk" else 1.0  # las patas acompañan al paso
+	sprite.flip_h = _facing_left and is_scared() and anim != "media_vuelta"  # esos dibujos ya se dan vuelta solos
+	sprite.speed_scale = absf(current_speed()) / walk_speed if anim == "walk" else 1.0  # las patas acompañan al paso
 	sprite.visible = state != State.DEAD
 
 	# Efectos provisorios mientras no estén los dibujos.
@@ -400,8 +421,8 @@ func _update_animation() -> void:
 		offset_y = absf(sin(_anim_time * 14.0)) * 2.0  # cabeceo provisorio
 	sprite.scale = Vector2(art_scale, art_scale * squash)
 	sprite.position.y = _sprite_base_y * squash + offset_y
-	if is_scared() or _nervous > 0.0:
-		sprite.position.x = sin(_anim_time * 60.0) * (1.5 if is_scared() else 0.6)  # tiembla
+	if is_scared():
+		sprite.position.x = sin(_anim_time * 60.0) * 1.5  # tiembla
 		sprite.modulate = Color(0.85, 0.9, 1.15)
 	else:
 		sprite.position.x = 0.0
@@ -420,7 +441,9 @@ func _build_animations() -> void:
 		"dormirse": ["perro_dormirse", false],
 		"sentado": ["perro_sentado", true],
 		"olfatear": ["perro_olfatear", true],
-		"asustado": ["perro_asustado", true],
+		"media_vuelta": ["perro_media_vuelta", false],
+		"volver": ["perro_volver", false],
+		"asustado": ["perro_asustado", false],
 		"uy": ["perro_uy", true],
 	}
 	for anim in sources:
@@ -431,6 +454,8 @@ func _build_animations() -> void:
 			textures = _load_frames("perro_dormirse").slice(1)
 			textures.reverse()
 			reversed = true
+		elif anim == "volver" and not textures.is_empty():
+			textures = _load_frames("perro_media_vuelta").slice(-1) + textures  # arranca de espaldas, como quedó
 		_frames_info[anim] = textures.size()
 		if textures.is_empty():
 			textures = idle_textures
@@ -440,6 +465,10 @@ func _build_animations() -> void:
 			fps = walk_fps
 		elif anim == "asustado":
 			fps = scared_fps
+		elif anim == "media_vuelta":
+			fps = textures.size() / scared_turn_time
+		elif anim == "volver":
+			fps = textures.size() / turn_back_time
 		frames.set_animation_speed(anim, fps)
 		frames.set_animation_loop(anim, sources[anim][1])
 		for i in textures.size():
@@ -479,17 +508,16 @@ func _load_frames(prefix: String) -> Array[Texture2D]:
 
 
 func _draw() -> void:
-	var font := ThemeDB.fallback_font
 	var head := Vector2(18, _sprite_base_y * 2.0)
 	if is_scared():
 		# gotitas de susto
 		var sweat := head + Vector2(-30, 6)
 		if sprite.animation == "asustado" and _frames_info.get("asustado", 0) > 0:
 			sweat += Vector2(40, 10)  # agachado, la cabeza queda más abajo y adelante
+		if sprite.flip_h:
+			sweat.x = -sweat.x
 		draw_circle(sweat + Vector2(0, fmod(_anim_time * 20.0, 8.0)), 2.0, Color(0.6, 0.85, 1.0))
 		draw_circle(sweat + Vector2(-8, -4 + fmod(_anim_time * 20.0 + 4.0, 8.0)), 2.0, Color(0.6, 0.85, 1.0))
-	if _nervous > 0.0 and not is_scared():
-		draw_string(font, head + Vector2(-34, -2), "?!", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 0.8, 0.3))
 	if _hearts > 0.0:
 		_draw_heart(head + Vector2(-10, -10 - (1.2 - _hearts) * 20.0))
 	match state:
@@ -498,21 +526,21 @@ func _draw() -> void:
 			for i in 3:
 				var t := fmod(_anim_time * 0.6 + i / 3.0, 1.0)
 				var pos := head + Vector2(6 + t * 14, -t * 22)
-				draw_string(font, pos, "z", HORIZONTAL_ALIGNMENT_LEFT, -1, int(8 + t * 6), Color(1, 1, 1, 1.0 - t))
+				Tipo.draw_outlined(self, pos, "z", int(9 + t * 6), Color(1, 1, 1, 1.0 - t))
 		State.WAKING:
-			draw_string(font, head + Vector2(4, -4), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
+			Tipo.draw_outlined(self, head + Vector2(4, -4), "!", 16, Color.WHITE)
 		State.STOPPED:
-			draw_string(font, head + Vector2(4, -4), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)
+			Tipo.draw_outlined(self, head + Vector2(4, -4), "?", 14, Color.WHITE)
 		State.SNIFFING:
-			draw_string(font, head + Vector2(2, -4), "sniff sniff", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color.WHITE)
+			Tipo.draw_outlined(self, head + Vector2(2, -4), "sniff sniff", 13, Color.WHITE)
 		State.WALKING:
 			if _sniff_warn > 0.0:
-				draw_string(font, head + Vector2(2, -4), "sniff?", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 1, 0.6))
+				Tipo.draw_outlined(self, head + Vector2(2, -4), "sniff?", 13, Color(1, 1, 0.6))
 		State.DEAD:
 			var cloud := Color(0.9, 0.9, 0.95, 0.9)
 			for p in [Vector2(-10, -12), Vector2(0, -18), Vector2(10, -12), Vector2(0, -8)]:
 				draw_circle(p, 10.0, cloud)
-			draw_string(font, Vector2(-14, -10), "ouch!", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.3, 0.2, 0.2))
+			Tipo.draw_outlined(self, Vector2(-14, -10), "ouch!", 13, Color.WHITE)
 
 
 func _draw_heart(center: Vector2) -> void:

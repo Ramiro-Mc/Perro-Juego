@@ -12,7 +12,7 @@ extends Node2D
 ## Altura a la que mira la cámara.
 @export var camera_y := 196.0
 ## Qué tan cerca está la cámara (menos = más lejos, se ve más). Con 1.0 el perrito mide unos 200 x 161 px a 1080p.
-## Si se cambia, revisar que las amenazas aparezcan fuera de la pantalla (spawn_distance y trigger_x).
+## Si se cambia, revisar que las amenazas aparezcan fuera de la pantalla (spawn_distance).
 @export var camera_zoom := 1.0
 ## Poderes de este nivel. Teclado: "push" (doble toque de A / W / D, Empuje), "wall" (mantener A / W / D, Muro), "slow" (E, Lento).
 ## Mouse: "hold" (frenar juegos de la plaza), "catch" (atrapar), "bridge" (puentes), "light" (linterna), "pet" (acariciar), "cloud" (nube).
@@ -23,12 +23,18 @@ extends Node2D
 @export var dark := false
 ## Linterna más chica o más grande (en píxeles de pantalla).
 @export var light_radius := 75.0
+## Aro de luz tenue alrededor de la linterna: hasta dónde llega (en píxeles de pantalla) y cuánto alumbra (0 = nada, 1 = como el centro).
+@export var halo_radius := 110.0
+@export_range(0.0, 1.0, 0.05) var halo_light := 0.35
+## Luz propia alrededor del perrito (0 = sin luz, 0.6 = como era antes).
+@export_range(0.0, 1.0, 0.05) var dog_light := 0.0
+## Solo en niveles oscuros: qué tan rápido se acercan las amenazas (1 = como en los demás niveles, 0.8 = tardan un 25% más en llegar).
+## Se cruzan con el perrito en el mismo lugar: aparecen antes, y no hay que tocar nada más.
+@export_range(0.5, 1.0, 0.05) var dark_threat_speed := 0.8
 ## Qué tan oscuro es fuera de la luz (1 = negro total).
 @export var darkness_amount := 0.985
-## Tormenta: cada tanto un rayo ilumina todo, y el trueno asusta al perrito.
+## Tormenta: llueve. Los truenos y relámpagos se ponen a mano en World (scenes/objects/thunder.tscn y lightning.tscn).
 @export var storm := false
-@export var lightning_every_min := 5.0
-@export var lightning_every_max := 9.0
 ## Olfato al azar activado en este nivel.
 @export var random_sniff := true
 ## Cámara lenta al lastimarse: cuánto dura (en segundos reales) y qué tan lento.
@@ -68,9 +74,8 @@ var bones := [false, false, false]
 var _shake := 0.0
 ## Foto (en _history) del último punto de control. 0 = el principio del nivel.
 var _checkpoint_index := 0
-var _lightning_timer := 10.0  # el primer rayo tarda un poco: al empezar ya hay mucho para aprender
 var _lightning := 0.0  # 1 = recién cayó el rayo, baja hasta 0
-var _thunder_in := -1.0
+var _rain: Rain = null
 ## Para el tiempo de la pantalla final: cuándo se despertó el perrito (ms).
 var _start_msec := 0
 ## true mientras se muestra el texto del inicio (la primera vez): el perrito duerme hasta que aprietan algo.
@@ -79,11 +84,30 @@ var _intro_shown_msec := 0
 ## Tiempo mínimo del texto (ms): así no lo saltea el mismo clic que abrió el nivel.
 const INTRO_MIN_MSEC := 400
 var _pause: PauseMenu = null
+## Enseñanza de la linterna en los niveles oscuros: un texto chico arriba en el medio apenas se cierra el cuadro del inicio, sin frenar el tiempo.
+const LIGHT_TEXT := "Move the mouse around, it's your flashlight"
+## Se va cuando aparece la primera amenaza, pero dura al menos MIN y como mucho MAX (segundos).
+const LIGHT_TEXT_MIN := 3.5
+const LIGHT_TEXT_MAX := 7.0
+var _light_text_time := 0.0
+## SOLO PARA PROBAR: botones y teclas 0 a 9 para saltar a las banderitas.
+const DEBUG_CHECKPOINTS := preload("res://scripts/debug_checkpoints.gd")
+## true si se llegó hasta acá saltando: al terminar no se guarda nada.
+var jumped := false
 
 
 func _ready() -> void:
+	GameManager.enter_level(scene_file_path)
+	# Lo que está puesto en el editor calcula, según su posición, cuándo y dónde aparece.
+	for node in $World.get_children():
+		if dark and node is Threat:
+			node.slow_down(dark_threat_speed, dog.walk_speed)
+		if node.has_method("place_from_editor"):
+			node.place_from_editor(dog.position.y)
 	GameManager.play_music($Background.scenery)
 	GameManager.play_ambience($Background.scenery)
+	if storm:
+		_add_rain()
 	dog.goal_x = goal.position.x + goal.sleep_offset
 	dog.sniff_enabled = random_sniff
 	# La primera vez, el texto del inicio queda hasta que aprietan algo, y el perrito duerme mientras tanto.
@@ -105,6 +129,12 @@ func _ready() -> void:
 		bone.collected.connect(func(): bones[i] = true; _update_bones(); hud.show_message("Bone %d of 3!" % (i + 1), 1.2))
 	for checkpoint in get_tree().get_nodes_in_group("checkpoints"):
 		checkpoint.reached.connect(_on_checkpoint)
+	for thunder in get_tree().get_nodes_in_group("thunders"):
+		thunder.struck.connect(func(): _lightning = 1.0)
+	if OS.has_feature("editor"):  # al correr desde Godot; en el juego exportado, no
+		var debug := DEBUG_CHECKPOINTS.new()
+		add_child(debug)
+		debug.setup(self)
 	_update_bones()
 	_update_camera()
 	camera.reset_smoothing()
@@ -113,7 +143,7 @@ func _ready() -> void:
 	if _waiting_intro:
 		god.enabled = false
 		_intro_shown_msec = Time.get_ticks_msec()
-		hud.show_intro(level_name + "\n" + intro_text)
+		hud.show_intro("Level %d" % (GameManager.current_level + 1), level_name, intro_text)
 
 
 ## Cuánto duerme el perrito cuando ya no hay texto que leer.
@@ -180,13 +210,27 @@ func _process(_delta: float) -> void:
 		_update_camera()
 	hud.set_power_state(god.cooldowns, god.cooldown_max())
 	_check_unlocks()
-	if storm and not _waiting_intro:
-		_update_storm(_delta)
+	_fade_lightning(_delta)
 	if dark:
+		_update_light_text(_delta)
 		var canvas := get_viewport().get_canvas_transform()
 		# Después del rayo se ve todo un instante y la oscuridad vuelve de a poco.
 		var lit := clampf(_lightning * 1.6, 0.0, 1.0)
-		hud.set_darkness(_end_zoom < 1.0, god.pointer_screen, canvas * (dog.global_position + Vector2(0, -25)), darkness_amount * (1.0 - lit) * (1.0 - _end_ease()), light_radius, _lamp_spots(canvas), STREET_LAMP.HEIGHT * canvas.get_scale().y)
+		hud.set_darkness(_end_zoom < 1.0, god.pointer_screen, canvas * (dog.global_position + Vector2(0, -25)), darkness_amount * (1.0 - lit) * (1.0 - _end_ease()), light_radius, _lamp_spots(canvas), STREET_LAMP.HEIGHT * canvas.get_scale().y, halo_radius, halo_light, dog_light)
+
+
+func _update_light_text(delta: float) -> void:
+	if _waiting_intro or _finished or jumped or get_tree().paused or GameManager.knows("light"):
+		return
+	if _light_text_time == 0.0:
+		hud.show_tip(LIGHT_TEXT)
+	_light_text_time += delta
+	# los pozos no cuentan: aparecen de lejos y no se mueven
+	var coming := get_tree().get_nodes_in_group("threats").any(func(t): return t.active and not t.has_method("try_bridge"))
+	# si justo empieza otra enseñanza (el farol), le deja el lugar
+	if god.tutorial_power != "" or _light_text_time >= LIGHT_TEXT_MAX or (coming and _light_text_time >= LIGHT_TEXT_MIN):
+		GameManager.learned["light"] = true
+		hud.show_tip("")
 
 
 ## Los poderes con los que arranca: los del nivel, más los que se desbloquean acá si el cartel ya se vio
@@ -237,23 +281,18 @@ func _lamp_spots(canvas: Transform2D) -> Array:
 	return spots
 
 
-func _update_storm(delta: float) -> void:
+## La lluvia va entre el fondo y el mundo: así no tapa al perrito ni a las amenazas.
+func _add_rain() -> void:
+	_rain = Rain.new()
+	_rain.ground_y = $Background.ground_y
+	add_child(_rain)
+	move_child(_rain, $Background.get_index() + 1)
+
+
+## El destello del último rayo se va apagando.
+func _fade_lightning(delta: float) -> void:
 	_lightning = maxf(0.0, _lightning - delta / 1.3)
 	hud.set_flash(maxf(0.0, _lightning - 0.75) * 4.0)
-	if _thunder_in >= 0.0:
-		_thunder_in -= delta
-		if _thunder_in < 0.0:
-			GameManager.play_sound("thunder")
-			if "pet" in powers and dog.is_walking():
-				dog.hear_thunder()
-	if _finished:
-		return
-	_lightning_timer -= delta
-	if _lightning_timer <= 0.0:
-		_lightning_timer = randf_range(lightning_every_min, lightning_every_max)
-		_lightning = 1.0
-		_thunder_in = 0.7
-		GameManager.play_sound("lightning")
 
 
 func _update_camera() -> void:
@@ -375,6 +414,8 @@ func _on_dog_died() -> void:
 ## El tiempo vuelve para atrás: todo (perrito, amenazas, objetos, granizo) recorre al revés los últimos segundos.
 func _rewind() -> void:
 	_rewinding = true
+	if _rain:
+		_rain.backwards = true
 	hud.set_rewinding(true)
 	GameManager.play_sound("rewind")
 	dog.start_rewind()
@@ -430,6 +471,8 @@ func _resume() -> void:
 	hud.set_rewinding(false)
 	hud.show_message("Again from the checkpoint!" if _checkpoint_index > 0 else "Try again!", 1.2)
 	_rewinding = false
+	if _rain:
+		_rain.backwards = false
 	_finished = false
 	god.enabled = true
 	# arranca un toque lento para que dé tiempo a ubicarse
@@ -445,10 +488,12 @@ func _on_dog_asleep() -> void:
 	_finished = true
 	god.enabled = false
 	_update_bones()
+	if not jumped:
+		GameManager.played[GameManager.level_of_scene(scene_file_path)] = true
 	var level := GameManager.current_level
 	var before := GameManager.bones_of(level)
 	var seconds := maxf(0.0, (Time.get_ticks_msec() - _start_msec) / 1000.0)
-	var improved := GameManager.finish_level(level, bones, seconds)
+	var improved := {} if jumped else GameManager.finish_level(level, bones, seconds)
 	await get_tree().create_timer(END_MENU_DELAY).timeout
 	# Pantalla final (mitad derecha): huesitos, vueltas a banderitas, tiempo y salvadas al límite.
 	var end := LevelEnd.new()

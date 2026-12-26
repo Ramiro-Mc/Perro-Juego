@@ -64,7 +64,7 @@ Los textos están en `scripts/story.gd` y se pueden editar libremente. Mientras 
   - Tapar reflectores.
   - Deshacer granizo con clic.
 - **Olfateo al azar:** cada tanto el perrito se frena a oler ("snif?" avisa antes). No pasa cerca de los juegos de la plaza ni bajo el granizo.
-- **Perrito asustado:** se asusta si truena o si usás muchos poderes seguidos (con 3 en 2,5 s se pone nervioso y avisa con "?!"; con 5 se asusta). Empujar "al límite" ya no lo asusta. Mientras está asustado corre más rápido, hasta que lo acariciás.
+- **Perrito asustado:** se asusta solo con los truenos, que están puestos a mano en el nivel. Retrocede un poco y se queda quieto hasta que lo acariciás (o se le pasa).
 - **Barra de avance:** abajo se ve cuánto falta del nivel (y cuánto se perdió al rebobinar).
 - **Al perrito no se lo frena:** no hay tecla para eso. Lo que se frena son los juegos de la plaza, con clic sostenido.
 - **Cámara lenta salvadora:** como mucho cada 20 segundos, si algo está por lastimarlo y todavía se puede evitar.

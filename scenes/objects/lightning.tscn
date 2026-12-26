@@ -1,0 +1,15 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/thunder.gd" id="1"]
+
+[node name="Relampago" type="Node2D"]
+script = ExtResource("1")
+scares = false
+
+[node name="Linea" type="Polygon2D" parent="."]
+color = Color(0.55, 0.85, 1, 0.6)
+polygon = PackedVector2Array(-1, -190, 1, -190, 1, 0, -1, 0)
+
+[node name="Rayo" type="Polygon2D" parent="."]
+color = Color(0.55, 0.85, 1, 1)
+polygon = PackedVector2Array(4, -262, -16, -224, -3, -224, -8, -190, 16, -234, 2, -234, 14, -262)

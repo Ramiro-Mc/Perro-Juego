@@ -28,6 +28,11 @@ window/size/window_height_override=1080
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[gui]
+
+theme/custom="res://theme/interfaz.tres"
+theme/custom_font="res://fonts/ShantellSans-SemiBold.ttf"
+
 [rendering]
 
 textures/canvas_textures/default_texture_filter=3

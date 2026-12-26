@@ -5,7 +5,7 @@ extends Node2D
 const GOD := preload("res://scripts/god.gd")
 const BOARD := preload("res://art/ui/menu/madera_jugar.png")
 const POST := preload("res://art/ui/menu/poste.png")
-const BOARD_SIZE := Vector2(192, 100)
+const BOARD_SIZE := Vector2(206, 100)
 const BOARD_Y := -160.0  # centro de la madera
 
 var id := ""

@@ -2,7 +2,8 @@ class_name Threat
 extends Area2D
 ## Base de todas las amenazas. Cada amenaza hace "extends Threat".
 ##
-## - Está dormida (invisible) hasta que el perrito llega a trigger_x. Ahí se activa.
+## - Está dormida (invisible) hasta que el perrito está a trigger_lead píxeles de su lugar. Ahí se activa.
+## - Su lugar es la posición en el editor: moverla cambia dónde y cuándo aparece (ver place_from_editor).
 ## - side dice de dónde viene: "left", "right" o "back" (del fondo). Cada lado tiene su tecla:
 ##   A / D / W (o las flechas). Empujar es SOLO con teclado.
 ##   Las amenazas que se resuelven con el mouse (lo que cae, pozos) usan side "mouse".
@@ -11,12 +12,17 @@ extends Area2D
 ##
 ## ARTE: si le agregás a la escena un hijo Sprite2D o AnimatedSprite2D, deja de dibujarse la forma provisoria.
 
-## x del nivel donde se activa (cuando el perrito llega ahí).
-@export var trigger_x := 0.0
+## Cuántos píxeles antes de llegar a este lugar el perrito la hace aparecer (más = aparece antes).
+@export var trigger_lead := 0.0
+## x del nivel donde se activa (cuando el perrito llega ahí). Sale de la posición en el editor y trigger_lead.
+var trigger_x := 0.0
 ## false = no se puede empujar (por ejemplo, el perro bravo): hay que congelarla o esquivarla.
 @export var pushable := true
 ## true = pesada (carritos, perros bravos, guardias, autos): Empuje no la mueve, hace falta Muro.
 @export var heavy := false
+
+## Dónde esperan, fuera del nivel, las que recién se ubican al aparecer (de costado, las que caen, la camioneta).
+const HIDDEN_PLACE := Vector2(-500, 300)
 
 var side := "left"
 var active := false
@@ -36,6 +42,19 @@ func _ready() -> void:
 	add_to_group("hazards")
 	add_to_group("rewindable")
 	visible = false
+
+
+## La llama el nivel al empezar, solo para lo que está puesto en el editor (lo que crea el código no pasa por acá).
+## La altura no importa: todo va al piso.
+func place_from_editor(floor_y: float) -> void:
+	trigger_x = position.x - trigger_lead
+	position.y = floor_y
+
+
+## La llama el nivel, antes de place_from_editor, para que se acerque más despacio (pace: 0.8 = tarda 1 / 0.8 veces más).
+## La que se mueve también agranda trigger_lead: aparece antes y se cruza con el perrito en el mismo lugar.
+func slow_down(_pace: float, _dog_speed: float) -> void:
+	pass
 
 
 func _physics_process(delta: float) -> void:

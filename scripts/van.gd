@@ -16,6 +16,12 @@ extends Threat
 @export var crash_distance := 170.0
 @export var hail_distance := 35.0
 
+const ART := [preload("res://art/objetos/camioneta_1.png"), preload("res://art/objetos/camioneta_2.png"), preload("res://art/objetos/camioneta_3.png"), preload("res://art/objetos/camioneta_4.png")]
+const ART_SCALE := 0.2375
+const ART_FPS := 6.0
+## Punto del dibujo que va en la posición de la camioneta, en el piso. La trompa queda 36 px adelante.
+const ART_PIVOT := Vector2(284, 220)
+
 var _knockback := 0.0
 var _knock_speed := 0.0
 var _dizzy := 0.0
@@ -50,6 +56,12 @@ func hit_by_hail(x: float) -> void:
 
 func blocks_checkpoint(dog: Node2D) -> bool:
 	return active and not retired and dog.global_position.x - global_position.x < 160.0
+
+
+## En el editor, la posición es donde está el perrito cuando arranca. Hasta entonces espera escondida.
+func place_from_editor(floor_y: float) -> void:
+	super(floor_y)
+	position = HIDDEN_PLACE
 
 
 func _on_activate(dog: Node2D) -> void:
@@ -114,17 +126,9 @@ func _draw() -> void:
 	if has_art():
 		return
 	var y := -absf(sin(_bounce * 12.0)) * 1.5
-	var body := Color("e8e8e8")
-	draw_rect(Rect2(-40, -44 + y, 62, 36), body)
-	draw_colored_polygon(PackedVector2Array([Vector2(22, -44 + y), Vector2(36, -30 + y), Vector2(36, -8 + y), Vector2(22, -8 + y)]), body)
-	draw_colored_polygon(PackedVector2Array([Vector2(24, -40 + y), Vector2(33, -30 + y), Vector2(24, -30 + y)]), Color("9fd3f0"))
-	draw_rect(Rect2(-40, -30 + y, 62, 6), Color("3b6ea5"))
-	draw_string(ThemeDB.fallback_font, Vector2(-40, -34 + y), "DOG POUND", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("3b6ea5"))
-	draw_circle(Vector2(-26, -6), 7.0, Color("222"))
-	draw_circle(Vector2(22, -6), 7.0, Color("222"))
-	# sirena
-	var on := int(_bounce * 4.0) % 2 == 0
-	draw_rect(Rect2(-8, -50 + y, 10, 6), Color(1, 0.2, 0.2) if on else Color(0.3, 0.3, 1))
+	draw_set_transform(Vector2(0, y), 0.0, Vector2.ONE * ART_SCALE)
+	draw_texture(ART[int(_bounce * ART_FPS) % ART.size()], -ART_PIVOT)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if _dizzy > 0.0:
 		# estrellitas de mareo
 		for i in 3:

@@ -42,19 +42,19 @@ func setup(power: String) -> void:
 	box.add_theme_constant_override("separation", 8)
 	box.draw.connect(func(): WoodSign.draw_wood(box, Rect2(Vector2.ZERO, box.size).grow_individual(34, 16, 34, 18)))
 	center.add_child(box)
-	_label(box, "New power: %s!" % TEXTS[power][0], 24, SignButton.INK_HOT)
+	_label(box, "New power: %s!" % TEXTS[power][0], Tipo.H2, SignButton.INK_HOT)
 	var icon := PowerIcon.new(power, 84.0)
 	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	icon.selected = true
 	icon.pop()
 	box.add_child(icon)
-	_label(box, TEXTS[power][1], 14, SignButton.INK)
+	_label(box, TEXTS[power][1], Tipo.BODY, SignButton.INK)
 	# las teclas haciendo el gesto, una por lado
 	_demo = Control.new()
 	_demo.custom_minimum_size = Vector2(230, 42)
 	_demo.draw.connect(_draw_demo)
 	box.add_child(_demo)
-	var prompt := _label(box, PROMPTS[power], 16, SignButton.INK_HOT)
+	var prompt := _label(box, PROMPTS[power], Tipo.H3, SignButton.INK_HOT)
 	var tween := prompt.create_tween().set_loops()
 	tween.tween_property(prompt, "modulate:a", 0.6, 0.5)
 	tween.tween_property(prompt, "modulate:a", 1.0, 0.5)

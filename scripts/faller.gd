@@ -37,6 +37,17 @@ func _ready() -> void:
 	pushable = false
 
 
+## En el editor, la posición es donde cae si el perrito no se frena. Hasta que aparece espera escondida.
+func place_from_editor(floor_y: float) -> void:
+	super(floor_y)
+	position = HIDDEN_PLACE
+
+
+func slow_down(pace: float, _dog_speed: float) -> void:
+	fall_time /= pace
+	trigger_lead /= pace
+
+
 func _on_activate(dog: Node2D) -> void:
 	global_position = Vector2(dog.predict_x(fall_time) + land_offset, dog.global_position.y)
 	_t = 0.0

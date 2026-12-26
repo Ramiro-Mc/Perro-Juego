@@ -31,6 +31,10 @@ const HEAVY_KINDS := ["auto", "carro"]
 const BALL := preload("res://art/objetos/pelota.png")
 const DUMPSTER := preload("res://art/objetos/contenedor.png")
 const CAGE := preload("res://art/objetos/jaula.png")
+const CAGE_DOG := [preload("res://art/objetos/perro_jaula_1.png"), preload("res://art/objetos/perro_jaula_2.png"), preload("res://art/objetos/perro_jaula_3.png"), preload("res://art/objetos/perro_jaula_4.png"), preload("res://art/objetos/perro_jaula_5.png"), preload("res://art/objetos/perro_jaula_6.png")]
+## Dónde está el centro del cuerpo y el piso dentro de cada cuadro del perro (en píxeles del dibujo).
+const CAGE_DOG_PIVOT := Vector2(65, 176)
+const CAGE_DOG_FPS := 6.0
 const ART_SCALE := 0.2375
 
 
@@ -45,6 +49,11 @@ func _ready() -> void:
 ## El techito (muro de atrás) lo frena cuando ya está por llegar a la vereda.
 func hits_wall(dog_position: Vector2, _wall_distance: float) -> bool:
 	return depth >= 0.75 and absf(global_position.x - dog_position.x) < 70.0
+
+
+func slow_down(pace: float, _dog_speed: float) -> void:
+	approach_time /= pace
+	trigger_lead /= pace
 
 
 func _on_activate(_dog: Node2D) -> void:
@@ -140,15 +149,10 @@ func _draw() -> void:
 		var cage := Vector2(_home_x - position.x, -70)
 		var cage_size := CAGE.get_size() * ART_SCALE
 		draw_texture_rect(CAGE, Rect2(cage + Vector2(-17, -cage_size.y + 1.5), cage_size), false)
-		draw_set_transform(o, 0.0, Vector2.ONE)
-		var fur := Color("7a5a3a")
-		var run := sin(depth * 30.0) * 3.0 * s
-		draw_rect(Rect2(-12 * s, -24 * s, 24 * s, 14 * s), fur)
-		draw_circle(Vector2(0, -28 * s), 9.0 * s, fur)  # cabeza de frente
-		draw_circle(Vector2(-4 * s, -30 * s), 1.8 * s, Color(1, 0.25, 0.2))
-		draw_circle(Vector2(4 * s, -30 * s), 1.8 * s, Color(1, 0.25, 0.2))
-		draw_line(Vector2(-8 * s, -10 * s), Vector2(-8 * s, run), fur.darkened(0.2), 3.0 * s)
-		draw_line(Vector2(8 * s, -10 * s), Vector2(8 * s, -run), fur.darkened(0.2), 3.0 * s)
+		# el perro, de frente
+		var dog_art: Texture2D = CAGE_DOG[int(maxf(depth, 0.0) * approach_time * CAGE_DOG_FPS) % CAGE_DOG.size()]
+		draw_set_transform(o, 0.0, Vector2.ONE * ART_SCALE * s)
+		draw_texture(dog_art, -CAGE_DOG_PIVOT)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		return
 	if kind == "carro":

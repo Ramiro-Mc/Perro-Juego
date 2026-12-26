@@ -63,7 +63,7 @@ func _draw() -> void:
 		_:
 			_draw_family()
 	if member_name != "":
-		draw_string(ThemeDB.fallback_font, Vector2(-60, -58), member_name, HORIZONTAL_ALIGNMENT_CENTER, 120, 9, Color.WHITE)
+		Tipo.draw_outlined(self, Vector2(-60, -58), member_name, Tipo.MICRO, Color.WHITE, 120, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 ## Dibuja la imagen centrada en x y apoyada en el piso.

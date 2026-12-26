@@ -54,7 +54,7 @@ Se ponen en `art/` con esos nombres y el juego los usa solo.
 | Hamaca, sube y baja, calesita (parque) | ~80 x 100 px | piezas que se mueven por separado: asiento, tabla, brazos | MVP |
 | Farol de la calle (ciudad) | ~20 x 182 px | apagado y prendido; la luz la dibuja el juego | MVP |
 | Palomas (todos los niveles) | ~25 x 20 px cada una, van de a 4 | paradas 2 frames, volando 2 frames | MVP |
-| Paraguas (barrio): `art/paraguas.png` | 68 x 51 px, la tela arriba y el mango al centro | 1 frame | MVP |
+| Paraguas (barrio): `art/objetos/paraguas_1.png` a `_3.png` | 294 x 226 px, la tela arriba y el mango al centro | 3 estados (listo) | MVP |
 | Reflector con poste (perrera) | ~30 x 130 px | la luz la dibuja el juego | MVP |
 | Mano divina tapando el reflector | ~40 x 30 px | | extra |
 | Camioneta de la perrera (barrio): `camioneta_1.png` | ~100 x 50 px (se ve a 1,8 veces) | de costado, mirando a la derecha; por ahora 1 dibujo, a tamaño original | listo |

@@ -15,6 +15,11 @@ func _ready() -> void:
 	dog.position = Vector2(680, 480)
 	dog.size = Vector2(560, 330)
 	board.add_child(dog)
+	var family := Family.new()
+	family.with_house = false
+	family.position = Vector2(1430, 806)
+	family.scale = Vector2.ONE * 3.6
+	board.add_child(family)
 	var stats := "Scares along the way: %d   ·   Bones: %d of %d" % [GameManager.deaths, GameManager.total_bones(), GameManager.LEVELS.size() * GameManager.BONES_PER_LEVEL]
 	WoodSign.add_title(board, stats, Rect2(480, 304, 960, 110), 42, 0.6)
 	WoodSign.add_title(board, "Thanks for playing!", Rect2(670, 440, 580, 124), 50, -0.7)

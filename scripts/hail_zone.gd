@@ -24,6 +24,9 @@ var rewind_props: Array[String] = ["_stones", "_splashes", "_spawn_timer", "_cou
 ## Al romperse el paraguas: hasta cuántos segundos de caída y a qué distancia limpia las piedras.
 const CLEAR_TIME := 2.0
 const CLEAR_WIDTH := 100.0
+const STONE := preload("res://art/objetos/granizo.png")
+const PIECES := [preload("res://art/objetos/granizo_pedazo_1.png"), preload("res://art/objetos/granizo_pedazo_2.png"), preload("res://art/objetos/granizo_pedazo_3.png"), preload("res://art/objetos/granizo_pedazo_4.png")]
+const STONE_SCALE := 0.2375
 const UMBRELLA := preload("res://scripts/umbrella.gd")
 var _umbrella: Node2D
 var _stones: Array = []  # {"x": float, "t": float}
@@ -191,12 +194,18 @@ func _draw() -> void:
 			draw_line(Vector2(x, y), Vector2(x - 3, y + 10), Color(0.8, 0.85, 1.0, 0.35), 1.0)
 	for stone in _stones:
 		var p := to_local(Vector2(stone["x"], _stone_y(stone["t"])))
-		draw_circle(p, 4.5, Color(0.9, 0.95, 1.0))
-		draw_circle(p, 4.5, Color(0.5, 0.6, 0.8), false, 1.0)
 		# sombra en el piso: marca dónde cae (se oscurece a medida que baja)
 		draw_set_transform(Vector2(p.x, 0), 0.0, Vector2(1.0, 0.35))
 		draw_circle(Vector2.ZERO, 3.0 + 7.0 * stone["t"], Color(0, 0, 0, 0.15 + 0.3 * stone["t"]))
+		# cada piedra cae girando un poco, para su lado
+		draw_set_transform(p, stone["x"] + stone["t"] * (3.0 if int(stone["x"]) % 2 == 0 else -3.0), Vector2.ONE * STONE_SCALE)
+		draw_texture(STONE, -STONE.get_size() / 2.0)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	for splash in _splashes:
 		var p := to_local(Vector2(splash["x"], splash["y"]))
-		draw_arc(p, 4.0 + splash["age"] * 30.0, PI, TAU, 10, Color(0.9, 0.95, 1.0, 1.0 - splash["age"] / 0.3), 1.5)
+		var k: float = splash["age"] / 0.3
+		for i in PIECES.size():  # los pedacitos saltan hacia los costados y se desvanecen
+			var side := (i - 1.5) / 1.5
+			draw_set_transform(p + Vector2(side * (4.0 + 15.0 * k), -14.0 * k * (1.4 - absf(side)) + 12.0 * k * k), side * k * 2.0, Vector2.ONE * STONE_SCALE)
+			draw_texture(PIECES[i], -PIECES[i].get_size() / 2.0, Color(1, 1, 1, 1.0 - k * k))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

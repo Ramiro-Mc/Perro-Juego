@@ -94,6 +94,7 @@ Tiras de ~1280 x 250 que se puedan repetir para lo lejano y piezas sueltas (~120
 |---|---|---|
 | Logo / título del juego | ~400 x 120 px | MVP |
 | Fondo del menú | 1280 x 720 | MVP |
+| `video/corgi_sorpresa.ogv` | 480 x 848 | video sorpresa del menú (de Instagram, @OMD_.M._; no es del equipo) |
 | Íconos de los poderes: `art/ui/poderes/empuje.png`, `muro.png`, `lento.png` | 256 x 256 (se ven a unos 114 px a 1080p). La teclita y el borde dorado los pone el juego | MVP |
 | Ícono de huesito para el HUD | 24 x 12 | extra |
 | Portada para itch.io | 630 x 500 | MVP |

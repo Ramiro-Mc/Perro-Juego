@@ -73,6 +73,12 @@ func threatening() -> bool:
 	return dog != null and dog.is_alive() and not alarmed and absf(dog.global_position.x - global_position.x) < sweep + 60.0
 
 
+## true si el poste ya se ve entero en la pantalla: ahí se enseña a taparlo.
+func on_screen() -> bool:
+	var view := get_viewport().get_canvas_transform().affine_inverse() * get_viewport().get_visible_rect()
+	return global_position.x + ART_RECT.position.x >= view.position.x and global_position.x + ART_RECT.end.x <= view.end.x
+
+
 ## En cuántos segundos la luz va a tocar a un perrito que sigue caminando (99 si no lo toca pronto).
 func time_to_hit(dog_x: float, speed: float) -> float:
 	if alarmed:

@@ -519,7 +519,7 @@ func _draw() -> void:
 		draw_circle(sweat + Vector2(0, fmod(_anim_time * 20.0, 8.0)), 2.0, Color(0.6, 0.85, 1.0))
 		draw_circle(sweat + Vector2(-8, -4 + fmod(_anim_time * 20.0 + 4.0, 8.0)), 2.0, Color(0.6, 0.85, 1.0))
 	if _hearts > 0.0:
-		_draw_heart(head + Vector2(-10, -10 - (1.2 - _hearts) * 20.0))
+		draw_heart(self, head + Vector2(-10, -10 - (1.2 - _hearts) * 20.0))
 	match state:
 		State.SLEEPING, State.ASLEEP_AT_GOAL, State.GOING_TO_SLEEP:
 			# "zzz" que suben
@@ -543,8 +543,9 @@ func _draw() -> void:
 			Tipo.draw_outlined(self, Vector2(-14, -10), "ouch!", 13, Color.WHITE)
 
 
-func _draw_heart(center: Vector2) -> void:
+## También lo usa el perrito del menú (menu_dog.gd).
+static func draw_heart(canvas: CanvasItem, center: Vector2) -> void:
 	var c := Color(1.0, 0.35, 0.5)
-	draw_circle(center + Vector2(-3, 0), 3.5, c)
-	draw_circle(center + Vector2(3, 0), 3.5, c)
-	draw_colored_polygon(PackedVector2Array([center + Vector2(-6.5, 1), center + Vector2(6.5, 1), center + Vector2(0, 8)]), c)
+	canvas.draw_circle(center + Vector2(-3, 0), 3.5, c)
+	canvas.draw_circle(center + Vector2(3, 0), 3.5, c)
+	canvas.draw_colored_polygon(PackedVector2Array([center + Vector2(-6.5, 1), center + Vector2(6.5, 1), center + Vector2(0, 8)]), c)

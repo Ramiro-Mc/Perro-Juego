@@ -17,8 +17,8 @@ const LEVEL_NAMES := ["The Park", "The City", "The Dog Pound", "The Neighborhood
 enum Difficulty { NORMAL, VERY_HARD, LIMIT }
 const DIFFICULTIES := [
 	{"name": "Normal", "folder": "", "text": "The puppy's adventure.", "unlock": ""},
-	{"name": "Very Hard", "folder": "muy_dificil/", "text": "Many more things at once.", "unlock": "Finish the game"},
-	{"name": "Extreme", "folder": "limite/", "text": "As hard as it gets and still beatable.", "unlock": "Collect all 12 bones\nin a single difficulty"},
+	{"name": "Very Hard", "folder": "muy_dificil/", "text": "Many more things at once.", "opening": "very_hard", "unlock": "Finish the game"},
+	{"name": "Extreme", "folder": "limite/", "text": "As hard as it gets and still beatable.", "opening": "extreme", "unlock": "Collect all 12 bones\nin a single difficulty"},
 ]
 const DIFFICULTY_SCENE := "res://scenes/difficulty_select.tscn"
 const TUTORIAL_SCENE := "res://scenes/tutorial.tscn"
@@ -31,7 +31,7 @@ const ENDING_SCENE := "res://scenes/ending.tscn"
 const SLIDES_SCENE := "res://scenes/slides.tscn"
 
 ## Orden de la partida: slides de historia y niveles. Los números de nivel son posiciones en LEVELS.
-## Los textos de las slides están en scripts/story.gd.
+## Los textos de las slides están en scripts/story.gd. En Muy difícil y Límite cambian (ver _slides_for).
 const SEQUENCE := [
 	{"slides": "intro"},
 	{"level": 0},
@@ -168,12 +168,24 @@ func next_step() -> void:
 		return
 	var step: Dictionary = SEQUENCE[_step]
 	if step.has("slides"):
-		current_slides = step["slides"]
+		current_slides = _slides_for(step["slides"])
+		if current_slides.is_empty():
+			next_step()
+			return
 		get_tree().change_scene_to_file(SLIDES_SCENE)
 	elif step.has("level"):
 		load_level(step["level"])
 	else:
 		get_tree().change_scene_to_file(step["scene"])
+
+
+## Slides que tocan en la dificultad elegida. Las que tienen "opening" lo muestran en lugar de la intro
+## y saltean las de entre niveles ("" = no mostrar nada); el final se ve siempre.
+func _slides_for(group: String) -> String:
+	var opening: String = DIFFICULTIES[difficulty].get("opening", "")
+	if opening.is_empty() or group == "ending":
+		return group
+	return opening if group == "intro" else ""
 
 
 func load_level(index: int) -> void:
@@ -417,6 +429,13 @@ func play_music(place: String) -> void:
 	add_child(_music)
 	_music.finished.connect(_music.play)  # loop de los .wav y .mp3
 	_music.play()
+
+
+## Calla la música y el sonido de fondo (para un video con su propio sonido); con false siguen desde donde estaban.
+func pause_music(paused: bool) -> void:
+	for player in [_music, _ambience]:
+		if player:
+			player.stream_paused = paused
 
 
 ## Sonido de fondo del lugar, en loop: res://audio/ambiente_<lugar>.ogg. Si ya suena ese, sigue de largo.

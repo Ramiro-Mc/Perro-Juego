@@ -11,6 +11,8 @@ const HOLE := preload("res://art/objetos/agujero.png")
 const ART_SCALE := 0.2375
 ## Cuánto sube el perrito al meterse en la caja.
 const BOX_FLOOR := 15.0
+## Desde qué distancia del borde de la caja el perrito pasa a dibujarse detrás del frente.
+const BOX_ENTER := 40.0
 
 @export var style := "banco"
 @export var member_name := ""
@@ -22,16 +24,38 @@ const BOX_FLOOR := 15.0
 
 var _done := false
 var _time := 0.0
+var _front: Node2D = null
 
 
 func _ready() -> void:
 	area_entered.connect(_on_area_entered)
+	_go_behind.call_deferred()
+
+
+## La meta se dibuja detrás de todo lo demás del nivel, esté donde esté en la escena: si no, taparía las amenazas
+## que vienen de ese lado.
+func _go_behind() -> void:
+	var world := get_parent()
+	world.move_child(self, 0)
 	if style == "caja":
-		# el frente de la caja va por delante del perrito, así queda adentro
-		var front := Node2D.new()
-		front.z_index = 4
-		front.draw.connect(func() -> void: _draw_art(BOX_FRONT, 0.0, front))
-		add_child(front)
+		# el frente de la caja tapa al perrito cuando se mete, pero no a las amenazas
+		_front = Node2D.new()
+		_front.position = position
+		_front.draw.connect(func() -> void: _draw_art(BOX_FRONT, 0.0, _front))
+		world.add_child(_front)
+		world.move_child(_front, 1)
+
+
+## Al llegar a la caja, el perrito pasa a dibujarse entre el fondo y el frente (si se rebobina, vuelve adelante).
+func _sort_dog() -> void:
+	var dog := get_tree().get_first_node_in_group("dog") as Node2D
+	if dog == null or dog.get_parent() != get_parent():
+		return
+	var entering := dog.position.x > position.x - BOX_FRONT.get_width() * ART_SCALE / 2.0 - BOX_ENTER
+	if entering and dog.get_index() > _front.get_index():
+		get_parent().move_child(dog, _front.get_index())
+	elif not entering and dog.get_index() < _front.get_index():
+		get_parent().move_child(dog, -1)
 
 
 func _on_area_entered(area: Area2D) -> void:
@@ -46,6 +70,8 @@ func _on_area_entered(area: Area2D) -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	if _front != null:
+		_sort_dog()
 	queue_redraw()
 
 

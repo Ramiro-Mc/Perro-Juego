@@ -10,6 +10,7 @@ const NEXT_COLOR := Color(1.0, 0.85, 0.45)
 
 @onready var picture: TextureRect = $Picture
 @onready var placeholder: Label = $Placeholder
+@onready var text_panel: PanelContainer = $TextPanel
 @onready var text_label: Label = $TextPanel/Text
 @onready var hint: Label = $Hint
 
@@ -93,6 +94,14 @@ func _finish_writing() -> void:
 func _show(index: int) -> void:
 	_index = index
 	var slide: Dictionary = _slides[index]
+	text_label.text = slide["text"]
+	text_label.visible_characters = 0
+	_writing = true
+	_wait = START_DELAY
+	_next.visible = false
+	if slide.get("black", false):
+		_show_black()
+		return
 	# la ilustración puede ser .png o .jpg (las de las slides van en 1920x1080)
 	var path := "res://art/slides/%s_%d.png" % [_group, index + 1]
 	if not ResourceLoader.exists(path):
@@ -104,15 +113,20 @@ func _show(index: int) -> void:
 		picture.texture = null
 		placeholder.visible = true
 		placeholder.text = "[ Illustration %s_%d.png ]\n%s" % [_group, index + 1, slide["art"]]
-	text_label.text = slide["text"]
-	text_label.visible_characters = 0
-	_writing = true
-	_wait = START_DELAY
-	_next.visible = false
 	hint.text = "Esc to skip  (%d/%d)" % [index + 1, _slides.size()]
 	modulate.a = 0.0
 	var tween := create_tween()
 	tween.tween_property(self, "modulate:a", 1.0, 0.35)
+
+
+## Mensaje sobre negro: sin dibujo ni contador, con el texto más grande en el medio de la pantalla.
+func _show_black() -> void:
+	$Background.color = Color.BLACK
+	picture.visible = false
+	placeholder.visible = false
+	hint.visible = false
+	text_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 60)
+	text_label.add_theme_font_size_override("font_size", Tipo.H2)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -134,5 +148,10 @@ func _unhandled_input(event: InputEvent) -> void:
 func _finish() -> void:
 	_busy = true
 	var tween := create_tween()
-	tween.tween_property(self, "modulate:a", 0.0, 0.3)
+	# en los mensajes sobre negro se va solo el texto: el fondo queda negro hasta que carga el nivel
+	if _slides[_index].get("black", false):
+		_next.visible = false
+		tween.tween_property(text_panel, "modulate:a", 0.0, 0.3)
+	else:
+		tween.tween_property(self, "modulate:a", 0.0, 0.3)
 	tween.tween_callback(GameManager.next_step)

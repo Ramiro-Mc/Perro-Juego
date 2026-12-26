@@ -7,6 +7,7 @@ const DIORAMA_SIZE := Vector2(1920, 1080)
 
 @onready var diorama: Control = $Diorama
 @onready var credits: CreditsPanel = $Diorama/CreditosPanel
+@onready var dog: MenuDog = $Diorama/Perro
 
 
 func _ready() -> void:
@@ -18,6 +19,7 @@ func _ready() -> void:
 	$Diorama/NotaCreditos.pressed.connect(credits.open)
 	credits.closed.connect($Diorama/NotaCreditos.grab_focus)
 	$Diorama/CartelControles.pressed.connect(GameManager.go_to_tutorial)
+	dog.petted_enough.connect(_show_surprise)
 	# Volumen de música y efectos (provisorio, hasta que esté el parlantito dibujado)
 	var volume := VolumeControls.new(11)
 	for child in volume.get_children():
@@ -47,6 +49,12 @@ func _ready() -> void:
 	resized.connect(_fit)
 	_fit()
 	$Diorama/CartelJugar.grab_focus.call_deferred()
+
+
+## Sorpresa por acariciar un rato al perrito dormido (el tiempo y el video, en el Inspector del nodo Perro).
+func _show_surprise() -> void:
+	if dog.video:
+		diorama.add_child(VideoPanel.new(dog.video, DIORAMA_SIZE))
 
 
 ## La primera vez que tocan "Jugar" se ofrece practicar los controles.

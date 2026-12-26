@@ -1,4 +1,4 @@
-[gd_scene load_steps=39 format=3]
+[gd_scene load_steps=41 format=3]
 
 [ext_resource type="Script" path="res://scripts/menu.gd" id="menu"]
 [ext_resource type="Texture2D" path="res://art/perro_dormido_01.png" id="perro_dormido"]
@@ -6,6 +6,8 @@
 [ext_resource type="Script" path="res://scripts/sign_button.gd" id="sign"]
 [ext_resource type="Script" path="res://scripts/credits.gd" id="credits"]
 [ext_resource type="Script" path="res://scripts/credit_row.gd" id="credit_row"]
+[ext_resource type="Script" path="res://scripts/menu_dog.gd" id="menu_dog"]
+[ext_resource type="VideoStream" path="res://art/video/corgi_sorpresa.ogv" id="video_sorpresa"]
 [ext_resource type="Texture2D" path="res://art/ui/titulo/titulo_0.png" id="t0"]
 [ext_resource type="Texture2D" path="res://art/ui/titulo/titulo_1.png" id="t1"]
 [ext_resource type="Texture2D" path="res://art/ui/titulo/titulo_2.png" id="t2"]
@@ -226,6 +228,8 @@ mouse_filter = 2
 texture = ExtResource("perro_dormido")
 expand_mode = 1
 stretch_mode = 5
+script = ExtResource("menu_dog")
+video = ExtResource("video_sorpresa")
 
 [node name="Titulo" type="TextureRect" parent="Diorama"]
 offset_left = 940.0

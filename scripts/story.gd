@@ -5,8 +5,17 @@ class_name Story
 ## El juego está en inglés; al lado de cada "art" queda la descripción en español para los artistas.
 ## Si no existe, se ve un recuadro con la descripción, para saber qué dibujar.
 ## Grupos: intro, after_level_1, after_level_2, after_level_3, ending.
+## very_hard y extreme reemplazan a la intro en esas dificultades: con "black" van en pantalla negra, sin dibujo.
 
 const SLIDES := {
+	"very_hard": [
+		{"text": "Oh, so you want to risk Corki just to have some fun, huh... I see who you are.", "black": true},
+		{"text": "You already know the story. Let's jump right into the game.", "black": true},
+	],
+	"extreme": [
+		{"text": "You again????", "black": true},
+		{"text": "Corki trusted you, you know...", "black": true},
+	],
 	"intro": [
 		{"text": "In all your life as a god, you have only ever watched from afar, letting the lives of mortals unfold without stepping in.",
 		 "art": "Huge clouds; among them, a giant glowing hand resting like someone looking out a window."},  # Nubes enormes; entre ellas, una mano gigante y luminosa apoyada como quien mira por una ventana.

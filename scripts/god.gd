@@ -354,9 +354,13 @@ func _update_walls(delta: float) -> void:
 			if not threat.active or threat.pushed or threat.retired or power_side(threat) != side:
 				continue
 			if threat.side == "chase":
-				if not _van_walled.has(threat) and dog.global_position.x - threat.global_position.x < WALL_DISTANCE + 50.0:
+				if dog.global_position.x - threat.global_position.x >= WALL_DISTANCE + 50.0:
+					continue
+				if _van_walled.has(threat):
+					threat.global_position.x = dog.global_position.x - WALL_DISTANCE - 50.0  # el muro sigue: no pasa
+				else:
 					_van_walled[threat] = true
-					threat.knock(threat.crash_distance)
+					threat.wall_hit()
 					_effects.append({"pos": dog.global_position + Vector2(-WALL_DISTANCE, -30), "age": 0.0, "ok": true})
 				continue
 			if not threat.side in KEYS or not threat.pushable:
@@ -653,12 +657,12 @@ const ALWAYS := ["bone", "lamp", "umbrella", "pigeons"]
 const TUTORIAL := {
 	"push": ["", "Quick double tap!"],
 	"wall": ["", "Heavy! Press and hold"],
-	"slow": ["", "Wall is recharging! Aim at it and press E"],
+	"slow": ["", "While your wall recharges, slow the threats on this side"],
 	"hold": ["CLIC", "Hold it: then it stays still"],
 	"catch": ["CLIC", "Grab it and throw it away"],
 	"bridge": ["CLIC", "Connect both edges on holes to cover them"],
 	"pet": ["CLIC", "You can pet Corki when he gets scared"],
-	"cover": ["CLIC", "Click: cover it for a while"],
+	"cover": ["CLIC", "With your mouse, cover the lights for a short time"],
 	"cloud": ["CLIC", "Break the ones about to hit him"],
 	"bone": ["CLIC", "Take it to him!"],
 	"lamp": ["CLIC", "Click on light poles to turn them on"],
@@ -744,7 +748,7 @@ func _tutorial_candidate() -> Array:
 			return ["hold", threat]
 	if _needs_tutorial("cover"):
 		for light in get_tree().get_nodes_in_group("searchlights"):
-			if light.threatening() and light.time_to_hit(dog.global_position.x, dog.current_speed()) < 1.5:
+			if light.on_screen() and light.global_position.x > dog.global_position.x:
 				return ["cover", light]
 	if _needs_tutorial("cloud"):
 		for zone in get_tree().get_nodes_in_group("hail_zones"):
@@ -897,7 +901,9 @@ func _draw_callout(anchor_world: Vector2, text: String, key := "", power_from :=
 		draw_string(font, rect.position + Vector2(8, 16 + 16 * i), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color.WHITE)
 	if power_from != "":
 		if tutorial_power == "slow" and pointer_side() != power_from:
-			_draw_aim_prompt(self, box_center + Vector2(0, -12), power_from, 24.0)
+			# primero apuntar y después la E: van las dos, porque el texto no nombra la tecla
+			_draw_aim_prompt(self, box_center + Vector2(-22, -12), power_from, 24.0)
+			draw_power_keys(self, box_center + Vector2(34, -12), "slow", "", 24.0)
 			return
 		draw_power_keys(self, box_center + Vector2(0, -12), tutorial_power, KEYS[power_from], 24.0)
 		return

@@ -13,6 +13,7 @@ const GLOW := Color(1, 0.9, 0.5)
 var earned := [false, false, false]
 var fresh := [false, false, false]
 var bone_size := 1.0
+var _pop := [1.0, 1.0, 1.0]  # tamaño de cada huesito mientras salta al llenarse
 
 
 func _init(earned_bones: Array = [false, false, false], scale_factor := 1.0) -> void:
@@ -20,6 +21,20 @@ func _init(earned_bones: Array = [false, false, false], scale_factor := 1.0) -> 
 	bone_size = scale_factor
 	custom_minimum_size = Vector2(78, 20) * bone_size
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+## Llena un huesito con un saltito.
+func fill(i: int) -> void:
+	earned[i] = true
+	_set_pop(0.5, i)
+	var tween := create_tween()
+	tween.tween_method(_set_pop.bind(i), 0.5, 1.35, 0.1)
+	tween.tween_method(_set_pop.bind(i), 1.35, 1.0, 0.12)
+
+
+func _set_pop(value: float, i: int) -> void:
+	_pop[i] = value
+	queue_redraw()
 
 
 func _process(_delta: float) -> void:
@@ -34,4 +49,5 @@ func _draw() -> void:
 		var c := Vector2(13 + i * 26, 10) * s
 		if earned[i] and fresh[i]:
 			draw_circle(c, 13.0 * s, Color(GLOW, 0.3 + 0.2 * sin(Time.get_ticks_msec() / 150.0)))
-		draw_texture_rect(ART, Rect2(c - art_size / 2.0, art_size), false, Color.WHITE if earned[i] else SHADOW)
+		var drawn: Vector2 = art_size * _pop[i]
+		draw_texture_rect(ART, Rect2(c - drawn / 2.0, drawn), false, Color.WHITE if earned[i] else SHADOW)

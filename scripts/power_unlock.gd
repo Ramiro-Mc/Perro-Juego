@@ -10,7 +10,7 @@ const GOD := preload("res://scripts/god.gd")
 const TEXTS := {
 	"push": ["Push", "Knocks light things away"],
 	"wall": ["Wall", "Stops heavy things"],
-	"slow": ["Slow", "Hold one off while Wall recharges"],
+	"slow": ["Slow", "You can slow down time on one side while your other power recharges"],
 }
 const PROMPTS := {
 	"push": "Double tap A, W or D",

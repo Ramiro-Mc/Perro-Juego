@@ -34,12 +34,11 @@ static func draw_key(ci: CanvasItem, center: Vector2, key_name: String, height: 
 		return
 	var w := key_width(key_name) * s
 	var rect := Rect2(center - Vector2(w, height) / 2.0, Vector2(w, height))
-	var base := Color(0.18, 0.18, 0.22, alpha)
-	var top := Color(1.0, 0.8, 0.25, alpha) if gold else Color(0.97, 0.95, 0.9, alpha)
-	ci.draw_rect(Rect2(rect.position + Vector2(0, 3 * s), rect.size), base)  # sombra de la tecla
-	ci.draw_rect(rect, top)
-	ci.draw_rect(rect, base, false, maxf(1.0, 1.5 * s))
-	var ink := Color(0.15, 0.15, 0.2, alpha)
+	# base de madera y cara clara, lisas: la letra es lo que se tiene que leer
+	var edge := maxf(1.0, 1.7 * s)
+	WoodSign.draw_chip(ci, Rect2(rect.position + Vector2(0, 3.5 * s), rect.size), Color("c98f5a"), 5.5 * s, edge, alpha)
+	WoodSign.draw_chip(ci, rect, Color("ffcf4d") if gold else Color("fff8ec"), 5.5 * s, edge, alpha)
+	var ink := Color(SignButton.INK, alpha)
 	var c := rect.get_center()
 	var a := 6.0 * s
 	match key_name:
@@ -53,25 +52,35 @@ static func draw_key(ci: CanvasItem, center: Vector2, key_name: String, height: 
 			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(0, a), c + Vector2(-a, -a * 0.6), c + Vector2(a, -a * 0.6)]), ink)
 		_:
 			var font := ThemeDB.fallback_font
-			var font_size := int((10.0 if key_name.length() > 1 else 15.0) * s)
+			var font_size := int((11.0 if key_name.length() > 1 else 17.0) * s)
 			var text_size := font.get_string_size(key_name, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
 			ci.draw_string(font, c + Vector2(-text_size.x / 2.0, text_size.y * 0.32), key_name, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, ink)
 
 
 static func _draw_mouse(ci: CanvasItem, center: Vector2, s: float, alpha: float, part := "CLIC") -> void:
 	# Mouse visto de arriba, con el botón (o la rueda) que hay que usar pintado
-	var body := Color(0.97, 0.95, 0.9, alpha)
-	var ink := Color(0.15, 0.15, 0.2, alpha)
-	var w := 7.0 * s
-	ci.draw_circle(center + Vector2(0, -4 * s), w, body)
-	ci.draw_rect(Rect2(center + Vector2(-w, -4 * s), Vector2(w * 2, 9 * s)), body)
-	ci.draw_circle(center + Vector2(0, 5 * s), w, body)
-	var gold := Color(1, 0.75, 0.2, alpha)
-	if part == "CLIC":
-		ci.draw_colored_polygon(PackedVector2Array([center + Vector2(-w, -4 * s), center + Vector2(0, -4 * s), center + Vector2(0, -11 * s), center + Vector2(-w * 0.7, -9 * s)]), gold)
-	elif part == "CLIC_DER":
-		ci.draw_colored_polygon(PackedVector2Array([center + Vector2(w, -4 * s), center + Vector2(0, -4 * s), center + Vector2(0, -11 * s), center + Vector2(w * 0.7, -9 * s)]), gold)
-	ci.draw_line(center + Vector2(0, -11 * s), center + Vector2(0, -2 * s), ink, maxf(1.0, s))
-	ci.draw_line(center + Vector2(-w, -2 * s), center + Vector2(w, -2 * s), ink, maxf(1.0, s))
+	var w := 8.0 * s
+	var h := 12.0 * s
+	var body := PackedVector2Array()
+	for i in 20:
+		var a := TAU * i / 20.0
+		body.append(center + Vector2(cos(a) * w, sin(a) * w + signf(sin(a)) * (h - w)))
+	ci.draw_colored_polygon(body, Color(Color("fff8ec"), alpha))
+	var accent := Color(Color("e07b33"), alpha)
+	var split := center.y - 2.0 * s
+	if part in ["CLIC", "CLIC_DER"]:
+		var side := -1.0 if part == "CLIC" else 1.0
+		var button := PackedVector2Array([Vector2(center.x, split)])
+		for i in 6:
+			var a := PI / 2.0 * i / 5.0
+			button.append(center + Vector2(side * sin(a) * w, -cos(a) * w - (h - w)))
+		button.append(Vector2(center.x + side * w, split))
+		ci.draw_colored_polygon(button, accent)
+	var ink := Color(SignButton.INK, alpha)
+	var line := maxf(1.0, 1.4 * s)
+	ci.draw_line(Vector2(center.x, center.y - h), Vector2(center.x, split), ink, line, true)
+	ci.draw_line(Vector2(center.x - w, split), Vector2(center.x + w, split), ink, line, true)
+	body.append(body[0])
+	ci.draw_polyline(body, ink, line, true)
 	if part == "RUEDA":
-		ci.draw_rect(Rect2(center + Vector2(-1.5 * s, -9 * s), Vector2(3 * s, 5 * s)), gold)
+		ci.draw_line(center + Vector2(0, -9 * s), center + Vector2(0, -5 * s), accent, 3.0 * s, true)

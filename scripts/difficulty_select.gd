@@ -6,76 +6,38 @@ extends Control
 func _ready() -> void:
 	GameManager.play_music("menu")
 	GameManager.play_ambience("parque")
-	var background := ColorRect.new()
-	background.color = Color(0.25, 0.35, 0.55)
-	background.set_anchors_preset(Control.PRESET_FULL_RECT)
-	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(background)
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 12)
-	center.add_child(column)
-	column.add_child(_label("Choose a difficulty", 28))
-	column.add_child(_label("Each one keeps its own progress", 12))
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	column.add_child(row)
-	for i in GameManager.DIFFICULTIES.size():
-		row.add_child(_card(i))
-	var back := Button.new()
-	back.text = "Back to menu"
-	back.add_theme_font_size_override("font_size", 13)
-	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	WoodSign.add_backdrop(self)
+	var board := WoodSign.make_board(self)
+	WoodSign.add_title(board, "Choose a difficulty", Rect2(560, 60, 800, 140), 64, -1.0)
+	WoodSign.add_title(board, "Each one keeps its own progress", Rect2(620, 218, 680, 86), 34, 0.6)
+	var back := WoodSign.new("Back to menu", Rect2(60, 60, 360, 104), 38, -1.0)
 	back.pressed.connect(GameManager.go_to_menu)
-	column.add_child(back)
+	board.add_child(back)
+	for i in GameManager.DIFFICULTIES.size():
+		_card(board, i)
 
 
-func _card(i: int) -> PanelContainer:
+## Cartel de una dificultad. Se aprieta entero.
+func _card(board: Control, i: int) -> void:
 	var info: Dictionary = GameManager.DIFFICULTIES[i]
 	var unlocked := GameManager.difficulty_unlocked(i)
 	var chosen := GameManager.difficulty == i
-	var card := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.1, 0.12, 0.18, 0.85) if unlocked else Color(0.1, 0.1, 0.12, 0.6)
-	style.set_corner_radius_all(6)
-	style.set_content_margin_all(10)
-	style.border_color = Color(1, 0.85, 0.35) if chosen else Color(1, 1, 1, 0.15)
-	style.set_border_width_all(2)
-	card.add_theme_stylebox_override("panel", style)
-	card.custom_minimum_size = Vector2(170, 130)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 6)
-	card.add_child(box)
-	box.add_child(_label(info["name"], 18))
-	var text := _label(info["text"] if unlocked else info["unlock"], 11)
-	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	text.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	box.add_child(text)
-	var button := Button.new()
-	button.text = "Locked" if not unlocked else ("Selected" if chosen else "Select")
-	button.disabled = not unlocked
-	button.add_theme_font_size_override("font_size", 14)
-	button.pressed.connect(func():
+	var spot := Vector2(120 + i * 580, [390, 420, 382][i])
+	WoodSign.add_post(board, spot.x + 260, spot.y + 320, 1080)
+	var card := WoodSign.new("", Rect2(spot, Vector2(520, 340)), 40, [-1.2, 0.9, -0.8][i])
+	card.disabled = not unlocked
+	card.pressed.connect(func():
 		GameManager.set_difficulty(i)
 		GameManager.go_to_menu())
-	box.add_child(button)
-	if chosen:
-		button.grab_focus.call_deferred()
+	board.add_child(card)
+	card.add_ink(info["name"], Rect2(30, 30, 460, 90), 62, true)
+	card.add_ink(info["text"] if unlocked else info["unlock"], Rect2(30, 120, 460, 110), 34)
+	card.add_ink("Locked" if not unlocked else ("Selected" if chosen else "Select"), Rect2(30, 236, 460, 70), 42, true)
 	if not unlocked:
-		card.modulate = Color(1, 1, 1, 0.6)
-	return card
-
-
-func _label(text: String, font_size: int) -> Label:
-	var label := Label.new()
-	label.text = text
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_outline_color", Color.BLACK)
-	label.add_theme_constant_override("outline_size", 4)
-	return label
+		card.focus_mode = Control.FOCUS_NONE
+		card.modulate = Color(0.86, 0.86, 0.88)
+	if chosen:
+		card.grab_focus.call_deferred()
 
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -14,6 +14,19 @@ var _busy := false
 
 func _ready() -> void:
 	GameManager.play_music("historia")
+	# el texto va sobre madera, como el resto del juego
+	var panel: PanelContainer = $TextPanel
+	var margins := StyleBoxEmpty.new()
+	margins.content_margin_left = 18.0
+	margins.content_margin_right = 18.0
+	margins.content_margin_top = 9.0
+	margins.content_margin_bottom = 9.0
+	panel.add_theme_stylebox_override("panel", margins)
+	panel.draw.connect(func(): WoodSign.draw_wood(panel, Rect2(Vector2.ZERO, panel.size)))
+	text_label.add_theme_color_override("font_color", SignButton.INK)
+	hint.offset_left = hint.offset_right
+	hint.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	WoodSign.back_label(hint, Vector4(8, 3, 8, 3))
 	_group = GameManager.current_slides
 	_slides = Story.SLIDES.get(_group, [])
 	if _slides.is_empty():

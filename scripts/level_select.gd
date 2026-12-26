@@ -7,90 +7,62 @@ extends Control
 func _ready() -> void:
 	GameManager.play_music("menu")
 	GameManager.play_ambience("parque")
-	var background := ColorRect.new()
-	background.color = Color(0.25, 0.35, 0.55)
-	background.set_anchors_preset(Control.PRESET_FULL_RECT)
-	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(background)
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 12)
-	center.add_child(column)
-	var title := _label("Choose a level", 28)
-	title.add_theme_constant_override("outline_size", 8)
-	column.add_child(title)
-	column.add_child(_label("Difficulty: " + GameManager.DIFFICULTIES[GameManager.difficulty]["name"], 14))
-	column.add_child(_label("Total bones: %d of %d" % [GameManager.total_bones(), GameManager.LEVELS.size() * GameManager.BONES_PER_LEVEL], 12))
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	column.add_child(row)
-	var first_button: Button = null
-	for i in GameManager.LEVELS.size():
-		var card := _card(i)
-		row.add_child(card)
-		if first_button == null and GameManager.is_unlocked(i):
-			first_button = card.get_meta("button")
-	var back := Button.new()
-	back.text = "Back to menu"
-	back.add_theme_font_size_override("font_size", 13)
-	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	WoodSign.add_backdrop(self)
+	var board := WoodSign.make_board(self)
+	WoodSign.add_title(board, "Choose a level", Rect2(620, 44, 680, 136), 64, -1.0)
+	var totals := "Difficulty: %s\nTotal bones: %d of %d" % [GameManager.DIFFICULTIES[GameManager.difficulty]["name"], GameManager.total_bones(), GameManager.LEVELS.size() * GameManager.BONES_PER_LEVEL]
+	WoodSign.add_title(board, totals, Rect2(1440, 50, 420, 130), 34, 1.0)
+	var back := WoodSign.new("Back to menu", Rect2(60, 60, 360, 104), 38, -1.0)
 	back.pressed.connect(GameManager.go_to_menu)
-	column.add_child(back)
-	if first_button:
-		first_button.grab_focus.call_deferred()
+	board.add_child(back)
+	var first_card: WoodSign = null
+	for i in GameManager.LEVELS.size():
+		var card := _card(board, i)
+		if first_card == null and GameManager.is_unlocked(i):
+			first_card = card
+	if first_card:
+		first_card.grab_focus.call_deferred()
 
 
-func _card(i: int) -> PanelContainer:
+## Cartel de un nivel: la vista del lugar, el nombre, los huesitos y las mejores marcas. Se aprieta entero.
+func _card(board: Control, i: int) -> WoodSign:
 	var unlocked := GameManager.is_unlocked(i)
-	var card := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.1, 0.12, 0.18, 0.85) if unlocked else Color(0.1, 0.1, 0.12, 0.6)
-	style.set_corner_radius_all(6)
-	style.set_content_margin_all(10)
-	style.border_color = Color(0.55, 0.85, 1.0) if GameManager.completed.has(i) else Color(1, 1, 1, 0.15)
-	style.set_border_width_all(2)
-	card.add_theme_stylebox_override("panel", style)
-	card.custom_minimum_size = Vector2(130, 150)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 6)
-	card.add_child(box)
-	box.add_child(_label("Level %d" % (i + 1), 11))
-	box.add_child(_label(GameManager.LEVEL_NAMES[i], 16))
-	var bones := BoneRow.new(GameManager.bones_of(i))
-	bones.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	box.add_child(bones)
+	var spot := Vector2(60 + i * 462, [262, 292, 254, 286][i])
+	WoodSign.add_post(board, spot.x + 207, spot.y + 540, 1080)
+	var card := WoodSign.new("", Rect2(spot, Vector2(414, 560)), 40, [-1.2, 0.9, -0.8, 1.2][i])
+	card.disabled = not unlocked
+	card.pressed.connect(GameManager.play_from_select.bind(i))
+	board.add_child(card)
+	if not unlocked:
+		card.focus_mode = Control.FOCUS_NONE
+	var frame := Panel.new()
+	frame.add_theme_stylebox_override("panel", SignButton.paper_style(SignButton.INK, 0, 0))
+	frame.position = Vector2(25, 25)
+	frame.size = Vector2(364, 229)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(frame)
+	var view := TextureRect.new()
+	view.texture = load("res://art/ui/niveles/nivel_%d.png" % (i + 1))
+	view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	view.position = Vector2(30, 30)
+	view.size = Vector2(354, 219)
+	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(view)
+	card.add_ink("Level %d" % (i + 1), Rect2(30, 260, 354, 40), 30)
+	card.add_ink(GameManager.LEVEL_NAMES[i], Rect2(30, 298, 354, 60), 46, true)
+	var bones := BoneRow.new(GameManager.bones_of(i), 3.2)
+	bones.position = Vector2((414 - 78 * 3.2) / 2.0, 364)
+	bones.size = Vector2(78, 20) * 3.2
+	card.add_child(bones)
 	var record: Dictionary = GameManager.best.get(i, {})
 	var info := "Not played yet"
 	if not unlocked:
 		info = "Locked\nFinish level %d" % i
+		view.modulate = Color(1, 1, 1, 0.3)
 	elif record.has("time"):
 		info = "Best time: %s\nFewest returns: %d" % [format_time(record["time"]), record["returns"]]
-	box.add_child(_label(info, 10))
-	var spacer := Control.new()
-	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	box.add_child(spacer)
-	var button := Button.new()
-	button.text = "Play" if unlocked else "Locked"
-	button.disabled = not unlocked
-	button.add_theme_font_size_override("font_size", 14)
-	button.pressed.connect(GameManager.play_from_select.bind(i))
-	box.add_child(button)
-	card.set_meta("button", button)
-	if not unlocked:
-		card.modulate = Color(1, 1, 1, 0.6)
+	card.add_ink(info, Rect2(30, 436, 354, 96), 32)
 	return card
-
-
-func _label(text: String, size: int) -> Label:
-	var label := Label.new()
-	label.text = text
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", size)
-	label.add_theme_color_override("font_outline_color", Color.BLACK)
-	label.add_theme_constant_override("outline_size", 4)
-	return label
 
 
 func _unhandled_input(event: InputEvent) -> void:

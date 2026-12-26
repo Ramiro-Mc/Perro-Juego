@@ -18,6 +18,9 @@ func _init(font_size := 12) -> void:
 		slider.step = 0.05
 		slider.value = pair[2]
 		slider.custom_minimum_size = Vector2(140, 16)
+		slider.add_theme_stylebox_override("slider", _bar(Color("d9c49e")))
+		for part in ["grabber_area", "grabber_area_highlight"]:
+			slider.add_theme_stylebox_override(part, _bar(Color("e07b33")))
 		slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		var kind: String = pair[1]
 		slider.value_changed.connect(func(v):
@@ -25,3 +28,11 @@ func _init(font_size := 12) -> void:
 			if kind == "efectos":
 				GameManager.play_sound("hand_push"))
 		add_child(slider)
+
+
+static func _bar(color: Color) -> StyleBoxFlat:
+	var bar := SignButton.paper_style(color, 0, 1)
+	bar.content_margin_top = 3.0
+	bar.content_margin_bottom = 3.0
+	bar.set_corner_radius_all(4)
+	return bar

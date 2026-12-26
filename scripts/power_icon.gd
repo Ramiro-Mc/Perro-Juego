@@ -47,22 +47,16 @@ func _draw() -> void:
 	draw_icon(self, card, power)
 	if cooldown > 0.0:
 		# recarga: una sombra que baja
-		draw_rect(Rect2(card.position, Vector2(card.size.x, card.size.y * cooldown)), Color(0, 0, 0, 0.62))
-	if selected:
-		draw_rect(card, Color(1, 0.85, 0.35), false, 3.0)
-	else:
-		draw_rect(card, Color(0.1, 0.1, 0.14, 0.9), false, 1.5)
+		draw_rect(Rect2(card.position, Vector2(card.size.x, card.size.y * cooldown)), Color(SignButton.INK, 0.6))
 	if selected:
 		return  # en el cartel las teclas van aparte, más grandes
-	var corner := Vector2(side - 5.0, side - 3.0)
-	match power:
-		"push":
-			KeyCap.draw_key(self, corner, "x2", 14.0)
-		"wall":
-			KeyCap.draw_key(self, corner, "", 14.0)
-			draw_rect(Rect2(corner + Vector2(-5, -1.5), Vector2(10, 3)), Color(0.15, 0.15, 0.2))
-		"slow":
-			KeyCap.draw_key(self, corner, "E", 14.0)
+	# etiqueta en la esquina: cómo se usa
+	var font := ThemeDB.fallback_font
+	var how: String = {"push": "x2", "wall": "hold", "slow": "E"}[power]
+	var text_width := font.get_string_size(how, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+	var tag := Rect2(side + 3.0 - (text_width + 8.0), side - 9.0, text_width + 8.0, 13.0)
+	WoodSign.draw_chip(self, tag, Color("fff8ec"), 4.0, 1.2)
+	draw_string(font, Vector2(tag.position.x + 4.0, tag.position.y + 10.0), how, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, SignButton.INK)
 
 
 ## Dibuja el ícono de un poder dentro de rect, sobre cualquier CanvasItem.
@@ -71,7 +65,7 @@ static func draw_icon(ci: CanvasItem, rect: Rect2, power_name: String, alpha := 
 	if ResourceLoader.exists(path):
 		ci.draw_texture_rect(load(path), rect, false, Color(1, 1, 1, alpha))
 		return
-	ci.draw_rect(rect, Color(COLORS[power_name], alpha))
+	WoodSign.draw_chip(ci, rect, Color(COLORS[power_name]), rect.size.x * 0.14, maxf(1.3, rect.size.x * 0.045), alpha)
 	var c := rect.get_center()
 	var s := rect.size.x / 32.0  # los dibujos están pensados en una grilla de 32 x 32
 	var white := Color(1, 1, 1, alpha)

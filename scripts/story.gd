@@ -40,7 +40,7 @@ const SLIDES := {
 	],
 	"after_level_3": [
 		{"text": "You guided Corki to a hole in the fence, and he escaped the dog pound. He rested until sunrise, then went on his way... But the dog pound van is still on his trail.",
-		 "bubble": "top_left", "width": 485.0, "zoom": 1.12, "art": "The puppy going through the fence; behind him, the dog pound van with its siren on."},  # El perrito saliendo por el alambrado; atrás, la camioneta de la perrera con la sirena prendida.
+		 "bubble": "top_left", "width": 485.0, "art": "The puppy going through the fence; behind him, the dog pound van with its siren on."},  # El perrito saliendo por el alambrado; atrás, la camioneta de la perrera con la sirena prendida.
 	],
 	"ending": [
 		{"text": "When the father left for work that morning, there was Corki!",

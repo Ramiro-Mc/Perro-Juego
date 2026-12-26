@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://coothkowrvkqc"
-path="res://.godot/imported/dificultad_0.png-e5ae9e09ca3083e54344939f0e2ad258.ctex"
+uid="uid://bvpsjat73x0rj"
+path="res://.godot/imported/controls_1.png-41b6bfbbe72e702fd0d3c808c4a1f450.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/ui/palabras/dificultad_0.png"
-dest_files=["res://.godot/imported/dificultad_0.png-e5ae9e09ca3083e54344939f0e2ad258.ctex"]
+source_file="res://art/ui/palabras/controls_1.png"
+dest_files=["res://.godot/imported/controls_1.png-41b6bfbbe72e702fd0d3c808c4a1f450.ctex"]
 
 [params]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://6pr1e0cil1ow"
-path="res://.godot/imported/niveles_2.png-b4792de969bc0094ee9aac10eef280c3.ctex"
+uid="uid://xtadf3st5xwo"
+path="res://.godot/imported/levels_0.png-f953d716b988a6ee8dfad575163f98cb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/ui/palabras/niveles_2.png"
-dest_files=["res://.godot/imported/niveles_2.png-b4792de969bc0094ee9aac10eef280c3.ctex"]
+source_file="res://art/ui/palabras/levels_0.png"
+dest_files=["res://.godot/imported/levels_0.png-f953d716b988a6ee8dfad575163f98cb.ctex"]
 
 [params]
 

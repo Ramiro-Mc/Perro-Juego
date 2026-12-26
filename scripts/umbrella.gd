@@ -3,8 +3,9 @@ extends Node2D
 ## Queda puesto y lo sigue hasta que aguantó max_hits piedras; ahí se rompe y al rato aparece otro.
 ## Lo crea hail_zone.gd.
 ##
-## ARTE: si existe res://art/paraguas.png se usa ese dibujo (64 x 48, el mango abajo al centro).
+## ARTE: tres dibujos, uno por cada golpe que lleva (sano, con agujeros, casi roto).
 
+const ART := [preload("res://art/objetos/paraguas_1.png"), preload("res://art/objetos/paraguas_2.png"), preload("res://art/objetos/paraguas_3.png")]
 const HALF_WIDTH := 34.0
 ## Altura de la tela sobre el piso cuando está puesto.
 const WORN_HEIGHT := 70.0
@@ -125,19 +126,6 @@ func after_rewind() -> void:
 
 
 func _draw() -> void:
-	var path := "res://art/paraguas.png"
-	if ResourceLoader.exists(path):
-		draw_texture_rect(load(path), Rect2(-HALF_WIDTH, -20, HALF_WIDTH * 2.0, 51), false)
-	else:
-		var cloth := [Color("8a3b3b"), Color("b8483f"), Color("e0574a")][clampi(hits_left - 1, 0, 2)] as Color
-		var points := PackedVector2Array()
-		for i in 13:
-			var a := PI + PI * i / 12.0
-			points.append(Vector2(cos(a) * HALF_WIDTH, sin(a) * 20.0))
-		draw_colored_polygon(points, cloth)
-		draw_line(Vector2(0, -20), Vector2(0, 26), Color("5a4632"), 2.5)
-		draw_arc(Vector2(4, 26), 4.0, 0.0, PI, 8, Color("5a4632"), 2.5)
-		for i in max_hits - hits_left:  # tajos: cuánto le falta para romperse
-			draw_line(Vector2(-14 + i * 22, -14), Vector2(-8 + i * 22, -2), Color(0.1, 0.1, 0.1), 2.0)
+	draw_texture_rect(ART[clampi(max_hits - hits_left, 0, ART.size() - 1)], Rect2(-HALF_WIDTH, -20, HALF_WIDTH * 2.0, 52.3), false)
 	if state == State.FLOATING:
 		draw_arc(Vector2(0, 2), 38.0 + 2.0 * sin(_time * 5.0), 0.0, TAU, 32, Color(1, 1, 1, 0.6), 1.5)

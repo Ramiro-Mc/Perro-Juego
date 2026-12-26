@@ -57,6 +57,10 @@ const END_ZOOM_TIME := 1.6
 const END_MENU_DELAY := 0.5
 ## Pedazo del nivel que entra en la mitad izquierda (ancho x alto): el perrito y la meta. Más chico = más cerca.
 const END_VIEW := Vector2(115, 130)
+## En la meta con la familia el acercamiento es menor, para que entren todos: ancho que se ve y dónde queda
+## el centro del grupo respecto del perrito.
+const FAMILY_VIEW := Vector2(200, 130)
+const FAMILY_CENTER := 66.0
 ## A qué altura de la pantalla queda el piso (0 = arriba, 1 = abajo).
 const END_GROUND := 0.72
 ## Cuánto va del acercamiento: -1 = todavía no llegó, 1 = terminado.
@@ -339,9 +343,11 @@ func _update_end_zoom(delta: float) -> void:
 	_end_zoom = minf(1.0, _end_zoom + delta / END_ZOOM_TIME)
 	var t := _end_ease()
 	var view := get_viewport().get_visible_rect().size
-	var close := minf(view.x * 0.5 / END_VIEW.x, view.y / END_VIEW.y)
+	var family: bool = goal.style == "familia"
+	var area := FAMILY_VIEW if family else END_VIEW
+	var close := minf(view.x * 0.5 / area.x, view.y / area.y)
 	var zoom := lerpf(_end_from_zoom, close, t)
-	var on_screen := _end_from_screen.lerp(Vector2(view.x * 0.25, view.y * END_GROUND), t)
+	var on_screen := _end_from_screen.lerp(Vector2(view.x * 0.25 - (FAMILY_CENTER * close if family else 0.0), view.y * END_GROUND), t)
 	camera.zoom = Vector2.ONE * zoom
 	camera.global_position = dog.global_position - (on_screen - view * 0.5) / zoom
 

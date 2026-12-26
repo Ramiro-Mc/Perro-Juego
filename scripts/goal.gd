@@ -30,6 +30,8 @@ var _front: Node2D = null
 func _ready() -> void:
 	area_entered.connect(_on_area_entered)
 	_go_behind.call_deferred()
+	if style == "familia":
+		add_child(Family.new())
 
 
 ## La meta se dibuja detrás de todo lo demás del nivel, esté donde esté en la escena: si no, taparía las amenazas
@@ -86,33 +88,12 @@ func _draw() -> void:
 			_draw_art(BOX_BACK, 0.0)
 		"agujero":
 			_draw_art(HOLE, 0.0)
-		_:
-			_draw_family()
 	if member_name != "":
-		Tipo.draw_outlined(self, Vector2(-60, -58), member_name, Tipo.MICRO, Color.WHITE, 120, HORIZONTAL_ALIGNMENT_CENTER)
+		Tipo.draw_outlined(self, Vector2(-40, -78) if style == "familia" else Vector2(-60, -58), member_name, Tipo.MICRO, Color.WHITE, 120, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 ## Dibuja la imagen centrada en x y apoyada en el piso.
 func _draw_art(art: Texture2D, x: float, canvas: CanvasItem = self) -> void:
 	var size := art.get_size() * ART_SCALE
 	canvas.draw_texture_rect(art, Rect2(x - size.x / 2.0, -size.y + 1.0, size.x, size.y), false)
-
-
-func _draw_family() -> void:
-	# Casa con la familia esperando (provisorio)
-	draw_rect(Rect2(10, -110, 120, 110), Color("e8b98a"))
-	draw_colored_polygon(PackedVector2Array([Vector2(0, -110), Vector2(70, -150), Vector2(140, -110)]), Color("a0522d"))
-	draw_rect(Rect2(55, -50, 30, 50), Color("6b3e1f"))
-	# personas: mamá, papá, nene
-	var people := [[Vector2(-40, 0), 48.0, Color("3b6ea5")], [Vector2(-18, 0), 54.0, Color("5a8f4a")], [Vector2(2, 0), 32.0, Color("d9534f")]]
-	for i in people.size():
-		var p: Array = people[i]
-		var base: Vector2 = p[0]
-		var h: float = p[1]
-		var wave := sin(_time * 6.0 + i) * 0.5
-		draw_rect(Rect2(base.x - 6, -h, 12, h * 0.6), p[2])
-		draw_line(Vector2(base.x - 2, -h * 0.4), Vector2(base.x - 2, 0), Color("333"), 3.0)
-		draw_line(Vector2(base.x + 2, -h * 0.4), Vector2(base.x + 2, 0), Color("333"), 3.0)
-		draw_circle(Vector2(base.x, -h - 6), 6.0, Color("f1c9a5"))
-		draw_line(Vector2(base.x + 6, -h + 4), Vector2(base.x + 6, -h + 4) + Vector2(10, -6).rotated(wave), p[2], 3.0)
 

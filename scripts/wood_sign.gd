@@ -149,7 +149,10 @@ static func add_backdrop(parent: Control, sky := "parque", light := Color.WHITE)
 	var scene := Control.new()
 	scene.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	scene.size = BOARD
-	for layer in [[sky + "/cielo", 0.0, Color.WHITE], ["barrio/nubes", 0.0, Color.WHITE], ["parque/lejos", 300.0, light], ["parque/piso", 420.0, light]]:
+	var layers := [[sky + "/cielo", 0.0, Color.WHITE], ["barrio/nubes", 0.0, Color.WHITE], ["parque/lejos", 300.0, light], ["parque/piso", 420.0, light]]
+	if sky == "barrio":
+		layers.append(["barrio/casitas", 390.0, light.lerp(Color.WHITE, 0.7)])
+	for layer in layers:
 		var picture := TextureRect.new()
 		picture.texture = load("res://art/escenarios/%s.png" % layer[0])
 		picture.position.y = layer[1]

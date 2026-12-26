@@ -59,11 +59,15 @@ static func paper_button(parent: Control, text: String, action: Callable, font_s
 	button.add_theme_font_size_override("font_size", font_size)
 	var margin := int(font_size * 0.4)
 	var border := maxi(1, font_size / 10)
-	button.add_theme_stylebox_override("normal", paper_style(Color("f3e3c6"), margin, border))
-	for state in ["hover", "focus", "pressed", "hover_pressed"]:
-		button.add_theme_stylebox_override(state, paper_style(Color("ffd98a"), margin, border))
-	for color in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
-		button.add_theme_color_override(color, INK)
+	for state in ["normal", "hover", "focus", "pressed", "hover_pressed"]:
+		var style := paper_style(Color("fff8ec") if state == "normal" else Color("ffe3bd"), margin, border)
+		style.set_corner_radius_all(int(font_size * 0.35))
+		style.content_margin_top = margin * 0.5
+		style.content_margin_bottom = margin * 0.5
+		button.add_theme_stylebox_override(state, style)
+	button.add_theme_color_override("font_color", INK)
+	for color in ["font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+		button.add_theme_color_override(color, INK_HOT)
 	button.mouse_entered.connect(button.grab_focus)
 	button.pressed.connect(action)
 	parent.add_child(button)

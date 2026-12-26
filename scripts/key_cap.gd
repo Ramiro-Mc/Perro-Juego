@@ -3,7 +3,10 @@ extends Control
 ## Dibujo de una tecla (como un botón del teclado). Se usa en la tarjeta de controles
 ## y en los avisos de "¡apretá ahora!" sobre las amenazas.
 ## key: cualquier letra, "ESPACIO", "LEFT", "RIGHT", "UP", "DOWN" (las flechas se dibujan),
-## "CLIC" (botón izquierdo), "CLIC_DER" (botón derecho) o "RUEDA" (rueda del mouse).
+## "CLIC" (botón izquierdo), "CLIC_DER" (botón derecho), "RUEDA" (rueda del mouse)
+## o "CARICIA" (la mano que va y viene: mover el mouse encima del perrito).
+
+const HAND := preload("res://art/ui/mano_caricia.png")
 
 @export var key := "A"
 
@@ -29,6 +32,13 @@ static func key_width(key_name: String) -> float:
 ## gold = true pinta la tecla dorada (momento "al límite").
 static func draw_key(ci: CanvasItem, center: Vector2, key_name: String, height: float, alpha := 1.0, gold := false) -> void:
 	var s := height / 26.0
+	if key_name == "CARICIA":
+		# va y viene de verdad: enseña el movimiento, no un clic
+		var swing := sin(Time.get_ticks_msec() / 160.0)
+		var hand := Vector2.ONE * height * 1.7
+		var at := center + Vector2(swing * height * 0.45, -absf(swing) * height * 0.08)
+		ci.draw_texture_rect(HAND, Rect2(at - hand / 2.0, hand), false, Color(1, 1, 1, alpha))
+		return
 	if key_name in ["CLIC", "CLIC_DER", "RUEDA", "MOUSE"]:
 		_draw_mouse(ci, center, s, alpha, key_name)
 		return

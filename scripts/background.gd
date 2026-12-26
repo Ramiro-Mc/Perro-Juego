@@ -14,7 +14,7 @@ const LAYERS := {
 	"parque": [["cielo", 0.0, 0.1], ["barrio/nubes", 0.0, 0.2], ["lejos", 300.0, 0.6], ["piso", 420.0, 1.0]],
 	"ciudad": [["cielo", 0.0, 0.05], ["nubes", 0.0, 0.15], ["lejos", 60.0, 0.45], ["edificios", 120.0, 0.85], ["piso", 760.0, 1.0]],
 	"perrera": [["cielo", 0.0, 0.05], ["arboles", 90.0, 0.35], ["alambrado", 270.0, 0.6], ["jaulas", 280.0, 0.85], ["piso", 630.0, 1.0]],
-	"barrio": [["cielo", 0.0, 0.05], ["nubes", 0.0, 0.15], ["parque/lejos", 300.0, 0.6], ["parque/piso", 420.0, 1.0]],
+	"barrio": [["cielo", 0.0, 0.05], ["nubes", 0.0, 0.15], ["parque/lejos", 300.0, 0.6], ["parque/piso", 420.0, 1.0], ["casitas", 390.0, 1.0]],
 }
 ## Color de arriba y de abajo, por si la pantalla es más alta que el dibujo.
 const EDGE_COLORS := {"parque": ["76d1ca", "9bb960"], "ciudad": ["2b2d52", "5f6485"], "perrera": ["2b2d52", "7b8388"], "barrio": ["ce997a", "aeac45"]}
@@ -69,6 +69,8 @@ func _add_layer(file: String, art_y: float, follow: float) -> void:
 	parallax.name = file.get_file().capitalize()
 	if file != "cielo" and file != "nubes":
 		parallax.modulate = LIGHT.get(scenery, Color.WHITE)
+		if file == "casitas":  # un tinte más suave, para que no compitan con los huesitos y las amenazas
+			parallax.modulate = parallax.modulate.lerp(Color.WHITE, 0.7)
 	parallax.scroll_scale = Vector2(follow, 1.0)
 	parallax.repeat_size = Vector2(sprite.texture.get_width() * ART_SCALE, 0.0)
 	parallax.repeat_times = 3

@@ -665,7 +665,7 @@ const TUTORIAL := {
 	"hold": ["CLIC", "Hold it: then it stays still"],
 	"catch": ["CLIC", "Grab it and throw it away"],
 	"bridge": ["CLIC", "Connect both edges on holes to cover them"],
-	"pet": ["CLIC", "You can pet Corki when he gets scared"],
+	"pet": ["CARICIA", "You can pet Corki when he gets scared"],
 	"cover": ["CLIC", "With your mouse, cover the lights for a short time"],
 	"cloud": ["CLIC", "Click the hailstones to break them"],
 	"bone": ["CLIC", "Take it to him!"],
@@ -828,9 +828,7 @@ func _draw_bridge_demo(pit: Node2D) -> void:
 	var hand := a.lerp(b, move)
 	if move > 0.0:
 		draw_line(a, hand, Color("a0703c"), 4.0)  # la tablita que se va armando
-	var skin := Color(1, 0.95, 0.75)
-	draw_circle(hand + Vector2(0, -10), 6.0, skin)
-	draw_circle(hand + Vector2(0, -3), 2.5, skin)  # dedo apretando
+	draw_texture_rect(preload("res://art/cursor/agarrar.png"), Rect2(hand + Vector2(-8, -12), Vector2(16, 16)), false)
 
 
 # ------------------------------------------------------------------ avisos (sin cámara lenta)
@@ -1004,10 +1002,7 @@ func _draw() -> void:
 	if enabled and dog.is_alive():
 		# Perrito asustado: mouse para acariciar
 		if dog.is_scared() and tutorial_power != "pet":
-			KeyCap.draw_key(self, to_local(dog.global_position + Vector2(0, -78)), "CLIC", 18.0 * pulse)
-			var c := to_local(dog.global_position + Vector2(0, -78))
-			draw_line(c + Vector2(-22, 0), c + Vector2(-14, 0), Color.WHITE, 2.0)
-			draw_line(c + Vector2(14, 0), c + Vector2(22, 0), Color.WHITE, 2.0)
+			KeyCap.draw_key(self, to_local(dog.global_position + Vector2(-16 if dog.sprite.flip_h else 20, -46)), "CARICIA", 19.0)
 		# Huesitos flotando
 		for bone in get_tree().get_nodes_in_group("bones"):
 			if bone.state == 1 and not is_teaching(bone):

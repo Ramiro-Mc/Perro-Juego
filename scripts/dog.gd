@@ -525,7 +525,12 @@ func _draw() -> void:
 		draw_circle(sweat + Vector2(0, fmod(_anim_time * 20.0, 8.0)), 2.0, Color(0.6, 0.85, 1.0))
 		draw_circle(sweat + Vector2(-8, -4 + fmod(_anim_time * 20.0 + 4.0, 8.0)), 2.0, Color(0.6, 0.85, 1.0))
 	if _hearts > 0.0:
-		draw_heart(self, head + Vector2(-10, -10 - (1.2 - _hearts) * 20.0))
+		# tres corazones que suben, uno atrás del otro
+		for i in 3:
+			var t := clampf(((1.2 - _hearts) - i * 0.15) / 0.9, 0.0, 1.0)
+			if t > 0.0 and t < 1.0:
+				var grow := minf(1.0, t * 6.0) * minf(1.0, (1.0 - t) * 4.0)
+				draw_heart(self, head + Vector2([-10, 4, -22][i] + sin(t * 5.0) * 3.0, -8 - t * 30.0), grow)
 	match state:
 		State.SLEEPING, State.ASLEEP_AT_GOAL, State.GOING_TO_SLEEP:
 			# "zzz" que suben
@@ -550,8 +555,8 @@ func _draw() -> void:
 
 
 ## También lo usa el perrito del menú (menu_dog.gd).
-static func draw_heart(canvas: CanvasItem, center: Vector2) -> void:
-	var c := Color(1.0, 0.35, 0.5)
-	canvas.draw_circle(center + Vector2(-3, 0), 3.5, c)
-	canvas.draw_circle(center + Vector2(3, 0), 3.5, c)
-	canvas.draw_colored_polygon(PackedVector2Array([center + Vector2(-6.5, 1), center + Vector2(6.5, 1), center + Vector2(0, 8)]), c)
+const HEART := preload("res://art/ui/corazon.png")
+
+static func draw_heart(canvas: CanvasItem, center: Vector2, grow := 1.0) -> void:
+	var heart_size := Vector2.ONE * 16.0 * grow
+	canvas.draw_texture_rect(HEART, Rect2(center - heart_size / 2.0, heart_size), false)

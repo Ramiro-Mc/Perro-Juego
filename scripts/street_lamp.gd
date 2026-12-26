@@ -2,14 +2,14 @@ extends Node2D
 ## Farol de la calle (nivel de noche). Un clic lo prende, a los pocos segundos se apaga solo y se recarga:
 ## se puede prender todas las veces que haga falta, también después de que el perrito pasó.
 ## La lucecita del foco (se ve en la oscuridad) avisa: verde = listo para prender, roja con anillo = recargando.
-## Si el perrito pasa por debajo y está apagado, se asusta (una sola vez por farol).
+## Sirve solo para ver mejor: al perrito no le pasa nada si está apagado.
 ##
 ## ARTE: farol_poste.png y farol_vidrio.png (el vidrio está en blanco: acá se tiñe apagado o prendido).
 
 ## Segundos que queda prendido.
 @export var on_time := 6.0
 ## Segundos que tarda en recargarse después de apagarse.
-@export var recharge_time := 2.5
+@export var recharge_time := 1.8
 ## Medio ancho de la luz en el piso, en unidades del nivel.
 @export var light_radius := 120.0
 ## Altura del foco: bien por encima del perrito, para que alumbre un buen pedazo de vereda.
@@ -86,8 +86,6 @@ func _physics_process(delta: float) -> void:
 	var dog := get_tree().get_first_node_in_group("dog")
 	if dog and not _passed and dog.is_walking() and dog.global_position.x >= global_position.x:
 		_passed = true
-		if not is_on():
-			dog.scare()
 	queue_redraw()
 	_ready_light.queue_redraw()
 

@@ -21,13 +21,7 @@ func _ready() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	var panel := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.1, 0.12, 0.18, 1.0)
-	style.border_color = Color(0.55, 0.85, 1.0)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(8)
-	style.set_content_margin_all(16)
-	panel.add_theme_stylebox_override("panel", style)
+	panel.add_theme_stylebox_override("panel", SignButton.paper_style(Tipo.PAPER, 16, 2))
 	panel.custom_minimum_size = Vector2(260, 0)
 	center.add_child(panel)
 	var box := VBoxContainer.new()
@@ -36,7 +30,8 @@ func _ready() -> void:
 	var title := Label.new()
 	title.text = "Paused"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 24)
+	title.add_theme_font_size_override("font_size", Tipo.H2)
+	Tipo.ink(title)
 	box.add_child(title)
 	_resume_button = _button(box, "Resume", close)
 	_button(box, "Restart level", func(): _leave(); GameManager.restart_level())
@@ -44,6 +39,9 @@ func _ready() -> void:
 	_button(box, "Main menu", func(): _leave(); GameManager.go_to_menu())
 	var volume := VolumeControls.new()
 	volume.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	for child in volume.get_children():
+		if child is Label:
+			Tipo.ink(child)
 	box.add_child(volume)
 	visible = false
 
@@ -78,7 +76,7 @@ func _leave() -> void:
 func _button(parent: Control, text: String, action: Callable) -> Button:
 	var button := Button.new()
 	button.text = text
-	button.add_theme_font_size_override("font_size", 14)
+	button.add_theme_font_size_override("font_size", Tipo.BODY)
 	button.pressed.connect(action)
 	parent.add_child(button)
 	return button

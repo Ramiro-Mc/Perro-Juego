@@ -16,12 +16,16 @@ func _draw():
 
 [sub_resource type="Shader" id="Shader_dark"]
 code = "shader_type canvas_item;
-// Oscuridad con un círculo de luz en el cursor (linterna) y uno chiquito en el perrito.
+// Oscuridad con una linterna en el cursor: un círculo de luz y, alrededor, un aro más tenue.
+// Los valores los manda el nivel (level.gd).
 uniform vec2 light_pos = vec2(320.0, 180.0);
 uniform vec2 dog_pos = vec2(300.0, 300.0);
 uniform vec2 screen_size = vec2(640.0, 360.0);
 uniform float light_radius = 75.0;
+uniform float halo_radius = 110.0;
+uniform float halo_light = 0.35;
 uniform float dog_radius = 38.0;
+uniform float dog_light = 0.0;
 uniform float darkness = 0.93;
 // faroles: x, y del foco (pantalla), medio ancho de la luz en el piso y brillo
 uniform vec4 lamps[8];
@@ -36,8 +40,9 @@ float grain(vec2 v) { return fract(sin(dot(v, vec2(12.9898, 78.233))) * 43758.54
 void fragment() {
 	vec2 p = SCREEN_UV * screen_size;
 	float l1 = smoothstep(light_radius, light_radius * 0.55, distance(p, light_pos));
-	float l2 = smoothstep(dog_radius, dog_radius * 0.4, distance(p, dog_pos)) * 0.6;
-	float light = max(l1, l2);
+	float l2 = smoothstep(dog_radius, dog_radius * 0.4, distance(p, dog_pos)) * dog_light;
+	float halo_ring = smoothstep(halo_radius, halo_radius * 0.75, distance(p, light_pos)) * halo_light;
+	float light = max(max(l1, halo_ring), l2);
 	for (int i = 0; i < lamp_count; i++) {
 		// cono desde el foco hasta el piso, más un halo alrededor del foco
 		vec2 d = p - lamps[i].xy;
@@ -90,7 +95,7 @@ offset_top = 6.0
 offset_right = -8.0
 offset_bottom = 24.0
 grow_horizontal = 0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0.169, 0.09, 0.051, 1)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 12
 text = "Nivel"
@@ -104,9 +109,9 @@ offset_left = 60.0
 offset_top = 40.0
 offset_right = -60.0
 offset_bottom = -40.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0.169, 0.09, 0.051, 1)
 theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 22
 text = "Mensaje"
 horizontal_alignment = 1
 vertical_alignment = 1

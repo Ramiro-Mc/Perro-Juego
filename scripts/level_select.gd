@@ -18,11 +18,11 @@ func _ready() -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 12)
 	center.add_child(column)
-	var title := _label("Choose a level", 28)
+	var title := _label("Choose a level", Tipo.H1)
 	title.add_theme_constant_override("outline_size", 8)
 	column.add_child(title)
-	column.add_child(_label("Difficulty: " + GameManager.DIFFICULTIES[GameManager.difficulty]["name"], 14))
-	column.add_child(_label("Total bones: %d of %d" % [GameManager.total_bones(), GameManager.LEVELS.size() * GameManager.BONES_PER_LEVEL], 12))
+	column.add_child(_label("Difficulty: " + GameManager.DIFFICULTIES[GameManager.difficulty]["name"], Tipo.BODY))
+	column.add_child(_label("Total bones: %d of %d" % [GameManager.total_bones(), GameManager.LEVELS.size() * GameManager.BONES_PER_LEVEL], Tipo.LABEL))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	column.add_child(row)
@@ -34,7 +34,7 @@ func _ready() -> void:
 			first_button = card.get_meta("button")
 	var back := Button.new()
 	back.text = "Back to menu"
-	back.add_theme_font_size_override("font_size", 13)
+	back.add_theme_font_size_override("font_size", Tipo.BODY)
 	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	back.pressed.connect(GameManager.go_to_menu)
 	column.add_child(back)
@@ -45,19 +45,15 @@ func _ready() -> void:
 func _card(i: int) -> PanelContainer:
 	var unlocked := GameManager.is_unlocked(i)
 	var card := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.1, 0.12, 0.18, 0.85) if unlocked else Color(0.1, 0.1, 0.12, 0.6)
-	style.set_corner_radius_all(6)
-	style.set_content_margin_all(10)
-	style.border_color = Color(0.55, 0.85, 1.0) if GameManager.completed.has(i) else Color(1, 1, 1, 0.15)
-	style.set_border_width_all(2)
+	var style := SignButton.paper_style(Tipo.PAPER if unlocked else Tipo.PAPER_OFF, 10, 2)
+	style.border_color = Color("4e9a3a") if GameManager.completed.has(i) else (Tipo.INK if unlocked else Tipo.INK_OFF)
 	card.add_theme_stylebox_override("panel", style)
 	card.custom_minimum_size = Vector2(130, 150)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)
 	card.add_child(box)
-	box.add_child(_label("Level %d" % (i + 1), 11))
-	box.add_child(_label(GameManager.LEVEL_NAMES[i], 16))
+	box.add_child(_ink("Level %d" % (i + 1), Tipo.MICRO, unlocked))
+	box.add_child(_ink(GameManager.LEVEL_NAMES[i], Tipo.H3, unlocked))
 	var bones := BoneRow.new(GameManager.bones_of(i))
 	bones.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(bones)
@@ -67,19 +63,17 @@ func _card(i: int) -> PanelContainer:
 		info = "Locked\nFinish level %d" % i
 	elif record.has("time"):
 		info = "Best time: %s\nFewest returns: %d" % [format_time(record["time"]), record["returns"]]
-	box.add_child(_label(info, 10))
+	box.add_child(_ink(info, Tipo.MICRO, unlocked))
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(spacer)
 	var button := Button.new()
 	button.text = "Play" if unlocked else "Locked"
 	button.disabled = not unlocked
-	button.add_theme_font_size_override("font_size", 14)
+	button.add_theme_font_size_override("font_size", Tipo.BODY)
 	button.pressed.connect(GameManager.play_from_select.bind(i))
 	box.add_child(button)
 	card.set_meta("button", button)
-	if not unlocked:
-		card.modulate = Color(1, 1, 1, 0.6)
 	return card
 
 
@@ -88,8 +82,15 @@ func _label(text: String, size: int) -> Label:
 	label.text = text
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", size)
-	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_color_override("font_outline_color", Tipo.OUTLINE)
 	label.add_theme_constant_override("outline_size", 4)
+	return label
+
+
+## Texto de adentro de una tarjeta: tinta sobre papel.
+func _ink(text: String, size: int, unlocked: bool) -> Label:
+	var label := _label(text, size)
+	Tipo.ink(label, Tipo.INK if unlocked else Tipo.INK_OFF)
 	return label
 
 

@@ -182,7 +182,7 @@ func _draw() -> void:
 	draw_circle(lamp + Vector2(0, 8), 6.0, Color(1, 1, 0.8) if not alarmed else Color(1, 0.3, 0.2))
 	draw_texture_rect(ART_HEAD, ART_RECT, false)
 	if _flash > 0.0 and int(_flash * 10) % 2 == 0:
-		draw_string(ThemeDB.fallback_font, lamp + Vector2(-8, -14), "!!", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 0.3, 0.2))
+		Tipo.draw_outlined(self, lamp + Vector2(-8, -14), "!!", 18, Color(1, 0.55, 0.45))
 
 
 func _draw_spotted(lamp: Vector2) -> void:
@@ -205,4 +205,4 @@ func _draw_spotted(lamp: Vector2) -> void:
 	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	var pos := lamp + Vector2(-w / 2.0, -26)
 	draw_string_outline(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 6, Color(0, 0, 0, a))
-	draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(1, 0.35, 0.25, a))
+	draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(1, 0.55, 0.45, a))

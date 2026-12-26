@@ -1,5 +1,5 @@
 extends Node2D
-## Huesito: aparece flotando cuando el perrito llega a trigger_x.
+## Huesito: aparece flotando en su posición del editor cuando el perrito está a trigger_lead píxeles.
 ## Hay que agarrarlo con el mouse y arrastrarlo hasta el perrito antes de que desaparezca.
 ## Hay 3 por nivel (index 0, 1 y 2), cada uno más difícil: dura menos y se mueve más.
 
@@ -8,9 +8,12 @@ signal collected
 const ART := preload("res://art/objetos/huesito.png")
 const ART_SCALE := 0.2375
 
-@export var trigger_x := 1000.0
-## Dónde aparece, respecto del perrito.
-@export var spawn_offset := Vector2(150, -80)
+## Cuántos píxeles antes de llegar a este lugar el perrito lo hace aparecer.
+@export var trigger_lead := 150.0
+## x del nivel donde aparece (cuando el perrito llega ahí) y dónde, respecto del perrito.
+## Salen de la posición en el editor.
+var trigger_x := 1000.0
+var spawn_offset := Vector2(150, -80)
 ## Segundos que dura antes de desaparecer.
 @export var life := 3.5
 ## Cuál de los 3 huesitos del nivel es (0, 1 o 2).
@@ -30,6 +33,13 @@ func _ready() -> void:
 	add_to_group("rewindable")
 	z_index = 30
 	visible = false
+
+
+## La llama el nivel al empezar, solo para los que están puestos en el editor. Acá la altura sí importa.
+func place_from_editor(floor_y: float) -> void:
+	trigger_x = position.x - trigger_lead
+	spawn_offset = Vector2(trigger_lead, position.y - floor_y)
+	position = Vector2.ZERO
 
 
 func _physics_process(delta: float) -> void:

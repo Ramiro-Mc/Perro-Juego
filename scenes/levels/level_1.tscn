@@ -25,7 +25,7 @@ unlocks = {
 
 [node name="Background" type="Node2D" parent="." unique_id=246806008]
 script = ExtResource("bg")
-length = 3410.0
+length = 3810.0
 scenery = "parque"
 
 [node name="World" type="Node2D" parent="." unique_id=506574223]
@@ -33,268 +33,229 @@ scenery = "parque"
 [node name="Start" type="Marker2D" parent="World" unique_id=403481642]
 position = Vector2(300, 300)
 
-[node name="Left1" parent="World" unique_id=86267498 instance=ExtResource("runner")]
-position = Vector2(-500, 300)
+[node name="Bici_izq_637" parent="World" unique_id=86267498 instance=ExtResource("runner")]
+position = Vector2(637, 330)
 speed = 120.0
 spawn_distance = 400.0
-trigger_x = 397.0
+trigger_lead = 240.0
 
-[node name="Play1" parent="World" unique_id=919758456 instance=ExtResource("play")]
+[node name="Hamaca_1350" parent="World" unique_id=919758456 instance=ExtResource("play")]
 position = Vector2(1350, 300)
 period = 4.6
-trigger_x = 930.0
 
-[node name="Right1" parent="World" unique_id=659113587 instance=ExtResource("runner")]
-position = Vector2(-500, 300)
+[node name="Skate_der_837" parent="World" unique_id=659113587 instance=ExtResource("runner")]
+position = Vector2(837, 360)
 from_right = true
 speed = 110.0
 kind = "skate"
 color = Color(0.9, 0.5, 0.2, 1)
-trigger_x = 715.0
+trigger_lead = 122.0
 
-[node name="Left1b" parent="World" unique_id=352355918 instance=ExtResource("runner")]
-position = Vector2(-500, 300)
+[node name="Bici_izq_930" parent="World" unique_id=352355918 instance=ExtResource("runner")]
+position = Vector2(930, 330)
 speed = 120.0
 spawn_distance = 400.0
-trigger_x = 690.0
+trigger_lead = 240.0
 
-[node name="Back1" parent="World" unique_id=1052736378 instance=ExtResource("backcar")]
+[node name="Pelota_1050" parent="World" unique_id=1052736378 instance=ExtResource("backcar")]
 position = Vector2(1050, 300)
 color = Color(0.95, 0.35, 0.35, 1)
 kind = "pelota"
-trigger_x = 915.0
+trigger_lead = 135.0
 
-[node name="Play2" parent="World" unique_id=1173094665 instance=ExtResource("play")]
+[node name="Subeybaja_1790" parent="World" unique_id=1173094665 instance=ExtResource("play")]
 position = Vector2(1790, 300)
 kind = "subeybaja"
 period = 2.4
-trigger_x = 1370.0
 
-[node name="Play2b" parent="World" unique_id=397753435 instance=ExtResource("play")]
+[node name="Subeybaja_1870" parent="World" unique_id=397753435 instance=ExtResource("play")]
 position = Vector2(1870, 300)
 kind = "subeybaja"
 period = 2.4
 phase = 0.5
-trigger_x = 1450.0
 
-[node name="Fall1" parent="World" unique_id=1550192136 instance=ExtResource("faller")]
-position = Vector2(-500, 300)
-trigger_x = 1568.5
+[node name="Piña_1686" parent="World" unique_id=1550192136 instance=ExtResource("faller")]
+position = Vector2(1686, 150)
+trigger_lead = 117.5
 
-[node name="Play3" parent="World" unique_id=1054436052 instance=ExtResource("play")]
+[node name="Calesita_2170" parent="World" unique_id=1054436052 instance=ExtResource("play")]
 position = Vector2(2170, 300)
 kind = "calesita"
 period = 3.6
-trigger_x = 1750.0
 
-[node name="Left2" parent="World" unique_id=750836161 instance=ExtResource("runner")]
-position = Vector2(-500, 300)
+[node name="Bici_izq_3150" parent="World" unique_id=750836161 instance=ExtResource("runner")]
+position = Vector2(2885, 330)
 speed = 120.0
 spawn_distance = 400.0
-trigger_x = 2510.0
+trigger_lead = 240.0
 
-[node name="Play4" parent="World" unique_id=1557177265 instance=ExtResource("play")]
-position = Vector2(2560, 300)
+[node name="Hamaca_2873" parent="World" unique_id=1557177265 instance=ExtResource("play")]
+position = Vector2(2873, 300)
 period = 4.2
 phase = 0.4
-trigger_x = 2140.0
+trigger_lead = 633.0
 
-[node name="Heavy1" parent="World" unique_id=1599932492 instance=ExtResource("runner")]
-position = Vector2(-500, 300)
+[node name="Carrito_der_3070" parent="World" unique_id=1599932492 instance=ExtResource("runner")]
+position = Vector2(3070, 360)
 from_right = true
 speed = 100.0
 kind = "carrito"
 color = Color(0.6, 0.6, 0.65, 1)
-trigger_x = 2540.0
+trigger_lead = 130.0
 
-[node name="Right2" parent="World" unique_id=883288748 instance=ExtResource("runner")]
-position = Vector2(-500, 300)
-from_right = true
-speed = 120.0
-trigger_x = 2710.0
-
-[node name="Heavy2" parent="World" unique_id=608045979 instance=ExtResource("runner")]
-position = Vector2(-500, 300)
-speed = 100.0
-kind = "carrito"
-color = Color(0.6, 0.6, 0.65, 1)
-spawn_distance = 400.0
-trigger_x = 2673.0
-
-[node name="Back2" parent="World" unique_id=234783818 instance=ExtResource("backcar")]
-position = Vector2(2930, 300)
+[node name="Pelota_3243" parent="World" unique_id=234783818 instance=ExtResource("backcar")]
+position = Vector2(3243, 300)
 color = Color(0.95, 0.35, 0.35, 1)
 kind = "pelota"
-trigger_x = 2790.0
+trigger_lead = 53.0
 
-[node name="Play5" parent="World" unique_id=1188844767 instance=ExtResource("play")]
-position = Vector2(3060, 300)
+[node name="Subeybaja_3419" parent="World" unique_id=1188844767 instance=ExtResource("play")]
+position = Vector2(3419, 300)
 kind = "subeybaja"
 period = 1.1
 phase = 0.3
-trigger_x = 2640.0
+trigger_lead = 379.0
 
-[node name="Bone1" parent="World" unique_id=1108834572 instance=ExtResource("bone")]
-trigger_x = 600.0
-spawn_offset = Vector2(230, -150)
+[node name="Huesito_830" parent="World" unique_id=1108834572 instance=ExtResource("bone")]
+position = Vector2(830, 150)
+trigger_lead = 230.0
 
-[node name="Bone2" parent="World" unique_id=1896024060 instance=ExtResource("bone")]
-trigger_x = 1400.0
-spawn_offset = Vector2(220, -150)
+[node name="Huesito_1620" parent="World" unique_id=1896024060 instance=ExtResource("bone")]
+position = Vector2(1620, 150)
+trigger_lead = 220.0
 life = 2.8
 index = 1
 drift = Vector2(-25, 0)
 
-[node name="Bone3" parent="World" unique_id=958809836 instance=ExtResource("bone")]
-trigger_x = 2710.0
-spawn_offset = Vector2(230, -115)
+[node name="Huesito_3340" parent="World" unique_id=958809836 instance=ExtResource("bone")]
+position = Vector2(3340, 185)
+trigger_lead = 230.0
 life = 2.3
 index = 2
 drift = Vector2(-15, -12)
 
-[node name="Check1" parent="World" unique_id=1866606201 instance=ExtResource("check")]
+[node name="Banderita_1170" parent="World" unique_id=1866606201 instance=ExtResource("check")]
 position = Vector2(1170, 300)
 
-[node name="Check2" parent="World" unique_id=1473398456 instance=ExtResource("check")]
+[node name="Banderita_2410" parent="World" unique_id=1473398456 instance=ExtResource("check")]
 position = Vector2(2410, 300)
 
-[node name="Pigeons1" parent="World" unique_id=124784653 instance=ExtResource("pigeons")]
+[node name="Palomas_1110" parent="World" unique_id=124784653 instance=ExtResource("pigeons")]
 position = Vector2(1110, 300)
 
-[node name="Pigeons2" parent="World" unique_id=840090050 instance=ExtResource("pigeons")]
-position = Vector2(2053, 300)
+[node name="Palomas_2350" parent="World" unique_id=881585310 instance=ExtResource("pigeons")]
+position = Vector2(2299, 300)
 
-[node name="Pigeons3" parent="World" unique_id=881585310 instance=ExtResource("pigeons")]
-position = Vector2(2350, 300)
+[node name="Palomas_3380" parent="World" unique_id=1478626027 instance=ExtResource("pigeons")]
+position = Vector2(3339, 300)
 
-[node name="Pigeons4" parent="World" unique_id=1478626027 instance=ExtResource("pigeons")]
-position = Vector2(2980, 300)
-
-[node name="Bici_izq_1274" parent="World" unique_id=1813420619 instance=ExtResource("runner")]
-position = Vector2(-500, 300)
+[node name="Bici_izq_1514" parent="World" unique_id=1813420619 instance=ExtResource("runner")]
+position = Vector2(1514, 330)
 speed = 120.0
 color = Color(0.25, 0.5, 0.85, 1)
 spawn_distance = 400.0
-trigger_x = 1274.4
+trigger_lead = 239.6
 
-[node name="Skate_der_1605" parent="World" unique_id=1177657697 instance=ExtResource("runner")]
-position = Vector2(-500, 300)
+[node name="Skate_der_1727" parent="World" unique_id=1177657697 instance=ExtResource("runner")]
+position = Vector2(1727, 360)
 from_right = true
 speed = 110.0
 kind = "skate"
 color = Color(0.9, 0.5, 0.2, 1)
-trigger_x = 1605.0
+trigger_lead = 122.0
 
 [node name="Pelota_1987" parent="World" unique_id=111537949 instance=ExtResource("backcar")]
 position = Vector2(1987, 300)
 color = Color(0.95, 0.35, 0.35, 1)
 kind = "pelota"
-trigger_x = 1850.2
+trigger_lead = 136.8
 
-[node name="Bici_der_1452" parent="World" unique_id=1494531154 instance=ExtResource("runner")]
-position = Vector2(-500, 300)
+[node name="Bici_der_1567" parent="World" unique_id=1494531154 instance=ExtResource("runner")]
+position = Vector2(1567, 360)
 from_right = true
 speed = 120.0
 color = Color(0.25, 0.5, 0.85, 1)
-trigger_x = 1452.0
+trigger_lead = 115.0
 
-[node name="Skate_izq_1850" parent="World" unique_id=522975226 instance=ExtResource("runner")]
-position = Vector2(-500, 300)
+[node name="Skate_izq_2127" parent="World" unique_id=522975226 instance=ExtResource("runner")]
+position = Vector2(2127, 330)
 speed = 110.0
 kind = "skate"
 color = Color(0.9, 0.5, 0.2, 1)
 spawn_distance = 400.0
-trigger_x = 1849.7
+trigger_lead = 277.3
 
 [node name="Hamaca_1590" parent="World" unique_id=775449775 instance=ExtResource("play")]
 position = Vector2(1590, 300)
 period = 4.4
 phase = 0.2
-trigger_x = 1170.0
 
-[node name="Bici_der_2147" parent="World" unique_id=1526572411 instance=ExtResource("runner")]
-position = Vector2(-500, 300)
+[node name="Bici_der_2262" parent="World" unique_id=1526572411 instance=ExtResource("runner")]
+position = Vector2(2262, 360)
 from_right = true
 speed = 120.0
 color = Color(0.25, 0.5, 0.85, 1)
-trigger_x = 2147.0
+trigger_lead = 115.0
 
-[node name="Skate_der_1765" parent="World" unique_id=687031588 instance=ExtResource("runner")]
-position = Vector2(-500, 300)
+[node name="Skate_der_1887" parent="World" unique_id=687031588 instance=ExtResource("runner")]
+position = Vector2(1887, 360)
 from_right = true
 speed = 110.0
 kind = "skate"
 color = Color(0.9, 0.5, 0.2, 1)
-trigger_x = 1765.0
+trigger_lead = 122.0
 
-[node name="Skate_izq_1640" parent="World" unique_id=501267963 instance=ExtResource("runner")]
-position = Vector2(-500, 300)
+[node name="Skate_izq_1917" parent="World" unique_id=501267963 instance=ExtResource("runner")]
+position = Vector2(1917, 330)
 speed = 110.0
 kind = "skate"
 color = Color(0.9, 0.5, 0.2, 1)
 spawn_distance = 400.0
-trigger_x = 1639.7
+trigger_lead = 277.3
 
-[node name="Piña_2012" parent="World" unique_id=2030281753 instance=ExtResource("faller")]
-position = Vector2(-500, 300)
-trigger_x = 2012.5
+[node name="Piña_2130" parent="World" unique_id=2030281753 instance=ExtResource("faller")]
+position = Vector2(2130, 150)
+trigger_lead = 117.5
 
-[node name="Skate_der_2845" parent="World" unique_id=938980734 instance=ExtResource("runner")]
-position = Vector2(-500, 300)
+[node name="Skate_der_3367" parent="World" unique_id=938980734 instance=ExtResource("runner")]
+position = Vector2(3367, 360)
 from_right = true
 speed = 110.0
 kind = "skate"
 color = Color(0.9, 0.5, 0.2, 1)
-trigger_x = 2845.0
+trigger_lead = 122.0
 
-[node name="Piña_2952" parent="World" unique_id=409999299 instance=ExtResource("faller")]
-position = Vector2(-500, 300)
-trigger_x = 2952.5
+[node name="Piña_3368" parent="World" unique_id=409999299 instance=ExtResource("faller")]
+position = Vector2(3368, 150)
+trigger_lead = 117.29
 
-[node name="Hamaca_2810" parent="World" unique_id=629491003 instance=ExtResource("play")]
-position = Vector2(2810, 300)
+[node name="Hamaca_3123" parent="World" unique_id=629491003 instance=ExtResource("play")]
+position = Vector2(3123, 300)
 period = 4.4
 phase = 0.6
-trigger_x = 2390.0
+trigger_lead = 833.0
 
-[node name="Bici_der_2962" parent="World" unique_id=329948801 instance=ExtResource("runner")]
-position = Vector2(-500, 300)
-from_right = true
-speed = 120.0
-color = Color(0.25, 0.5, 0.85, 1)
-trigger_x = 2962.0
+[node name="Piña_3110" parent="World" unique_id=358570822 instance=ExtResource("faller")]
+position = Vector2(3110, 150)
+trigger_lead = 117.5
 
-[node name="Piña_2702" parent="World" unique_id=1711902973 instance=ExtResource("faller")]
-position = Vector2(-500, 300)
-trigger_x = 2702.5
-
-[node name="Piña_2882" parent="World" unique_id=1236236757 instance=ExtResource("faller")]
-position = Vector2(-500, 300)
-trigger_x = 2882.5
-
-[node name="Piña_2592" parent="World" unique_id=358570822 instance=ExtResource("faller")]
-position = Vector2(-500, 300)
-trigger_x = 2592.5
-
-[node name="Piña_2782" parent="World" unique_id=69273938 instance=ExtResource("faller")]
-position = Vector2(-500, 300)
-trigger_x = 2782.5
-
-[node name="Pelota_2720" parent="World" unique_id=79064880 instance=ExtResource("backcar")]
-position = Vector2(2720, 300)
-color = Color(0.95, 0.35, 0.35, 1)
-kind = "pelota"
-trigger_x = 2583.2
-
-[node name="Bici_izq_2804" parent="World" unique_id=754157517 instance=ExtResource("runner")]
-position = Vector2(-500, 300)
+[node name="Bici_izq_3444" parent="World" unique_id=754157517 instance=ExtResource("runner")]
+position = Vector2(3444, 330)
 speed = 120.0
 color = Color(0.25, 0.5, 0.85, 1)
 spawn_distance = 400.0
-trigger_x = 2804.4
+trigger_lead = 239.6
+
+[node name="Carrito_der_2620" parent="World" unique_id=1470258369 instance=ExtResource("runner")]
+position = Vector2(2620, 360)
+from_right = true
+speed = 100.0
+kind = "carrito"
+color = Color(0.6, 0.6, 0.65, 1)
+trigger_lead = 130.0
 
 [node name="Goal" parent="World" unique_id=561930792 instance=ExtResource("goal")]
-position = Vector2(3210, 300)
+position = Vector2(3665, 300)
 end_text = "He curled up under the bench."
 
 [node name="Dog" parent="World" unique_id=573218511 instance=ExtResource("dog")]

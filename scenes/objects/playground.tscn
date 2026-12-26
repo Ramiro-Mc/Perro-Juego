@@ -4,3 +4,4 @@
 
 [node name="Playground" type="Area2D"]
 script = ExtResource("1_s")
+trigger_lead = 420.0

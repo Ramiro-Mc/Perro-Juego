@@ -1,5 +1,12 @@
 extends Control
-## Muestra un grupo de slides de historia (ver story.gd). Clic o cualquier tecla: siguiente. Esc: saltear.
+## Muestra un grupo de slides de historia (ver story.gd). El texto se escribe de a poco, como en una visual novel.
+## Clic o cualquier tecla: si se está escribiendo, lo muestra completo; si ya terminó, pasa a la siguiente. Esc: saltear.
+
+const LETTERS_PER_SECOND := 40.0  # más alto = se escribe más rápido
+const PAUSE_SENTENCE := 0.3  # segundos de pausa después de . ! ?
+const PAUSE_COMMA := 0.12
+const START_DELAY := 0.35  # lo que tarda en aparecer el dibujo
+const NEXT_COLOR := Color(1.0, 0.85, 0.45)
 
 @onready var picture: TextureRect = $Picture
 @onready var placeholder: Label = $Placeholder
@@ -10,6 +17,11 @@ var _slides: Array = []
 var _index := 0
 var _group := ""
 var _busy := false
+var _writing := false
+var _wait := 0.0  # segundos que faltan para la próxima letra
+var _time := 0.0
+var _next: Control  # indicador de "seguir": aparece cuando el texto terminó
+var _arrow: Polygon2D
 
 
 func _ready() -> void:
@@ -19,7 +31,63 @@ func _ready() -> void:
 	if _slides.is_empty():
 		GameManager.next_step.call_deferred()
 		return
+	# las letras se ocultan sin cambiar los renglones: el texto no se mueve mientras se escribe
+	text_label.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
+	_build_next()
 	_show(0)
+
+
+## Cartelito "Click or press any key" con un triángulo que sube y baja, abajo en el centro.
+func _build_next() -> void:
+	_next = Control.new()
+	_next.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_next.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_next)
+	var label := Label.new()
+	label.text = "Click or press any key"
+	label.add_theme_font_size_override("font_size", Tipo.LABEL)
+	label.add_theme_color_override("font_color", NEXT_COLOR)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_next.add_child(label)
+	label.size = label.get_minimum_size()
+	label.position = Vector2(-label.size.x / 2.0 - 8.0, -12.0 - label.size.y / 2.0)
+	_arrow = Polygon2D.new()
+	_arrow.polygon = PackedVector2Array([Vector2(-5, -3), Vector2(5, -3), Vector2(0, 4)])
+	_arrow.color = NEXT_COLOR
+	_arrow.position = Vector2(label.position.x + label.size.x + 11.0, -12.0)
+	_next.add_child(_arrow)
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	if _arrow:
+		_arrow.position.y = -12.0 + sin(_time * 6.0) * 2.0
+	if not _writing:
+		return
+	_wait -= delta
+	while _wait <= 0.0 and _writing:
+		var shown := text_label.visible_characters
+		if shown >= text_label.text.length():
+			_finish_writing()
+			return
+		text_label.visible_characters = shown + 1
+		_wait += 1.0 / LETTERS_PER_SECOND + _pause_after(shown)
+
+
+## Pausa después de una letra: solo si ahí termina la frase o la coma (no en el medio de "...").
+func _pause_after(i: int) -> float:
+	var text := text_label.text
+	if i + 1 >= text.length() or text[i + 1] != " ":
+		return 0.0
+	if text[i] in [".", "!", "?"]:
+		return PAUSE_SENTENCE
+	return PAUSE_COMMA if text[i] == "," else 0.0
+
+
+func _finish_writing() -> void:
+	_writing = false
+	text_label.visible_characters = -1
+	_next.visible = true
 
 
 func _show(index: int) -> void:
@@ -37,7 +105,11 @@ func _show(index: int) -> void:
 		placeholder.visible = true
 		placeholder.text = "[ Illustration %s_%d.png ]\n%s" % [_group, index + 1, slide["art"]]
 	text_label.text = slide["text"]
-	hint.text = "Click or press any key to continue  ·  Esc to skip  (%d/%d)" % [index + 1, _slides.size()]
+	text_label.visible_characters = 0
+	_writing = true
+	_wait = START_DELAY
+	_next.visible = false
+	hint.text = "Esc to skip  (%d/%d)" % [index + 1, _slides.size()]
 	modulate.a = 0.0
 	var tween := create_tween()
 	tween.tween_property(self, "modulate:a", 1.0, 0.35)
@@ -51,6 +123,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("back_to_menu"):
 		_finish()
+	elif _writing:
+		_finish_writing()
 	elif _index + 1 < _slides.size():
 		_show(_index + 1)
 	else:

@@ -26,20 +26,14 @@ func setup(level_name: String, end_text: String, bones_now: Array, bones_before:
 	tween.tween_property(center, "offset_left", 0.0, 0.4)
 	tween.tween_property(center, "offset_right", 0.0, 0.4)
 	var panel := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.1, 0.12, 0.18, 1.0)
-	style.border_color = Color(0.55, 0.85, 1.0)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(8)
-	style.set_content_margin_all(16)
-	panel.add_theme_stylebox_override("panel", style)
+	panel.add_theme_stylebox_override("panel", SignButton.paper_style(Tipo.PAPER, 16, 2))
 	panel.custom_minimum_size = Vector2(300, 0)
 	center.add_child(panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
 	panel.add_child(box)
-	box.add_child(_label("%s: done!" % level_name, 22))
-	box.add_child(_label(end_text, 12))
+	box.add_child(_label("%s: done!" % level_name, Tipo.H2))
+	box.add_child(_label(end_text, Tipo.LABEL))
 	# huesitos: los de antes, y los recién ganados titilando
 	var shown := []
 	var fresh := []
@@ -50,7 +44,7 @@ func setup(level_name: String, end_text: String, bones_now: Array, bones_before:
 	row.fresh = fresh
 	row.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(row)
-	box.add_child(_label("Bones in this level: %d of 3%s" % [shown.count(true), "  (new!)" if fresh.has(true) else ""], 11))
+	box.add_child(_label("Bones in this level: %d of 3%s" % [shown.count(true), "  (new!)" if fresh.has(true) else ""], Tipo.LABEL))
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 18)
@@ -60,8 +54,8 @@ func setup(level_name: String, end_text: String, bones_now: Array, bones_before:
 	_stat(grid, "Returns to flags", str(returns) + ("  record!" if improved.get("returns", false) else ""))
 	_stat(grid, "Close calls", str(saves))
 	for i in improved.get("difficulties", []):
-		var news := _label("%s difficulty unlocked!" % GameManager.DIFFICULTIES[i]["name"], 14)
-		news.add_theme_color_override("font_color", Color(1, 0.85, 0.35))
+		var news := _label("%s difficulty unlocked!" % GameManager.DIFFICULTIES[i]["name"], Tipo.BODY)
+		news.add_theme_color_override("font_color", Tipo.ACCENT)
 		box.add_child(news)
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 8)
@@ -74,21 +68,21 @@ func setup(level_name: String, end_text: String, bones_now: Array, bones_before:
 
 
 func _stat(grid: GridContainer, name: String, value: String) -> void:
-	var a := _label(name, 12)
+	var a := _label(name, Tipo.LABEL)
 	a.autowrap_mode = TextServer.AUTOWRAP_OFF
 	a.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	grid.add_child(a)
-	var b := _label(value, 12)
+	var b := _label(value, Tipo.LABEL)
 	b.autowrap_mode = TextServer.AUTOWRAP_OFF
 	b.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	b.add_theme_color_override("font_color", Color(1, 0.9, 0.5))
+	b.add_theme_color_override("font_color", Tipo.ACCENT)
 	grid.add_child(b)
 
 
 func _button(parent: Control, text: String, action: Callable) -> Button:
 	var button := Button.new()
 	button.text = text
-	button.add_theme_font_size_override("font_size", 14)
+	button.add_theme_font_size_override("font_size", Tipo.BODY)
 	button.custom_minimum_size = Vector2(80, 0)
 	button.pressed.connect(func(): get_tree().paused = false; action.call())
 	parent.add_child(button)
@@ -101,8 +95,7 @@ func _label(text: String, size: int) -> Label:
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.add_theme_font_size_override("font_size", size)
-	label.add_theme_color_override("font_outline_color", Color.BLACK)
-	label.add_theme_constant_override("outline_size", 4)
+	Tipo.ink(label)
 	return label
 
 

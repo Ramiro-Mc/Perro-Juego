@@ -1,9 +1,11 @@
-[gd_scene load_steps=37 format=3]
+[gd_scene load_steps=39 format=3]
 
 [ext_resource type="Script" path="res://scripts/menu.gd" id="menu"]
 [ext_resource type="Texture2D" path="res://art/perro_dormido_01.png" id="perro_dormido"]
 [ext_resource type="Script" path="res://scripts/sketch_frames.gd" id="sketch"]
 [ext_resource type="Script" path="res://scripts/sign_button.gd" id="sign"]
+[ext_resource type="Script" path="res://scripts/credits.gd" id="credits"]
+[ext_resource type="Script" path="res://scripts/credit_row.gd" id="credit_row"]
 [ext_resource type="Texture2D" path="res://art/ui/titulo/titulo_0.png" id="t0"]
 [ext_resource type="Texture2D" path="res://art/ui/titulo/titulo_1.png" id="t1"]
 [ext_resource type="Texture2D" path="res://art/ui/titulo/titulo_2.png" id="t2"]
@@ -356,12 +358,13 @@ offset_top = 0.0
 offset_right = 1920.0
 offset_bottom = 1080.0
 color = Color(0.08, 0.06, 0.1, 0.7)
+script = ExtResource("credits")
 
 [node name="Madera1" type="NinePatchRect" parent="Diorama/CreditosPanel"]
 offset_left = 580.0
-offset_top = 300.0
+offset_top = 110.0
 offset_right = 1340.0
-offset_bottom = 454.0
+offset_bottom = 264.0
 rotation = 0.0
 pivot_offset = Vector2(380.0, 77.0)
 mouse_filter = 2
@@ -380,71 +383,122 @@ text = "Made for the BOB Game Jam 2026"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Madera2" type="NinePatchRect" parent="Diorama/CreditosPanel"]
-offset_left = 530.0
-offset_top = 466.0
-offset_right = 1390.0
-offset_bottom = 567.0
-rotation = 0.012
-pivot_offset = Vector2(430.0, 50.5)
-mouse_filter = 2
+[node name="SantiagoPereira" type="NinePatchRect" parent="Diorama/CreditosPanel"]
+offset_left = 580.0
+offset_top = 290.0
+offset_right = 1340.0
+offset_bottom = 391.0
+rotation = 0.008
+pivot_offset = Vector2(380, 50.5)
 texture = ExtResource("madera_controles")
 patch_margin_left = 24
 patch_margin_right = 24
+script = ExtResource("credit_row")
+links = PackedStringArray("https://www.youtube.com/@blorra")
 
-[node name="Texto" type="Label" parent="Diorama/CreditosPanel/Madera2"]
+[node name="Texto" type="Label" parent="Diorama/CreditosPanel/SantiagoPereira"]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
+anchors_preset = 9
 anchor_bottom = 1.0
+offset_left = 56.0
+offset_right = 700.0
 theme_override_colors/font_color = Color(0.353, 0.208, 0.133, 1)
 theme_override_font_sizes/font_size = 36
-text = "Art: Santiago Pereira, Camila Mariscal"
-horizontal_alignment = 1
+text = "Santiago Pereira: Art"
 vertical_alignment = 1
 
-[node name="Madera3" type="NinePatchRect" parent="Diorama/CreditosPanel"]
-offset_left = 550.0
-offset_top = 579.0
-offset_right = 1370.0
-offset_bottom = 673.0
-rotation = -0.01
-pivot_offset = Vector2(410.0, 47.0)
-mouse_filter = 2
+[node name="CamilaMariscal" type="NinePatchRect" parent="Diorama/CreditosPanel"]
+offset_left = 580.0
+offset_top = 404.0
+offset_right = 1340.0
+offset_bottom = 505.0
+rotation = -0.007
+pivot_offset = Vector2(380, 50.5)
 texture = ExtResource("madera_niveles")
 patch_margin_left = 40
 patch_margin_right = 40
+script = ExtResource("credit_row")
+links = PackedStringArray()
 
-[node name="Texto" type="Label" parent="Diorama/CreditosPanel/Madera3"]
+[node name="Texto" type="Label" parent="Diorama/CreditosPanel/CamilaMariscal"]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
+anchors_preset = 9
 anchor_bottom = 1.0
+offset_left = 56.0
+offset_right = 700.0
 theme_override_colors/font_color = Color(0.353, 0.208, 0.133, 1)
 theme_override_font_sizes/font_size = 36
-text = "Music: Rocco Art, Salvador Vallejos"
-horizontal_alignment = 1
+text = "Camila Mariscal: Art, Code"
 vertical_alignment = 1
 
-[node name="Madera4" type="NinePatchRect" parent="Diorama/CreditosPanel"]
-offset_left = 460.0
-offset_top = 685.0
-offset_right = 1460.0
-offset_bottom = 786.0
-rotation = 0.008
-pivot_offset = Vector2(500.0, 50.5)
-mouse_filter = 2
+[node name="RoccoArteaga" type="NinePatchRect" parent="Diorama/CreditosPanel"]
+offset_left = 580.0
+offset_top = 518.0
+offset_right = 1340.0
+offset_bottom = 619.0
+rotation = -0.005
+pivot_offset = Vector2(380, 50.5)
 texture = ExtResource("madera_controles")
 patch_margin_left = 24
 patch_margin_right = 24
+script = ExtResource("credit_row")
+links = PackedStringArray()
 
-[node name="Texto" type="Label" parent="Diorama/CreditosPanel/Madera4"]
+[node name="Texto" type="Label" parent="Diorama/CreditosPanel/RoccoArteaga"]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
+anchors_preset = 9
 anchor_bottom = 1.0
+offset_left = 56.0
+offset_right = 700.0
 theme_override_colors/font_color = Color(0.353, 0.208, 0.133, 1)
 theme_override_font_sizes/font_size = 36
-text = "Code: Ramiro Martinez Castro, Camila Mariscal"
-horizontal_alignment = 1
+text = "Rocco Arteaga: Music"
+vertical_alignment = 1
+
+[node name="SalvadorVallejos" type="NinePatchRect" parent="Diorama/CreditosPanel"]
+offset_left = 580.0
+offset_top = 632.0
+offset_right = 1340.0
+offset_bottom = 733.0
+rotation = 0.007
+pivot_offset = Vector2(380, 50.5)
+texture = ExtResource("madera_niveles")
+patch_margin_left = 40
+patch_margin_right = 40
+script = ExtResource("credit_row")
+links = PackedStringArray()
+
+[node name="Texto" type="Label" parent="Diorama/CreditosPanel/SalvadorVallejos"]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 56.0
+offset_right = 700.0
+theme_override_colors/font_color = Color(0.353, 0.208, 0.133, 1)
+theme_override_font_sizes/font_size = 36
+text = "Salvador Vallejos: Music"
+vertical_alignment = 1
+
+[node name="RamiroMartinezCastro" type="NinePatchRect" parent="Diorama/CreditosPanel"]
+offset_left = 580.0
+offset_top = 746.0
+offset_right = 1340.0
+offset_bottom = 847.0
+rotation = -0.006
+pivot_offset = Vector2(380, 50.5)
+texture = ExtResource("madera_controles")
+patch_margin_left = 24
+patch_margin_right = 24
+script = ExtResource("credit_row")
+links = PackedStringArray("https://github.com/Ramiro-Mc", "https://ramplays.itch.io/")
+
+[node name="Texto" type="Label" parent="Diorama/CreditosPanel/RamiroMartinezCastro"]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 56.0
+offset_right = 700.0
+theme_override_colors/font_color = Color(0.353, 0.208, 0.133, 1)
+theme_override_font_sizes/font_size = 36
+text = "Ramiro Martinez Castro: Code"
 vertical_alignment = 1

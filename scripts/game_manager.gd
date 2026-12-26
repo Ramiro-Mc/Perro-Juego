@@ -42,18 +42,25 @@ const SEQUENCE := [
 	{"slides": "after_level_3"},
 	{"level": 3},
 	{"slides": "ending"},
-	{"slides": "secret", "only_with_all_bones": true},
 	{"scene": ENDING_SCENE},
+]
+## Qué presenta cada nivel (los nombres son los de TUTORIAL y los "hint_" de god.gd). Si se entra directo a un nivel,
+## lo de los anteriores se da por sabido y solo se enseña lo nuevo. Si algo pasa a presentarse en otro nivel, cambiarlo acá.
+const TEACHES := [
+	["push", "wall", "hold", "catch", "bone", "pigeons", "hint_throw"],
+	["light", "lamp", "bridge", "pet"],
+	["slow", "cover"],
+	["cloud", "umbrella", "hint_van"],
 ]
 ## Huesitos por nivel (3 como máximo cada uno). Se guarda el mejor resultado de cada nivel.
 const BONES_PER_LEVEL := 3
 const AUDIO_FOLDER := "res://audio/"
 ## Volumen de la música según el lugar, en decibeles: los temas vienen grabados a volúmenes distintos
 ## y esto los empareja. Más cerca de 0 = más fuerte.
-const MUSIC_DB := {"menu": -13.5, "historia": -1.0, "parque": -7.0}
+const MUSIC_DB := {"menu": -13.5, "historia": -1.0, "parque": -7.0, "ciudad": -8.0}
 const MUSIC_DB_DEFAULT := -8.0
 ## Temas con introducción: segundo desde el que se repiten. Lo de antes suena una sola vez al empezar.
-const MUSIC_LOOP_FROM := {"menu": 64.0}
+const MUSIC_LOOP_FROM := {"menu": 64.0, "ciudad": 11.66667}
 const MUSIC_FADE_OUT := 0.8  # segundos que tarda en irse el tema anterior
 
 ## Dificultad elegida. Cada una guarda sus propios huesitos, niveles terminados y marcas:
@@ -71,6 +78,10 @@ var deaths := 0
 var learned := {}
 ## Controles practicados en el tutorial desde que se abrió el juego: los niveles no los vuelven a enseñar.
 var practiced := {}
+## Lo que presentan los niveles anteriores que se saltearon: en el nivel actual no se enseña (ver enter_level).
+var assumed := {}
+## Niveles terminados en esta partida: lo que no se llegó a aprender ahí se sigue enseñando en los siguientes.
+var played := {}
 ## El tutorial se ofrece una sola vez, al tocar "Jugar" (se guarda con el progreso).
 var tutorial_offered := false
 ## true si se entró al tutorial desde "Jugar": al salir empieza la partida en vez de volver al menú.
@@ -107,10 +118,46 @@ func _ready() -> void:
 func start_game() -> void:
 	deaths = 0
 	learned = practiced.duplicate()
+	played.clear()
 	intro_seen.clear()
 	powers_shown.clear()
 	_step = -1
 	next_step()
+
+
+## Número de nivel según el archivo de la escena (-1 si no es un nivel). Sirve también al correr la escena sola con F6.
+func level_of_scene(path: String) -> int:
+	for i in LEVELS.size():
+		if LEVELS[i].get_file() == path.get_file():
+			return i
+	return -1
+
+
+## Si se corrió la escena de un nivel sola (F6), acomoda el número de nivel y la dificultad:
+## así el cartel, el progreso y "Siguiente" son los de ese nivel. Entrando desde el juego ya coinciden y no hace nada.
+func _recognize_scene(path: String) -> void:
+	var index := level_of_scene(path)
+	if index < 0 or path == level_path(current_level):
+		return
+	current_level = index
+	for i in DIFFICULTIES.size():
+		if LEVELS[index].replace("levels/", "levels/" + DIFFICULTIES[i]["folder"]) == path:
+			_use_difficulty(i)
+
+
+## La llama el nivel al empezar: lo que presentan los niveles anteriores que no se jugaron se da por sabido.
+func enter_level(path: String) -> void:
+	_recognize_scene(path)
+	assumed.clear()
+	for i in level_of_scene(path):
+		if not played.has(i):
+			for id in TEACHES[i]:
+				assumed[id] = true
+
+
+## true si ya no hace falta enseñarlo: lo usó, o es de un nivel anterior que se salteó.
+func knows(id: String) -> bool:
+	return learned.has(id) or assumed.has(id)
 
 
 ## Pasa a lo siguiente de SEQUENCE (slides, nivel o escena).
@@ -120,9 +167,6 @@ func next_step() -> void:
 		go_to_menu()
 		return
 	var step: Dictionary = SEQUENCE[_step]
-	if step.get("only_with_all_bones", false) and total_bones() < LEVELS.size() * BONES_PER_LEVEL:
-		next_step()
-		return
 	if step.has("slides"):
 		current_slides = step["slides"]
 		get_tree().change_scene_to_file(SLIDES_SCENE)

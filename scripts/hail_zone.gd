@@ -4,8 +4,11 @@ extends Node2D
 ## que marca dónde cae. Todas se ven iguales: darse cuenta de cuál le va a pegar es el juego.
 ## Solución (MOUSE): hacé clic en las piedras que le van a pegar para deshacerlas.
 
-@export var from_x := 500.0
-@export var to_x := 1100.0
+## Largo del tramo con granizo, desde la posición del nodo hacia la derecha.
+@export var width := 600.0
+## Salen de la posición en el editor y de width.
+var from_x := 500.0
+var to_x := 1100.0
 ## Cada cuántos segundos cae una piedra.
 @export var interval := 0.28
 ## Segundos que tarda una piedra en caer (más = más tiempo para reaccionar).
@@ -37,6 +40,13 @@ func _ready() -> void:
 	_umbrella = UMBRELLA.new()
 	_umbrella.zone = self
 	add_child(_umbrella)
+
+
+## La llama el nivel al empezar. La altura en el editor no importa.
+func place_from_editor(floor_y: float) -> void:
+	from_x = position.x
+	to_x = from_x + width
+	position = Vector2(0, floor_y)
 
 
 func is_active() -> bool:

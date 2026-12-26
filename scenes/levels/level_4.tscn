@@ -158,9 +158,6 @@ position = Vector2(1843, 300)
 [node name="Palomas_1830" parent="World" unique_id=533067607 instance=ExtResource("pigeons")]
 position = Vector2(2473, 300)
 
-[node name="Palomas_2720" parent="World" unique_id=2108023467 instance=ExtResource("pigeons")]
-position = Vector2(3363, 300)
-
 [node name="Carrito_der_1800" parent="World" unique_id=1379575177 instance=ExtResource("runner")]
 position = Vector2(2443, 360)
 from_right = true
@@ -275,16 +272,8 @@ kind = "maceta"
 height = 290.0
 trigger_lead = 116.5
 
-[node name="Skate_der_2867" parent="World" unique_id=1403726900 instance=ExtResource("runner")]
-position = Vector2(3510, 360)
-from_right = true
-speed = 110.0
-kind = "skate"
-color = Color(0.9, 0.5, 0.2, 1)
-trigger_lead = 122.0
-
 [node name="Contenedor_2960" parent="World" unique_id=731296240 instance=ExtResource("backcar")]
-position = Vector2(3603, 300)
+position = Vector2(3711, 299)
 color = Color(0.3, 0.55, 0.75, 1)
 trigger_lead = 136.8
 

@@ -16,7 +16,6 @@ func _ready() -> void:
 	dog.size = Vector2(560, 330)
 	board.add_child(dog)
 	var family := Family.new()
-	family.with_house = false
 	family.position = Vector2(1430, 806)
 	family.scale = Vector2.ONE * 3.6
 	board.add_child(family)

@@ -1,6 +1,6 @@
 extends Area2D
-## La meta del nivel: un lugar seguro donde el perrito se duerme (o su familia, en el último nivel).
-## style: "banco" (parque), "caja" (ciudad), "agujero" (perrera), "familia" (casa).
+## La meta del nivel: un lugar seguro donde el perrito se duerme.
+## style: "banco" (parque), "caja" (ciudad), "agujero" (perrera), "familia" (su casa, en el último nivel).
 
 signal reached
 
@@ -8,16 +8,21 @@ const BENCH := preload("res://art/objetos/banco.png")
 const BOX_BACK := preload("res://art/objetos/caja_fondo.png")
 const BOX_FRONT := preload("res://art/objetos/caja_frente.png")
 const HOLE := preload("res://art/objetos/agujero.png")
+const HOUSE := preload("res://art/objetos/casa.png")
 const ART_SCALE := 0.2375
+## La casa va más grande que lo demás, para que la puerta quede proporcional al perrito.
+const HOUSE_SCALE := 0.475
+## El escalón gris de la puerta (en píxeles del juego): medio ancho y alto. Cambia junto con HOUSE_SCALE.
+const STEP_HALF_WIDTH := 48.0
+const STEP_HEIGHT := 11.0
 ## Cuánto sube el perrito al meterse en la caja.
 const BOX_FLOOR := 15.0
 ## Desde qué distancia del borde de la caja el perrito pasa a dibujarse detrás del frente.
 const BOX_ENTER := 40.0
 
 @export var style := "banco"
-@export var member_name := ""
 @export var color := Color("c98a4b")
-## Dónde se duerme el perrito, respecto de la meta (negativo = antes de llegar).
+## Dónde gana el perrito, respecto de la meta (negativo = antes de llegar). Se duerme ahí mismo; en la casa, sigue hasta la puerta.
 @export var sleep_offset := 0.0
 ## Texto al llegar.
 @export var end_text := "Made it!"
@@ -30,8 +35,15 @@ var _front: Node2D = null
 func _ready() -> void:
 	area_entered.connect(_on_area_entered)
 	_go_behind.call_deferred()
+
+
+## Le dice al perrito hasta dónde camina y dónde se acuesta. En la casa sube el escalón y se duerme en la puerta.
+func guide(dog: Node2D) -> void:
+	dog.goal_x = position.x + sleep_offset
 	if style == "familia":
-		add_child(Family.new())
+		dog.bed_x = position.x
+		dog.step_x = position.x - STEP_HALF_WIDTH
+		dog.step_height = STEP_HEIGHT
 
 
 ## La meta se dibuja detrás de todo lo demás del nivel, esté donde esté en la escena: si no, taparía las amenazas
@@ -88,12 +100,12 @@ func _draw() -> void:
 			_draw_art(BOX_BACK, 0.0)
 		"agujero":
 			_draw_art(HOLE, 0.0)
-	if member_name != "":
-		Tipo.draw_outlined(self, Vector2(-40, -78) if style == "familia" else Vector2(-60, -58), member_name, Tipo.MICRO, Color.WHITE, 120, HORIZONTAL_ALIGNMENT_CENTER)
+		"familia":
+			_draw_art(HOUSE, 0.0, self, HOUSE_SCALE)
 
 
 ## Dibuja la imagen centrada en x y apoyada en el piso.
-func _draw_art(art: Texture2D, x: float, canvas: CanvasItem = self) -> void:
-	var size := art.get_size() * ART_SCALE
+func _draw_art(art: Texture2D, x: float, canvas: CanvasItem = self, art_scale := ART_SCALE) -> void:
+	var size := art.get_size() * art_scale
 	canvas.draw_texture_rect(art, Rect2(x - size.x / 2.0, -size.y + 1.0, size.x, size.y), false)
 

@@ -2,23 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bn8mbmdtbmsmv"
-path="res://.godot/imported/ending_3.jpg-7851897a2a80e6e8b01b051c31f953f7.ctex"
+uid="uid://dljwlracliwui"
+path="res://.godot/imported/linea_roja.png-e8c3762f23bce1e6b25ba937e4e536b2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/slides/ending_3.jpg"
-dest_files=["res://.godot/imported/ending_3.jpg-7851897a2a80e6e8b01b051c31f953f7.ctex"]
+source_file="res://art/ui/avisos/linea_roja.png"
+dest_files=["res://.godot/imported/linea_roja.png-e8c3762f23bce1e6b25ba937e4e536b2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
-compress/lossy_quality=0.85
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

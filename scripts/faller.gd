@@ -57,7 +57,7 @@ func _on_activate(dog: Node2D) -> void:
 	_t = 0.0
 	_drop_from = maxf(height, _height_above_screen())
 	_air_offset = Vector2(0, -_drop_from)
-	GameManager.play_sound("falling")
+	_fall_sound = GameManager.play_sound("falling")
 
 
 ## Altura sobre el piso a la que el dibujo queda justo afuera de la pantalla, arriba.
@@ -115,7 +115,7 @@ func _update(delta: float) -> void:
 func _land() -> void:
 	state = State.LANDED
 	_air_offset = Vector2.ZERO
-	GameManager.play_sound("crash")
+	GameManager.play_sound("pot_break" if kind == "maceta" else "crash")
 
 
 ## Para el mouse
@@ -128,12 +128,14 @@ func grab() -> void:
 	_held_time = 0.0
 	var dog := get_dog()
 	_grab_distance = absf(visual_position().x - dog.global_position.x) if dog else 0.0
+	GameManager.fade_sound(_fall_sound)
 	GameManager.play_sound("grab")
 
 
 ## Si lo llevás lejos del perrito, se suelta solo y sale volando: así la mano queda libre enseguida.
 @export var auto_throw_distance := 95.0
 var _held_time := 0.0
+var _fall_sound  # el reproductor del ruido de caída: se corta al agarrarlo
 var _grab_distance := 0.0  # a qué distancia del perrito lo agarraste: si ya estaba lejos, no se suelta enseguida
 
 
@@ -198,7 +200,7 @@ func _hit_threats() -> void:
 			continue
 		if threat.visual_position().distance_to(visual_position()) < 40.0:
 			threat.push()
-			GameManager.play_sound("crash")
+			GameManager.play_sound("object_hit")
 			retire()
 			return
 

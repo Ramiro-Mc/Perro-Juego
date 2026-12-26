@@ -8,6 +8,7 @@ extends NinePatchRect
 
 const FONT_SIZE := 28
 const PADDING := 56.0  # aire a los costados del papel
+const PAPER := Color("f3e3c7")  # el crema del cartel (madera_*.png)
 const DISCORD := "discord:"
 const GAP := 40.0      # entre el nombre y las redes
 
@@ -50,6 +51,9 @@ func _ready() -> void:
 
 func _add_button(text: String, action: Callable) -> Button:
 	var button := SignButton.paper_button(_box, text, action, FONT_SIZE)
+	var style: StyleBoxFlat = button.get_theme_stylebox("normal").duplicate()
+	style.bg_color = PAPER  # del color del cartel: el botón se nota por el borde
+	button.add_theme_stylebox_override("normal", style)
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	buttons.append(button)
 	return button
@@ -110,11 +114,13 @@ func links_width() -> float:
 	return 0.0 if buttons.is_empty() else GAP + _box.get_combined_minimum_size().x
 
 
-## Todas las filas usan el mismo ancho y la misma columna para las redes.
+## Todas las filas usan el mismo ancho, y las redes van centradas en el espacio a la derecha de los nombres.
 func arrange(row_width: float, column: float) -> void:
 	position.x += (size.x - row_width) / 2.0  # crece desde el centro
 	size.x = row_width
 	pivot_offset = size / 2.0
 	_text.position.x = PADDING
 	_box.size = _box.get_combined_minimum_size()
-	_box.position = Vector2(PADDING + column + GAP, (size.y - _box.size.y) / 2.0)
+	var left := PADDING + column + GAP
+	var room := row_width - PADDING - left
+	_box.position = Vector2(left + (room - _box.size.x) / 2.0, (size.y - _box.size.y) / 2.0)

@@ -1,13 +1,16 @@
 class_name PauseMenu
 extends CanvasLayer
-## Pausa (Esc): seguir, reiniciar, elegir nivel, menú y volumen. Esc de nuevo, o un clic afuera del cuadro, sigue jugando.
+## Pausa (Esc o P): seguir, reiniciar, elegir nivel, menú y volumen. La misma tecla de nuevo, o un clic afuera del cuadro, sigue jugando.
 ## La agrega level.gd. Mientras está abierta, el árbol queda en pausa y la mano suelta lo que tenía.
 
 ## Cuánto caen los carteles al abrir (en píxeles de pantalla base).
 const DROP := 40.0
+## Recién abierta no se cierra con Esc: al salir de la pantalla completa, algunos navegadores mandan también la tecla.
+const KEY_DELAY_MSEC := 250
 
 var _resume_button: Button
 var _board: Control
+var _opened_msec := 0
 
 
 func _ready() -> void:
@@ -44,13 +47,13 @@ func open() -> void:
 	if visible:
 		return
 	visible = true
+	_opened_msec = Time.get_ticks_msec()
 	get_tree().paused = true
-	# la mano suelta todo y vuelve la flecha normal para usar el menú
+	# la mano suelta todo y vuelve la mano abierta para usar el menú
 	var god := get_tree().get_first_node_in_group("god")
 	if god:
 		god.release_all()
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	Input.set_custom_mouse_cursor(null)
+	GameManager.show_open_hand()
 	_resume_button.grab_focus.call_deferred()
 	# los carteles caen y rebotan apenas; se pueden usar desde el primer momento
 	var rest := -WoodSign.BOARD.y / WoodSign.BOARD_SCALE / 2.0 + get_viewport().get_visible_rect().size.y / 2.0
@@ -82,4 +85,5 @@ func _button(text: String, action: Callable, rect: Rect2, letter_size: int, tilt
 func _unhandled_input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed("back_to_menu"):
 		get_viewport().set_input_as_handled()
-		close()
+		if Time.get_ticks_msec() - _opened_msec >= KEY_DELAY_MSEC:
+			close()

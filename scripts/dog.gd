@@ -57,6 +57,11 @@ enum State { SLEEPING, WAKING, WALKING, STOPPED, SNIFFING, DEAD, GOING_TO_SLEEP,
 var state := State.SLEEPING
 ## Hasta dónde camina (x de la meta). Lo pone el nivel.
 var goal_x := INF
+## Dónde se acuesta, si no es en goal_x: ya ganó, pero sigue caminando hasta acá. Lo pone la meta (goal.gd).
+var bed_x := -INF
+## Escalón antes de acostarse: dónde empieza y cuánto sube.
+var step_x := INF
+var step_height := 0.0
 ## Para el tutorial: se queda oliendo en esta x hasta que se la cambien (INF = no espera).
 var wait_x := INF
 ## Para el tutorial: nada lo lastima, solo avisa con "bumped".
@@ -104,8 +109,9 @@ func wake_in(seconds: float) -> void:
 
 
 ## Dónde va a estar dentro de estos segundos si nada cambia (cuenta el susto y las paradas a oler).
-## La usan las amenazas del fondo para apuntarle.
-func predict_x(seconds: float) -> float:
+## La usan las amenazas del fondo para apuntarle. Con foresee_sniff cuenta también la próxima parada a oler, aunque
+## todavía no haya avisado: así lo que viene del fondo sale desde el principio hacia el lugar justo.
+func predict_x(seconds: float, foresee_sniff := false) -> float:
 	if is_scared() and state == State.WALKING:
 		var running := minf(seconds, _retreat) - maxf(0.0, _retreat - _run_time())  # sin contar la media vuelta
 		var back := maxf(0.0, running) * _run_speed() if _can_retreat() else 0.0
@@ -117,6 +123,9 @@ func predict_x(seconds: float) -> float:
 		walking = 0.0
 	elif _sniff_warn > 0.0:  # está por frenarse a oler
 		walking = minf(seconds, _sniff_warn) + maxf(0.0, seconds - _sniff_warn - sniff_duration)
+	elif foresee_sniff and sniff_enabled and not _near_rhythm_hazard():
+		var sniff_in := maxf(0.0, _sniff_timer) + sniff_warning
+		walking = minf(seconds, sniff_in) + maxf(0.0, seconds - sniff_in - sniff_duration)
 	return minf(position.x + current_speed() * walking, minf(goal_x, wait_x))
 
 
@@ -131,6 +140,11 @@ func is_walking() -> bool:
 ## true si está parado en wait_x esperando.
 func is_waiting() -> bool:
 	return state == State.WALKING and not is_scared() and position.x >= wait_x
+
+
+## true si ya ganó y todavía está caminando hasta donde se acuesta.
+func is_going_to_bed() -> bool:
+	return state == State.GOING_TO_SLEEP and position.x < bed_x
 
 
 func is_scared() -> bool:
@@ -256,6 +270,50 @@ func die() -> void:
 	died.emit()
 
 
+## Caída en un pozo: cuánto dura (en segundos reales; entra en la cámara lenta de level.gd, así no alarga la espera),
+## cuánto gira, el saltito del principio y de qué tamaño llega al fondo.
+const FALL_TIME := 0.7
+const FALL_SPIN := 2.4
+const FALL_HOP := 14.0
+const FALL_END_SCALE := 0.12
+var _fall := -1.0  # segundos que lleva cayendo (-1 = no se cayó)
+var _fall_to := Vector2.ZERO
+var _fall_from := Vector2.ZERO
+
+
+## Se cae en un pozo: es como die(), pero se lo ve caer. hole: el centro del agujero, en el mundo.
+func fall_into(hole: Vector2) -> void:
+	die()
+	if state != State.DEAD or _fall >= 0.0:
+		return
+	_fall = 0.0
+	_fall_to = to_local(hole)
+	_fall_from = sprite.position
+	sprite.play("walk")  # patalea
+
+
+func _process(_delta: float) -> void:
+	if _fall < 0.0 or state != State.DEAD:
+		return
+	_fall += _delta / Engine.time_scale  # en tiempo real, aunque haya cámara lenta
+	var t := clampf(_fall / FALL_TIME, 0.0, 1.0)
+	sprite.position.x = lerpf(_fall_from.x, _fall_to.x, smoothstep(0.0, 0.6, t))
+	sprite.position.y = lerpf(_fall_from.y, _fall_to.y, t * t) - sin(minf(t * 2.0, 1.0) * PI) * FALL_HOP
+	sprite.rotation = FALL_SPIN * t * t
+	sprite.scale = Vector2.ONE * art_scale * lerpf(1.0, FALL_END_SCALE, smoothstep(0.1, 1.0, t))
+	sprite.modulate.a = 1.0 - smoothstep(0.8, 1.0, t)
+	sprite.speed_scale = 3.0 / Engine.time_scale
+
+
+## Deja el dibujo como antes de caerse.
+func _end_fall() -> void:
+	_fall = -1.0
+	sprite.position = Vector2(0.0, _sprite_base_y)
+	sprite.rotation = 0.0
+	sprite.scale = Vector2.ONE * art_scale
+	sprite.modulate = Color.WHITE
+
+
 ## Tope de velocidad de las patas al rebobinar: más rápido, los dibujos parpadean.
 const REWIND_MAX_PACE := 3.0
 var _rewind_x := 0.0
@@ -264,6 +322,8 @@ var _rewind_x := 0.0
 ## Rebobinado: el nivel mueve al perrito para atrás. Se ve caminando al revés.
 func start_rewind() -> void:
 	state = State.REWIND
+	if _fall >= 0.0:
+		_end_fall()
 	sprite.visible = true
 	sprite.flip_h = false
 	sprite.speed_scale = 1.0
@@ -336,7 +396,10 @@ func _physics_process(delta: float) -> void:
 			if _timer <= 0.0:
 				state = State.WALKING
 		State.GOING_TO_SLEEP:
-			_timer -= delta
+			if is_going_to_bed():
+				_walk_to_bed(delta)
+			else:
+				_timer -= delta
 			if _timer <= 0.0:
 				state = State.ASLEEP_AT_GOAL
 				fell_asleep.emit()
@@ -355,6 +418,28 @@ func _physics_process(delta: float) -> void:
 		_check_danger()
 	_update_animation()
 	queue_redraw()
+
+
+## Medio largo entre las patas de adelante y las de atrás, y en cuántos píxeles de camino sube cada par.
+const PAWS_HALF := 17.0
+const STEP_CLIMB := 14.0
+
+
+## Camina hasta donde se acuesta. En el escalón suben primero las patas de adelante y después las de atrás.
+func _walk_to_bed(delta: float) -> void:
+	var floor_y := position.y + _step_rise(position.x)
+	position.x = minf(position.x + walk_speed * delta, bed_x)
+	position.y = floor_y - _step_rise(position.x)
+	rotation = -atan2(_paws_rise(position.x + PAWS_HALF) - _paws_rise(position.x - PAWS_HALF), PAWS_HALF * 2.0)
+
+
+func _step_rise(x: float) -> float:
+	return (_paws_rise(x + PAWS_HALF) + _paws_rise(x - PAWS_HALF)) / 2.0
+
+
+## Cuánto subieron las patas que están en esa x.
+func _paws_rise(x: float) -> float:
+	return step_height * smoothstep(step_x - STEP_CLIMB / 2.0, step_x + STEP_CLIMB / 2.0, x)
 
 
 ## Empieza un estado que dura lo que dure su animación (o wake_duration si no hay dibujos).
@@ -383,11 +468,13 @@ func _check_danger() -> void:
 # ---------------------------------------------------------------- dibujo y animación
 
 func _update_animation() -> void:
+	if _fall >= 0.0:
+		return  # lo mueve _process
 	var anim := "idle"
 	match state:
 		State.SLEEPING, State.ASLEEP_AT_GOAL: anim = "dormido"
 		State.WAKING: anim = "despertar"
-		State.GOING_TO_SLEEP: anim = "dormirse"
+		State.GOING_TO_SLEEP: anim = "walk" if is_going_to_bed() else "dormirse"
 		State.WALKING:
 			if is_waiting():
 				anim = "olfatear"
@@ -543,12 +630,13 @@ func _draw() -> void:
 	match state:
 		State.SLEEPING, State.ASLEEP_AT_GOAL, State.GOING_TO_SLEEP:
 			# "zzz" que suben
-			for i in 3:
+			for i in (0 if is_going_to_bed() else 3):
 				var t := fmod(_anim_time * 0.6 + i / 3.0, 1.0)
 				var pos := head + Vector2(6 + t * 14, -t * 22)
-				Tipo.draw_outlined(self, pos, "z", int(9 + t * 6), Color(1, 1, 1, 1.0 - t))
+				var zed_size := Vector2(ZED.get_width() / float(ZED.get_height()), 1.0) * (8.0 + t * 6.0)
+				draw_texture_rect(ZED, Rect2(pos - Vector2(0, zed_size.y), zed_size), false, Color(1, 1, 1, 1.0 - t))
 		State.WAKING:
-			Tipo.draw_outlined(self, head + Vector2(4, -4), "!", 16, Color.WHITE)
+			draw_texture_rect(WARNING, Rect2(head + Vector2(2, -22), Vector2(10.3, 20.0)), false)
 		State.STOPPED:
 			Tipo.draw_outlined(self, head + Vector2(4, -4), "?", 14, Color.WHITE)
 		State.SNIFFING:
@@ -557,15 +645,20 @@ func _draw() -> void:
 			if _sniff_warn > 0.0:
 				Tipo.draw_outlined(self, head + Vector2(2, -4), "sniff?", 13, Color(1, 1, 0.6))
 		State.DEAD:
-			var cloud := Color(0.9, 0.9, 0.95, 0.9)
-			for p in [Vector2(-10, -12), Vector2(0, -18), Vector2(10, -12), Vector2(0, -8)]:
-				draw_circle(p, 10.0, cloud)
+			if _fall >= 0.0:
+				if _fall >= FALL_TIME:
+					Tipo.draw_outlined(self, _fall_to + Vector2(-14, -18), "ouch!", 13, Color.WHITE)
+				return
+			draw_texture_rect(CLOUD, Rect2(-28, -31, 56, 34.2), false)
 			Tipo.draw_outlined(self, Vector2(-14, -10), "ouch!", 13, Color.WHITE)
 
 
 ## También lo usa el perrito del menú (menu_dog.gd).
 const HEART := preload("res://art/ui/corazon.png")
+const ZED := preload("res://art/ui/avisos/zeta.png")
+const WARNING := preload("res://art/ui/avisos/exclamacion.png")
+const CLOUD := preload("res://art/objetos/nube.png")
 
 static func draw_heart(canvas: CanvasItem, center: Vector2, grow := 1.0) -> void:
-	var heart_size := Vector2.ONE * 16.0 * grow
+	var heart_size := Vector2(HEART.get_width() / float(HEART.get_height()), 1.0) * 15.0 * grow
 	canvas.draw_texture_rect(HEART, Rect2(center - heart_size / 2.0, heart_size), false)

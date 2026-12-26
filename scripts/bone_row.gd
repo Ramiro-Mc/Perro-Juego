@@ -9,6 +9,8 @@ const ART_WIDTH := 24.0
 ## Apaga el dibujo a un gris que se distingue en el cielo y también de noche.
 const SHADOW := Color(0.42, 0.55, 0.95, 0.8)
 const GLOW := Color(1, 0.9, 0.5)
+## Tiñe el dibujo de dorado: el premio de cada dificultad terminada.
+const GOLD := Color(1.0, 0.76, 0.2)
 
 var earned := [false, false, false]
 var fresh := [false, false, false]
@@ -21,6 +23,18 @@ func _init(earned_bones: Array = [false, false, false], scale_factor := 1.0) -> 
 	bone_size = scale_factor
 	custom_minimum_size = Vector2(78, 20) * bone_size
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+## El huesito dorado de una dificultad terminada, suelto, centrado en center.
+static func golden(center: Vector2, width: float) -> TextureRect:
+	var bone := TextureRect.new()
+	bone.texture = ART
+	bone.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bone.size = ART.get_size() * (width / ART.get_width())
+	bone.position = center - bone.size / 2.0
+	bone.modulate = GOLD
+	bone.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return bone
 
 
 ## Llena un huesito con un saltito.

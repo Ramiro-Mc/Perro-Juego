@@ -128,6 +128,8 @@ func _on_pushed() -> void:
 	_velocity = Vector2(-_velocity.x * 1.3, -280)
 	_spin = 9.0 if _velocity.x > 0 else -9.0
 	GameManager.play_sound("hand_push")
+	if kind == "skate":
+		GameManager.play_sound("skate_thrown")
 
 
 func _draw() -> void:

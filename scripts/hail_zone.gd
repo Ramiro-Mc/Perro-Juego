@@ -19,6 +19,8 @@ var to_x := 1100.0
 @export var height := 270.0
 ## Qué tan cerca de la piedra hay que hacer clic.
 @export var click_radius := 28.0
+## La enseñanza espera a que la piedra haya bajado esta parte de la caída (0 = arriba, 1 = el piso), así ya se ve bien.
+@export_range(0.0, 0.7) var tutorial_at := 0.4
 
 var rewind_props: Array[String] = ["_stones", "_splashes", "_spawn_timer", "_count"]
 ## Al romperse el paraguas: hasta cuántos segundos de caída y a qué distancia limpia las piedras.
@@ -119,6 +121,17 @@ func _height_above_screen() -> float:
 
 ## Clic del dios: deshace la piedra más cercana al cursor. Devuelve true si le acertó a alguna.
 func zap(world_pos: Vector2) -> bool:
+	var best := stone_at(world_pos)
+	if best < 0:
+		return false
+	var hit: Dictionary = _stones[best]
+	_splashes.append({"x": hit["x"], "y": _stone_y(hit["t"]), "age": 0.0})
+	hit["t"] = 99.0
+	return true
+
+
+## La piedra que rompería un clic acá (-1 si ninguna).
+func stone_at(world_pos: Vector2) -> int:
 	var best := -1
 	var best_distance := click_radius
 	for i in _stones.size():
@@ -129,12 +142,7 @@ func zap(world_pos: Vector2) -> bool:
 		if distance < best_distance:
 			best = i
 			best_distance = distance
-	if best < 0:
-		return false
-	var hit: Dictionary = _stones[best]
-	_splashes.append({"x": hit["x"], "y": _stone_y(hit["t"]), "age": 0.0})
-	hit["t"] = 99.0
-	return true
+	return best
 
 
 ## Al romperse, el paraguas se lleva las piedras que tenía justo encima:
@@ -159,6 +167,12 @@ func dangerous_stone(dog: Node2D):
 		if _will_hit(stone, dog) and (best == null or stone["t"] > best["t"]):
 			best = stone
 	return best
+
+
+## true si ya hay una piedra peligrosa bastante abajo como para señalarla en la enseñanza.
+func ready_to_teach(dog: Node2D) -> bool:
+	var stone = dangerous_stone(dog)
+	return stone != null and stone["t"] >= tutorial_at
 
 
 ## Segundos que le faltan a una piedra (que va por t) para llegar a la altura del lomo del perrito.

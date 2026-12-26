@@ -2,23 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cyn0hdqialo50"
-path="res://.godot/imported/secret_1.jpg-b38e459fdec05b519b8011e90162a3b4.ctex"
+uid="uid://2f5c70wplc2m"
+path="res://.godot/imported/exclamacion.png-520b8997e37d9264bf10c959408c1ca2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/slides/secret_1.jpg"
-dest_files=["res://.godot/imported/secret_1.jpg-b38e459fdec05b519b8011e90162a3b4.ctex"]
+source_file="res://art/ui/avisos/exclamacion.png"
+dest_files=["res://.godot/imported/exclamacion.png-520b8997e37d9264bf10c959408c1ca2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
-compress/lossy_quality=0.85
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

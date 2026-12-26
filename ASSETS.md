@@ -32,7 +32,8 @@ Se ponen en `art/` con esos nombres y el juego los usa solo.
 | Banco de plaza (meta nivel 1) | ~80 x 50 px | el perrito duerme abajo | MVP |
 | Caja de cartón (meta nivel 2) | ~64 x 40 px | | MVP |
 | Agujero en el alambrado (meta nivel 3) | ~120 x 120 px | | MVP |
-| Casa + familia en la puerta (meta nivel 4) | ~140 x 150 px | mamá, papá y el nene saludando (2 frames) | MVP |
+| Casa con escalón en la puerta (meta nivel 4) | ~294 x 299 px | `casa.png` mide 619 x 630 y se ve algo borrosa de cerca: ideal 1300 px de ancho o más, misma forma (si no, ajustar `HOUSE_SCALE` en `goal.gd`) | MVP |
+| Familia saludando (pantalla final) | ~65 x 80 px por persona, 3,6 veces más grande en el final | mamá, papá y el nene (2 frames cada uno) | MVP |
 
 ## 3. Amenazas (de costado)
 
@@ -46,6 +47,7 @@ Se ponen en `art/` con esos nombres y el juego los usa solo.
 | Auto que sale del fondo | ~64 x 50 px | **de frente**; se agranda solo | MVP |
 | Pelota (parque) | ~30 px | de frente | MVP |
 | Perro que se escapa de una jaula del fondo (perrera): `perro_jaula_1.png` … `_6` | ~20 x 40 px | **de frente**, corriendo 6 frames; jaula abierta aparte (~32 x 22) | listo |
+| **Lo pesado lleva amarillo** (carrito, contenedor, perro bravo y guardia; el juego dice "Yellow means heavy!") | | lo liviano no tiene que llevar amarillo; el guardia ya tiene su versión con amarillo | |
 | Guardia de ronda con linterna (perrera) | ~40 x 60 px | caminando 2 a 4 frames; la luz de la linterna la dibuja el juego | MVP |
 | Cosas que caen: piña, rama, maceta, balde | ~16 a 24 px | 1 frame + pedacitos rotos | MVP |
 | Pozo de obra con conos y tabla | ~60 x 30 px | tabla aparte (para el puente) | MVP |
@@ -57,7 +59,7 @@ Se ponen en `art/` con esos nombres y el juego los usa solo.
 | Paraguas (barrio): `art/objetos/paraguas_1.png` a `_3.png` | 294 x 226 px, la tela arriba y el mango al centro | 3 estados (listo) | MVP |
 | Reflector con poste (perrera) | ~30 x 130 px | la luz la dibuja el juego | MVP |
 | Mano divina tapando el reflector | ~40 x 30 px | | extra |
-| Camioneta de la perrera (barrio): `camioneta_1.png` | ~100 x 50 px (se ve a 1,8 veces) | de costado, mirando a la derecha; por ahora 1 dibujo, a tamaño original | listo |
+| Camioneta de la perrera (barrio): `camioneta_1.png` … `_4` (puerta cerrada) y `camioneta_abierta_1.png` … `_4` (cuando suelta un perro) | ~100 x 50 px (se ve a 1,8 veces) | de costado, mirando a la derecha; cuadros completos de Santiago, a tamaño original | listo |
 
 ## 4. Escenarios (fondos en capas, de costado, para parallax)
 
@@ -86,7 +88,6 @@ Tiras de ~1280 x 250 que se puedan repetir para lo lejano y piezas sueltas (~120
 | `art/slides/ending_1.png` | La familia en la puerta, el nene corriendo a abrazarlo |
 | `art/slides/ending_2.png` | El perrito dormido en su almohadón, panza llena |
 | `art/slides/ending_3.png` | El perrito mirando al cielo; la mano luminosa saluda |
-| `art/slides/secret_1.png` | De noche, la mano chiquita le rasca la panza; doce huesitos alrededor (no se usa: el final secreto se sacó) |
 
 ## 6. Interfaz
 
@@ -97,19 +98,22 @@ Tiras de ~1280 x 250 que se puedan repetir para lo lejano y piezas sueltas (~120
 | `video/corgi_sorpresa.ogv` | 480 x 848 | video sorpresa del menú (de Instagram, @OMD_.M._; no es del equipo) |
 | `video/corgi_corky.ogv` | 854 x 480 | video del huesito del menú (Corki de League of Legends y un corgi, con la marca "NamiSempai"; no es del equipo) |
 | Íconos de los poderes: `art/ui/poderes/empuje.png`, `muro.png`, `lento.png` | 256 x 256 (se ven a unos 114 px a 1080p). La teclita y el borde dorado los pone el juego | MVP |
-| Copo de nieve de los juegos de la plaza frenados (hoy lo dibuja el código, provisorio: `_draw_snowflake` en `playground.gd`) | 128 x 128 (se ve chico, a unos 60 px) | MVP |
+| Copo de nieve de los juegos de la plaza frenados: `art/objetos/copo.png` | 256 x 256, redondo (se ve a unos 90 px) | listo |
+| Teclas A, W, D y E: `art/ui/teclas/tecla_a.png`… | 256 x 224 | listo |
+| Avisos: `art/ui/avisos/` (`exclamacion`, `flecha_amarilla` de lo que viene de afuera, `linea_roja` y `flecha_roja` del reflector que te vio, `flechas_lento`, `zeta` de dormido) | 128 a 224 px de alto. Las flechas roja y amarilla apuntan a la izquierda; las celestes, a la derecha | listo |
+| Nube: `art/objetos/nube.png` (el cursor con granizo y la nubecita del "ouch!") | 367 x 224 | listo |
 | Ícono de huesito para el HUD | 24 x 12 | extra |
 | Portada para itch.io | 630 x 500 | MVP |
 | Cursores de la mano divina | 48 x 48 (PNG transparente) | MVP |
 
-**Cursores** (`art/cursor/`, hoy hay dibujos provisorios con estos nombres; se reemplazan copiando encima):
-- `mano.png`: mano abierta, el cursor normal en el juego.
+**Cursores** (`art/cursor/`; se reemplazan copiando encima). Todas las manos son de Santiago (26/12); `tabla` sigue siendo la de antes:
+- `mano.png`: mano abierta, el cursor normal en todo el juego, también en los menús (la flecha del sistema no se ve nunca). La pantalla de carga web lleva una copia adentro (`web/pantalla_de_carga.html`).
 - `agarrar.png`: mano cerrada, mientras tenés algo agarrado (un juego de la plaza, algo que cae, un huesito).
 - `acariciar.png`: mano acariciando, encima del perrito asustado.
-- `tapar.png`: palma abierta de frente, encima de un reflector.
+- `tapar.png`: mano con estrella, encima de un reflector (88 x 88, para que la mano mida lo mismo que en los otros). El mismo dibujo, más grande, queda puesto mientras el reflector está tapado: `art/objetos/reflector_tapado.png` (288 x 288).
 - `tabla.png`: una tabla, cerca del borde de un pozo y mientras tendés el puente.
-- `apuntar.png`: mano apuntando con el dedo, en los menús, encima de lo que se puede elegir. La punta del dedo va en el píxel (17, 2), que es donde hace clic. **PROVISORIA, hecha con IA: hay que reemplazarla por un dibujo del equipo antes de entregar** (la jam no permite IA para el arte).
-- Con granizo no hay archivo: el cursor es la nube que dibuja el juego.
+- `apuntar.png`: mano apuntando con el dedo, en los menús, encima de lo que se puede elegir. La punta del dedo está en el píxel (7, 10), que es donde hace clic (`MENU_HAND_HOTSPOT` en `game_manager.gd`).
+- Con granizo el cursor es la nube (`art/objetos/nube.png`), y cambia a la mano o la tabla encima de lo que se agarra o de un pozo.
 
 ## 7. Sonido y música (para los músicos)
 

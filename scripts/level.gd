@@ -57,12 +57,11 @@ const END_ZOOM_TIME := 1.6
 const END_MENU_DELAY := 0.5
 ## Pedazo del nivel que entra en la mitad izquierda (ancho x alto): el perrito y la meta. Más chico = más cerca.
 const END_VIEW := Vector2(115, 130)
-## En la meta con la familia el acercamiento es menor, para que entren todos: ancho que se ve y dónde queda
-## el centro del grupo respecto del perrito.
-const FAMILY_VIEW := Vector2(200, 130)
-const FAMILY_CENTER := 66.0
+## En la casa el acercamiento es menor, para que se vean la puerta y las ventanas.
+const HOUSE_VIEW := Vector2(225, 130)
 ## A qué altura de la pantalla queda el piso (0 = arriba, 1 = abajo).
 const END_GROUND := 0.72
+var _victory_music := false
 ## Cuánto va del acercamiento: -1 = todavía no llegó, 1 = terminado.
 var _end_zoom := -1.0
 var _end_from_zoom := 1.0
@@ -88,6 +87,7 @@ var _intro_shown_msec := 0
 ## Tiempo mínimo del texto (ms): así no lo saltea el mismo clic que abrió el nivel.
 const INTRO_MIN_MSEC := 400
 var _pause: PauseMenu = null
+var _pause_after_rewind := false  # salió de la pantalla completa mientras el tiempo volvía atrás
 ## Enseñanza de la linterna en los niveles oscuros: un texto chico arriba en el medio apenas se cierra el cuadro del inicio, sin frenar el tiempo.
 const LIGHT_TEXT := "Move the mouse around, it's your flashlight"
 ## Se va cuando aparece la primera amenaza, pero dura al menos MIN y como mucho MAX (segundos).
@@ -112,7 +112,7 @@ func _ready() -> void:
 	GameManager.play_ambience($Background.scenery)
 	if storm:
 		_add_rain()
-	dog.goal_x = goal.position.x + goal.sleep_offset
+	goal.guide(dog)
 	dog.sniff_enabled = random_sniff
 	# La primera vez, el texto del inicio queda hasta que aprietan algo, y el perrito duerme mientras tanto.
 	_waiting_intro = not GameManager.intro_seen.has(GameManager.current_level)
@@ -127,6 +127,7 @@ func _ready() -> void:
 	camera.zoom = Vector2.ONE * camera_zoom
 	god.dark_level = dark
 	god.hand_hit.connect(func(): _shake = 0.15)
+	GameManager.fullscreen_exited.connect(_on_fullscreen_exited)
 	hud.setup_powers(god.unlocked)
 	for bone in get_tree().get_nodes_in_group("bones"):
 		var i: int = bone.index
@@ -210,6 +211,8 @@ func _process(_delta: float) -> void:
 		_start_end_zoom()
 	if _end_zoom >= 0.0:
 		_update_end_zoom(_delta)
+		if not _victory_music and not dog.is_going_to_bed():
+			_play_victory()
 	else:
 		_update_camera()
 	hud.set_power_state(god.cooldowns, god.cooldown_max())
@@ -316,8 +319,6 @@ func _update_camera() -> void:
 
 ## El perrito llegó y se está acostando: ya no hay nada que hacer, la cámara se acerca y se va la interfaz.
 func _start_end_zoom() -> void:
-	if GameManager.level_of_scene(scene_file_path) >= 0:  # en el tutorial no
-		GameManager.play_music("victoria")  # la melodía entra a los 1,8 s, con los resultados
 	GameManager.stop_long_sounds()
 	_end_zoom = 0.0
 	if god.tutorial_power != "":
@@ -326,11 +327,17 @@ func _start_end_zoom() -> void:
 	Engine.time_scale = 1.0
 	hud.fade_out(END_ZOOM_TIME * 0.4)
 	create_tween().tween_property(god, "modulate:a", 0.0, END_ZOOM_TIME * 0.2)  # carteles y efectos que hayan quedado
-	goal.member_name = ""  # el menú taparía el cartelito por la mitad
 	camera.offset = Vector2.ZERO
 	_end_from_zoom = camera.zoom.x
 	_end_from_screen = get_viewport().get_canvas_transform() * dog.global_position
 	camera.position_smoothing_enabled = false
+
+
+## Empieza cuando se acuesta (no al llegar): la melodía entra a los 1,8 s, con los resultados.
+func _play_victory() -> void:
+	_victory_music = true
+	if GameManager.level_of_scene(scene_file_path) >= 0:  # en el tutorial no
+		GameManager.play_music("victoria")
 
 
 ## 0 a 1, arrancando y frenando suave.
@@ -343,11 +350,10 @@ func _update_end_zoom(delta: float) -> void:
 	_end_zoom = minf(1.0, _end_zoom + delta / END_ZOOM_TIME)
 	var t := _end_ease()
 	var view := get_viewport().get_visible_rect().size
-	var family: bool = goal.style == "familia"
-	var area := FAMILY_VIEW if family else END_VIEW
+	var area := HOUSE_VIEW if goal.style == "familia" else END_VIEW
 	var close := minf(view.x * 0.5 / area.x, view.y / area.y)
 	var zoom := lerpf(_end_from_zoom, close, t)
-	var on_screen := _end_from_screen.lerp(Vector2(view.x * 0.25 - (FAMILY_CENTER * close if family else 0.0), view.y * END_GROUND), t)
+	var on_screen := _end_from_screen.lerp(Vector2(view.x * 0.25, view.y * END_GROUND), t)
 	camera.zoom = Vector2.ONE * zoom
 	camera.global_position = dog.global_position - (on_screen - view * 0.5) / zoom
 
@@ -385,7 +391,7 @@ func _is_press(event: InputEvent) -> bool:
 	return false
 
 
-## Esc: pausa (no durante la pantalla final, que ya tiene sus botones).
+## Esc o P: pausa (no durante la pantalla final, que ya tiene sus botones).
 func _open_pause() -> void:
 	if _finished or _rewinding:
 		return  # mientras rebobina o terminó, no
@@ -396,6 +402,16 @@ func _open_pause() -> void:
 		_pause = PauseMenu.new()
 		add_child(_pause)
 	_pause.open()
+
+
+## En la web, Esc a pantalla completa solo sale de ahí: el juego se pausa solo, para que no siga corriendo.
+func _on_fullscreen_exited() -> void:
+	if _waiting_intro or get_tree().paused:
+		return  # ya está esperando
+	if _finished or _rewinding:
+		_pause_after_rewind = true
+		return
+	_open_pause()
 
 
 func _update_bones() -> void:
@@ -494,6 +510,9 @@ func _resume() -> void:
 		_rain.backwards = false
 	_finished = false
 	god.enabled = true
+	if _pause_after_rewind:
+		_pause_after_rewind = false
+		_open_pause()
 	# arranca un toque lento para que dé tiempo a ubicarse
 	Engine.time_scale = 0.4
 	await get_tree().create_timer(0.5, true, false, true).timeout

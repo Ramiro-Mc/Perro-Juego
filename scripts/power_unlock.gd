@@ -9,7 +9,7 @@ const GOD := preload("res://scripts/god.gd")
 
 const TEXTS := {
 	"push": ["Push", "Knocks light things away"],
-	"wall": ["Wall", "Stops heavy things"],
+	"wall": ["Wall", "Stops heavy things. Yellow means heavy!"],
 	"slow": ["Slow", "You can slow down time on one side while your other power recharges"],
 }
 const PROMPTS := {

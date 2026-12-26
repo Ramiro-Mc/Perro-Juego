@@ -1,6 +1,6 @@
 extends Control
 ## Menú de dificultades: Normal, Muy difícil (se abre al terminar el juego) y Límite (con los 12 huesitos).
-## Elegir una vuelve al menú con esa dificultad puesta. Los datos están en GameManager.DIFFICULTIES.
+## Elegir una vuelve al menú con esa dificultad puesta. Las terminadas llevan un huesito dorado al lado del nombre. Los datos están en GameManager.DIFFICULTIES.
 
 
 func _ready() -> void:
@@ -30,7 +30,12 @@ func _card(board: Control, i: int) -> void:
 		GameManager.set_difficulty(i)
 		GameManager.go_to_menu())
 	board.add_child(card)
-	card.add_ink(info["name"], Rect2(30, 30, 460, 90), 62, true)
+	var finished := GameManager.difficulty_finished(i)
+	# con el huesito dorado, el nombre se corre a la izquierda para que queden centrados los dos
+	card.add_ink(info["name"], Rect2(-15 if finished else 30, 30, 460, 90), 62, true)
+	if finished:
+		var name_width := ThemeDB.fallback_font.get_string_size(info["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, 62).x
+		card.add_child(BoneRow.golden(Vector2(215 + name_width / 2.0 + 52, 77), 76))
 	card.add_ink(info["text"] if unlocked else info["unlock"], Rect2(30, 120, 460, 110), 34)
 	card.add_ink("Locked" if not unlocked else ("Selected" if chosen else "Select"), Rect2(30, 236, 460, 70), 42, true)
 	if not unlocked:

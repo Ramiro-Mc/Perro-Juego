@@ -31,7 +31,7 @@ func _update(_delta: float) -> void:
 		return
 	var dog := get_dog()
 	if dog and dog.is_alive() and absf(dog.global_position.x - global_position.x) < width / 2.0 - 6.0:
-		dog.die()
+		dog.fall_into(global_position + Vector2(0, HOLE.get_height() * ART_SCALE * 0.5 - 2.0))
 
 
 func left_edge() -> Vector2:

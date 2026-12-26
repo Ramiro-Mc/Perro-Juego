@@ -118,6 +118,8 @@ func release(_velocity: Vector2) -> void:
 	var dog := get_tree().get_first_node_in_group("dog")
 	var near: bool = dog != null and absf(global_position.x - dog.global_position.x) < 60.0 and dog.global_position.y - global_position.y < 150.0
 	state = State.WORN if near else State.FLOATING
+	if near:
+		GameManager.play_sound("umbrella_open")
 
 
 func after_rewind() -> void:

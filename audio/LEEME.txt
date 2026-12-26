@@ -13,20 +13,24 @@ El volumen de cada tema se ajusta en MUSIC_DB, en scripts/game_manager.gd.
 musica_menu es la intro y el loop pegados en un solo archivo: la intro suena una vez y se repite
 desde el segundo 64 (MUSIC_LOOP_FROM, en el mismo script). Si cambia el largo de la intro, cambiar ese número.
 musica_ciudad y musica_perrera también son intro y loop pegados: se repiten desde el segundo 8 y el 56,889.
-musica_barrio, igual: se repite desde el segundo 38,4.
+musica_barrio y musica_parque, igual: se repiten desde el segundo 38,4 y el 72.
 
 Efectos (el volumen de cada uno se ajusta en SOUND_DB, en scripts/game_manager.gd).
-Ya están: hand_push, rewind, bone_get, checkpoint, bike_bell, dogcatcher, alarm, thunder y van_engine.
+Ya están: hand_push, rewind, bone_get, checkpoint, bike_bell, dogcatcher, alarm, thunder, van_engine,
+skate_roll, skate_thrown, ball_bounce, trash_fall, falling, object_hit, bridge, cover, wall, freeze, hail_zap,
+pigeons_fly, dog_wake, dog_whimper, dog_sniff, dog_calm, dog_happy, ui_hover, ui_click,
+big_bark, cart_rattle, trash_roll, pot_break, umbrella_open, lamp_on, heavy_hit y van_brake.
+Nuevos: skate_thrown (sacás a un skater), trash_fall (sacás el contenedor de basura), object_hit (algo que
+tirás le pega a una amenaza o a la camioneta). dog_calm también suena al acariciar al perrito del menú.
 dog_wake         el perrito se despierta (bostezo)
 dog_happy        llega con la familia
 dog_yelp         el perrito se lastima ("¡uy!")
-whistle          el perrito se sienta (silbido divino)
 hand_push        la mano divina empuja una amenaza
 miss             la mano no alcanzó nada
-freeze           se congela el tiempo
+freeze           frenás un juego de la plaza (hamaca, subeybaja o calesita)
 bike_bell        aparece una bici (timbre)
 cart_rattle      aparece un carrito (ruido de rueditas)
-car_horn         sale un auto del fondo (bocina)
+trash_roll       sale un contenedor de basura del fondo (ruedas)
 slowmo           el tiempo se pone lento (el perrito se va a lastimar)
 rewind           rebobinado (cinta para atrás)
 
@@ -36,7 +40,9 @@ dogcatcher       aparece un perrero (silbato o "¡ahí está!")
 big_bark         ladrido del perro bravo (también cuando retrocede)
 ball_bounce      sale una pelota del fondo
 falling          algo empieza a caer (silbidito que baja)
-crash            algo cae al piso y se rompe
+crash            una piña, una rama o un balde caen al piso
+pot_break        una maceta cae al piso y se rompe
+umbrella_open    le ponés el paraguas al perrito
 grab             el mouse agarra algo en el aire
 throw            lo tira lejos
 bridge           se tiende la tabla sobre el pozo
@@ -57,6 +63,8 @@ hail_zap         se deshace una piedra de granizo con un clic
 combo_key        tecla correcta de una combinación
 tutorial         aparece la explicación de un control nuevo (el tiempo se pone lento)
 - van_hit: la camioneta recibe un golpe (maceta o Muro)
+- heavy_hit: un carrito o un contenedor choca contra el Muro (golpe metálico)
+- van_brake: la camioneta frena contra el Muro
 - checkpoint: el perrito pasa una banderita de punto de control
 
 Nuevos en la versión 11:
@@ -65,7 +73,6 @@ whoosh           la calesita sale con envión (la soltaste enseguida)
 Nuevos en la versión 12:
 wall             el Muro aparece (mantener A, W o D)
 slow             el tiempo se pone lento de un lado (E)
-(freeze ya no se usa: se sacó congelar)
 
 Nuevos en la versión 14:
 lamp_on          se prende un farol
@@ -82,10 +89,10 @@ ui_click         se aprieta un botón
 Ambiente (en loop, cambia solo según el lugar; va por debajo de la música y sube cuando termina la de ganar.
 El volumen se ajusta en AMBIENCE_DB, en scripts/game_manager.gd):
 ambiente_parque  nivel 1 y tutorial (ya está)
-ambiente_ciudad  nivel 2 (noche con tormenta)
-ambiente_perrera nivel 3
+ambiente_ciudad  nivel 2, la lluvia (ya está)
+ambiente_perrera nivel 3 (no hay: al terminar la música de ganar vuelve musica_perrera)
 ambiente_barrio  nivel 4 (ya está)
 ambiente_menu    menú, elegir nivel y dificultad
 ambiente_historia  slides de la historia
 
-El perrito va sin sonidos: dejá sin archivo los que empiezan con dog_ y big_bark.
+Del perrito falta dog_yelp (se lastima).

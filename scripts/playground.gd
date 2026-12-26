@@ -77,7 +77,7 @@ func can_grab(world: Vector2) -> bool:
 
 func grab() -> void:
 	_held = true
-	GameManager.play_sound("whistle")
+	GameManager.play_sound("freeze")
 
 
 func hold_at(_world: Vector2) -> void:
@@ -260,15 +260,10 @@ func _draw_brake() -> void:
 
 
 ## Copo de nieve adentro del reloj: el juego está congelado (mientras lo sostenés y hasta que arranca).
-## Provisorio: cuando esté el dibujo del equipo, reemplazar todo por un draw_texture_rect centrado en c.
+const SNOWFLAKE := preload("res://art/objetos/copo.png")
+
 func _draw_snowflake() -> void:
-	var c := Vector2(0, -112)
-	draw_circle(c, 15.0, Color("3b6ea5"))
-	for i in 6:
-		var dir := Vector2.UP.rotated(i * TAU / 6.0)
-		draw_line(c, c + dir * 11.0, Color.WHITE, 2.0, true)
-		for turn in [-PI / 4.0, PI / 4.0]:  # las dos ramitas de cada punta
-			draw_line(c + dir * 6.0, c + dir * 6.0 + dir.rotated(turn) * 4.0, Color.WHITE, 1.5, true)
+	draw_texture_rect(SNOWFLAKE, Rect2(-15, -127, 30, 30), false)
 
 
 ## Franja en el piso que marca dónde golpea: roja mientras se mueve, clara si está frenado.

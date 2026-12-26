@@ -13,7 +13,7 @@ const BONE := preload("res://scenes/objects/bone.tscn")
 ## Desde la hamaca, el cartel va corrido del perrito para que el cartelito que explica el gesto no lo tape.
 const STATIONS := [
 	{"id": "push", "wait": 330.0, "sign_x": 330.0, "title": "Push", "text": "Double tap: clears light things"},
-	{"id": "wall", "wait": 690.0, "sign_x": 690.0, "title": "Wall", "text": "Hold: stops heavy things"},
+	{"id": "wall", "wait": 690.0, "sign_x": 690.0, "title": "Wall", "text": "Hold: stops heavy things.\nYellow means heavy!"},
 	{"id": "slow", "wait": 1050.0, "sign_x": 1050.0, "title": "Slow", "text": "Aim with the mouse, press E to slow\nthreats in that direction"},
 	{"id": "hold", "wait": 1496.0, "sign_x": 1390.0, "title": "Stop", "text": "Hold click on the swing to freeze it"},
 	{"id": "catch", "wait": 1760.0, "sign_x": 1990.0, "title": "Catch", "text": "Grab falling things and\nthrow them away"},
@@ -69,7 +69,7 @@ func _ready() -> void:
 	hud.bones_box.visible = false
 	hud.set_level_name("Controls")
 	_exit_label = Label.new()
-	_exit_label.text = "Esc: skip" if GameManager.tutorial_then_play else "Esc: exit"
+	_exit_label.text = "Esc or P: skip" if GameManager.tutorial_then_play else "Esc or P: exit"
 	_exit_label.add_theme_font_size_override("font_size", Tipo.LABEL)
 	WoodSign.back_label(_exit_label)
 	hud.add_child(_exit_label)
@@ -284,7 +284,7 @@ func _on_dog_asleep() -> void:
 	create_tween().tween_property(board, "modulate:a", 1.0, 0.3)
 	WoodSign.add_post(board, 1410, 130, 1080)
 	WoodSign.add_title(board, "You're all set!", Rect2(1040, 110, 740, 140), 68, -1.0)
-	WoodSign.add_title(board, "In the levels, R takes you back to the\nlast flag and Esc pauses the game.", Rect2(1040, 280, 740, 180), 40, 0.6)
+	WoodSign.add_title(board, "In the levels, R takes you back to the\nlast flag and P or Esc pauses the game.", Rect2(1040, 280, 740, 180), 40, 0.6)
 	var play := _sign(board, "Play", GameManager.start_game, Rect2(1090, 490, 640, 130), 62, -0.8)
 	_sign(board, "Replay", GameManager.go_to_tutorial.bind(GameManager.tutorial_then_play), Rect2(1090, 645, 305, 96), 42, 1.0)
 	_sign(board, "Menu", GameManager.go_to_menu, Rect2(1425, 645, 305, 96), 42, -1.0)

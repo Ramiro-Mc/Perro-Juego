@@ -20,6 +20,8 @@ var trigger_x := 0.0
 @export var pushable := true
 ## true = pesada (carritos, perros bravos, guardias, autos): Empuje no la mueve, hace falta Muro.
 @export var heavy := false
+## Lo pesado que suena a metal contra el Muro (el perro bravo y el guardia no).
+const METAL_KINDS := ["carrito", "auto", "carro"]
 
 ## Dónde esperan, fuera del nivel, las que recién se ubican al aparecer (de costado, las que caen, la camioneta).
 const HIDDEN_PLACE := Vector2(-500, 300)
@@ -179,6 +181,8 @@ func hits_wall(dog_position: Vector2, wall_distance: float) -> bool:
 
 ## Chocó contra el Muro: rebota (también lo pesado).
 func wall_hit() -> void:
+	if get("kind") in METAL_KINDS:
+		GameManager.play_sound("heavy_hit")
 	push()
 
 
@@ -194,10 +198,13 @@ func get_dog() -> Node2D:
 
 
 ## Dibuja un "!" (en coordenadas locales).
-func draw_warning(local_pos: Vector2, color := Color(1, 0.9, 0.2)) -> void:
+const WARNING := preload("res://art/ui/avisos/exclamacion.png")
+const SIDE_ARROW := preload("res://art/ui/avisos/flecha_amarilla.png")
+
+func draw_warning(local_pos: Vector2) -> void:
 	var pulse := 1.0 + 0.2 * sin(Time.get_ticks_msec() / 80.0)
-	draw_circle(local_pos, 9.0 * pulse, Color(0, 0, 0, 0.55))
-	draw_string(ThemeDB.fallback_font, local_pos + Vector2(-3, 6), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, color)
+	var art_size := Vector2(WARNING.get_width() / float(WARNING.get_height()), 1.0) * 22.0 * pulse
+	draw_texture_rect(WARNING, Rect2(local_pos - art_size / 2.0, art_size), false)
 
 
 ## Si la amenaza está fuera de la pantalla, dibuja una flecha en el borde avisando de qué lado viene.
@@ -211,5 +218,7 @@ func draw_offscreen_arrow() -> void:
 	var edge_x := 14.0 if screen_pos.x < 0.0 else width - 14.0
 	var local := to_local(canvas.affine_inverse() * Vector2(edge_x, screen_pos.y - 20))
 	var dir := -1.0 if screen_pos.x < 0.0 else 1.0
-	draw_colored_polygon(PackedVector2Array([local + Vector2(10 * dir, 0), local + Vector2(-4 * dir, -9), local + Vector2(-4 * dir, 9)]), Color(1, 0.85, 0.2))
+	draw_set_transform(local, 0.0, Vector2(-dir, 1.0))  # el dibujo apunta a la izquierda
+	draw_texture_rect(SIDE_ARROW, Rect2(-10.0, -11.0, 21.0, 22.0), false)
+	draw_set_transform(Vector2.ZERO)
 	draw_warning(local + Vector2(-22 * dir, 0))

@@ -566,13 +566,6 @@ position = Vector2(2918, 150)
 trigger_lead = 117.5
 kind = "balde"
 
-[node name="Carro_limpieza_3091" parent="World" instance=ExtResource("backcar")]
-position = Vector2(3091, 300)
-trigger_lead = 136.8
-kind = "carro"
-approach_time = 3.2
-color = Color(0.8, 0.75, 0.3, 1)
-
 [node name="Balde_3304" parent="World" instance=ExtResource("faller")]
 position = Vector2(3304, 150)
 trigger_lead = 117.5

@@ -202,7 +202,7 @@ static func draw_power_keys(ci: CanvasItem, pos: Vector2, power: String, dir_key
 		"push":
 			for i in 2:
 				var down := t >= i * 0.22 and t < i * 0.22 + 0.14
-				var at := pos + Vector2(height * (-0.58 if i == 0 else 0.58), height * 0.12 if down else 0.0)
+				var at := pos + Vector2(height * (-0.66 if i == 0 else 0.66), height * 0.12 if down else 0.0)
 				KeyCap.draw_key(ci, at, dir_key, height * (0.92 if down else 1.0), alpha, gold)
 		"wall":
 			var filled := clampf(t / 0.7, 0.0, 1.0)
@@ -221,15 +221,17 @@ func _draw_aim_prompt(ci: CanvasItem, pos: Vector2, side: String, height: float,
 	var dir: Vector2 = DIRECTIONS[side]
 	var move := fmod(Time.get_ticks_msec() / 700.0, 1.0)
 	KeyCap.draw_key(ci, pos + dir * (move * 12.0 - 6.0), "MOUSE", height, alpha)
-	_draw_chevrons(ci, pos + dir * (height * 0.5 + 12.0), dir, Color(SLOW_COLOR, alpha))
+	_draw_chevrons(ci, pos + dir * (height * 0.5 + 12.0), dir, alpha)
 
 
-func _draw_chevrons(ci: CanvasItem, pos: Vector2, dir: Vector2, color: Color) -> void:
-	for i in 2:
-		var tip := pos + dir * (i * 7.0 + 4.0)
-		var back := dir * 6.0
-		var across := dir.orthogonal() * 7.0
-		ci.draw_polyline(PackedVector2Array([tip - back + across, tip, tip - back - across]), color, 3.0)
+const SLOW_ARROWS := preload("res://art/ui/avisos/flechas_lento.png")
+const SLOW_ARROWS_SIZE := Vector2(22.8, 20.0)
+
+func _draw_chevrons(ci: CanvasItem, pos: Vector2, dir: Vector2, alpha: float) -> void:
+	# el dibujo mira a la derecha: a la izquierda se espeja y hacia el fondo se gira
+	ci.draw_set_transform(pos + dir * 4.0, -PI / 2.0 if dir == Vector2.UP else 0.0, Vector2(-1.0 if dir == Vector2.LEFT else 1.0, 1.0))
+	ci.draw_texture_rect(SLOW_ARROWS, Rect2(-SLOW_ARROWS_SIZE / 2.0, SLOW_ARROWS_SIZE), false, Color(1, 1, 1, alpha))
+	ci.draw_set_transform(Vector2.ZERO)
 
 
 ## Flechita que sale de la tecla hacia donde la amenaza va a salir empujada.
@@ -394,10 +396,13 @@ func _update_slows(delta: float) -> void:
 
 
 # ------------------------------------------------------------------ cursor
-# El cursor cambia según lo que hace la mano. Dibujos provisorios en res://art/cursor/<nombre>.png
-# (48 x 48, ver ASSETS.md). Con granizo no hay cursor del sistema: la nube dibujada es el cursor.
-const CURSOR_HOTSPOTS := {"mano": Vector2(24, 20), "agarrar": Vector2(24, 24), "acariciar": Vector2(22, 28),
-		"tapar": Vector2(23, 24), "tabla": Vector2(8, 36)}
+# El cursor cambia según lo que hace la mano. Dibujos en res://art/cursor/<nombre>.png
+# (48 x 48, ver ASSETS.md). Con granizo no hay cursor del sistema: la nube dibujada es el cursor,
+# salvo encima de algo que se agarra (mano), de un pozo (tabla) o de Corki asustado (acariciar).
+const CURSOR_HOTSPOTS := {"mano": Vector2(28, 28), "agarrar": Vector2(28, 28), "acariciar": Vector2(25, 24),
+		"tapar": Vector2(45, 46), "tabla": Vector2(8, 36)}
+const CLOUD := preload("res://art/objetos/nube.png")
+const CLOUD_SIZE := Vector2(46.0, 28.0)
 var _cursor := ""
 
 
@@ -405,12 +410,12 @@ func _update_cursor(world: Vector2) -> void:
 	var wanted := "mano"
 	if not enabled:
 		wanted = "mano"
-	elif cloud_active():
-		wanted = "nube"
 	elif _bridge_from != null:
 		wanted = "tabla"
 	elif _held != null:
 		wanted = "agarrar"
+	elif cloud_active():
+		wanted = _hail_cursor(world)
 	elif "pet" in unlocked and dog != null and dog.is_scared() and world.distance_to(dog.global_position + Vector2(0, -25)) < 70.0:
 		wanted = "acariciar"
 	elif "cover" in unlocked and _over_light(world):
@@ -418,6 +423,21 @@ func _update_cursor(world: Vector2) -> void:
 	elif "bridge" in unlocked and _near_pit_edge(world):
 		wanted = "tabla"
 	_set_cursor(wanted)
+
+
+## Con granizo: lo mismo que va a hacer el clic. Una piedra bajo el mouse le gana a todo (ver _mouse_press).
+func _hail_cursor(world: Vector2) -> String:
+	for zone in get_tree().get_nodes_in_group("hail_zones"):
+		if zone.is_raining() and zone.stone_at(world) >= 0:
+			return "nube"
+	var target := _grab_target(world)
+	if target["pit"] != null:
+		return "tabla"
+	if target["node"] != null:
+		return "mano"
+	if "pet" in unlocked and dog != null and dog.is_scared() and world.distance_to(dog.global_position + Vector2(0, -25)) < 70.0:
+		return "acariciar"
+	return "nube"
 
 
 func _set_cursor(cursor_name: String) -> void:
@@ -465,9 +485,8 @@ func refresh_cursor() -> void:
 
 
 func _exit_tree() -> void:
-	# fuera del nivel (menú, slides) vuelve la flecha normal
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	Input.set_custom_mouse_cursor(null)
+	# fuera del nivel (menú, slides) vuelve la mano abierta
+	GameManager.show_open_hand()
 
 
 ## Pausa cortita al empujar (hitstop): el golpe se siente. Solo si el tiempo va normal
@@ -525,9 +544,9 @@ func _playground_blocks(threat: Threat) -> bool:
 
 # ------------------------------------------------------------------ mouse
 
-func _mouse_press(world: Vector2) -> void:
-	# Prioridad del clic: de todo lo que se puede agarrar acá (lo que cae, huesitos, juegos de la plaza,
-	# bordes de pozos), gana lo que está más cerca del mouse.
+## Prioridad del clic: de todo lo que se puede agarrar acá (lo que cae, huesitos, juegos de la plaza,
+## bordes de pozos), gana lo que está más cerca del mouse. "pit" y "node": null si no hay.
+func _grab_target(world: Vector2) -> Dictionary:
 	var best = null
 	var best_d := INF
 	for node in get_tree().get_nodes_in_group("threats") + get_tree().get_nodes_in_group("bones") + get_tree().get_nodes_in_group("grabbables"):
@@ -550,6 +569,14 @@ func _mouse_press(world: Vector2) -> void:
 				if d < 30.0 and d < best_d:
 					best_pit = pit
 					best_d = d
+	return {"node": best, "pit": best_pit, "distance": best_d}
+
+
+func _mouse_press(world: Vector2) -> void:
+	var target := _grab_target(world)
+	var best = target["node"]
+	var best_pit = target["pit"]
+	var best_d: float = target["distance"]
 	# una piedra de granizo justo bajo el mouse le gana a todo (hay que reaccionar rápido)
 	if "cloud" in unlocked and _zap_cooldown <= 0.0:
 		for zone in get_tree().get_nodes_in_group("hail_zones"):
@@ -672,7 +699,7 @@ const ALWAYS := ["bone", "lamp", "umbrella", "pigeons"]
 ## Las de los poderes de teclado dependen del lado: las dibuja draw_power_keys.
 const TUTORIAL := {
 	"push": ["", "Quick double tap!"],
-	"wall": ["", "Heavy! Press and hold"],
+	"wall": ["", "Yellow means heavy! Press and hold"],
 	"slow": ["", "While your wall recharges, slow the threats on this side"],
 	"hold": ["CLIC", "Hold it: then it stays still"],
 	"catch": ["CLIC", "Grab it and throw it away"],
@@ -770,7 +797,7 @@ func _tutorial_candidate() -> Array:
 				return ["cover", light]
 	if _needs_tutorial("cloud"):
 		for zone in get_tree().get_nodes_in_group("hail_zones"):
-			if zone.is_active() and zone.dangerous_stone(dog) != null:
+			if zone.is_active() and zone.ready_to_teach(dog):
 				return ["cloud", zone]
 	if _needs_tutorial("lamp"):
 		for lamp in get_tree().get_nodes_in_group("street_lamps"):
@@ -842,7 +869,7 @@ func _draw_bridge_demo(pit: Node2D) -> void:
 	var hand := a.lerp(b, move)
 	if move > 0.0:
 		draw_line(a, hand, Color("a0703c"), 4.0)  # la tablita que se va armando
-	draw_texture_rect(preload("res://art/cursor/agarrar.png"), Rect2(hand + Vector2(-8, -12), Vector2(16, 16)), false)
+	draw_texture_rect(preload("res://art/cursor/agarrar.png"), Rect2(hand + Vector2(-9.5, -10), Vector2(16, 16)), false)
 
 
 # ------------------------------------------------------------------ avisos (sin cámara lenta)
@@ -1028,10 +1055,9 @@ func _draw() -> void:
 	if _bridge_from != null:
 		draw_line(to_local(_bridge_from), to_local(pointer_world()), Color("a0703c"), 5.0)
 	# Nube divina en el cursor
-	if cloud_active():
+	if _cursor == "nube":
 		var c := to_local(pointer_world())
-		for p in [Vector2(-11, 2), Vector2(-4, -5), Vector2(6, -4), Vector2(13, 2), Vector2(0, 4)]:
-			draw_circle(c + p, 8.0, Color(1, 1, 1, 0.9))
+		draw_texture_rect(CLOUD, Rect2(c - CLOUD_SIZE / 2.0, CLOUD_SIZE), false)
 	_draw_tutorial()
 	_draw_hint()
 	# Efectos de la mano
@@ -1107,7 +1133,7 @@ func _draw_slow_aim() -> void:
 	var comes := not dark_level and _something_comes(side)  # a oscuras no se avisa
 	var dir: Vector2 = DIRECTIONS[side]
 	var nudge := 3.0 * sin(Time.get_ticks_msec() / 130.0) if comes else 0.0
-	_draw_chevrons(self, to_local(dog.global_position + AIM_OFFSETS[side]) + dir * nudge, dir, Color(SLOW_COLOR, 0.95 if comes else 0.35))
+	_draw_chevrons(self, to_local(dog.global_position + AIM_OFFSETS[side]) + dir * nudge, dir, 0.95 if comes else 0.35)
 
 
 ## Muro: una pared dorada de ese lado (para el fondo, un techito detrás del perrito).

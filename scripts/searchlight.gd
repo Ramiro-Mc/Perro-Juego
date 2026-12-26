@@ -23,6 +23,9 @@ const BACK := preload("res://scenes/objects/back_car.tscn")
 ## El palo va detrás de la luz y la cabeza, adelante. Los dos dibujos comparten recorte.
 const ART := preload("res://art/objetos/reflector.png")
 const ART_HEAD := preload("res://art/objetos/reflector_cabeza.png")
+## La mano que lo tapa (el mismo dibujo que el cursor), y su tamaño en el juego.
+const ART_COVER := preload("res://art/objetos/reflector_tapado.png")
+const COVER_SIZE := 60.0
 ## Dónde va el dibujo (dibujado sobre el escenario, a 1/3), con la base en el piso y la lámpara a lamp_height 120.
 const ART_RECT := Rect2(-15.3, -134.0, 32.67, 136.0)
 
@@ -180,12 +183,10 @@ func _draw() -> void:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		draw_texture_rect(ART_HEAD, ART_RECT, false)
 		# la mano divina tapando
-		draw_circle(lamp + Vector2(0, -4), 18.0, Color(1, 0.95, 0.75, 0.85))
-		for i in 4:
-			draw_circle(lamp + Vector2(-12 + i * 8, -20), 5.0, Color(1, 0.95, 0.75, 0.85))
+		draw_texture_rect(ART_COVER, Rect2(lamp + Vector2(0, -6) - Vector2.ONE * COVER_SIZE / 2.0, Vector2.ONE * COVER_SIZE), false)
 		# cuánto falta para que se destape
 		var ring := Color(1, 0.35, 0.25) if _cover_left < 1.0 else Color(0.5, 0.85, 1.0)
-		draw_arc(lamp + Vector2(0, -6), 27.0, -PI / 2.0, -PI / 2.0 + TAU * _cover_left / cover_time, 32, ring, 4.0)
+		draw_arc(lamp + Vector2(0, -6), 33.0, -PI / 2.0, -PI / 2.0 + TAU * _cover_left / cover_time, 32, ring, 4.0)
 		return
 	var on_dog := _seen > 0.0
 	var col := Color(1, 0.3, 0.2, 0.35) if (on_dog or alarmed) else Color(1, 1, 0.75, 0.25)
@@ -195,9 +196,14 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	draw_circle(lamp + Vector2(0, 8), 6.0, Color(1, 1, 0.8) if not alarmed else Color(1, 0.3, 0.2))
 	draw_texture_rect(ART_HEAD, ART_RECT, false)
-	if _flash > 0.0 and int(_flash * 10) % 2 == 0:
-		draw_string(ThemeDB.fallback_font, lamp + Vector2(-8, -14), "!!", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 0.3, 0.2))
+	if _flash > 0.0 and _spotted <= 0.0 and int(_flash * 10) % 2 == 0:  # con el cartel "SPOTTED!" se pisarían
+		for x in [-7.0, 7.0]:
+			draw_texture_rect(WARNING, Rect2(lamp + Vector2(x - 5.7, -34), Vector2(11.4, 22.0)), false)
 
+
+const WARNING := preload("res://art/ui/avisos/exclamacion.png")
+const RED_LINE := preload("res://art/ui/avisos/linea_roja.png")
+const RED_ARROW := preload("res://art/ui/avisos/flecha_roja.png")
 
 func _draw_spotted(lamp: Vector2) -> void:
 	var a := clampf(_spotted / 0.5, 0.0, 1.0)
@@ -209,8 +215,13 @@ func _draw_spotted(lamp: Vector2) -> void:
 		var dashes := 14
 		for i in dashes:
 			if i % 2 == 0:
-				draw_line(lamp.lerp(target, float(i) / dashes), lamp.lerp(target, float(i + 1) / dashes), Color(1, 0.3, 0.2, 0.8 * a), 3.0)
+				var dash := (target - lamp) / dashes
+				var dash_size := Vector2(dash.length() * RED_LINE.get_width() / RED_LINE.get_height(), dash.length())
+				draw_set_transform(lamp + dash * (i + 0.5), dash.angle() + PI / 2.0)  # el dibujo está parado
+				draw_texture_rect(RED_LINE, Rect2(-dash_size / 2.0, dash_size), false, Color(1, 1, 1, 0.9 * a))
 		# flecha en el borde: de acá sale un perrero
 		var dir := signf(target.x - lamp.x)
-		draw_colored_polygon(PackedVector2Array([target + Vector2(-14 * dir, -10), target + Vector2(-14 * dir, 10), target]), Color(1, 0.3, 0.2, a))
+		draw_set_transform(target, 0.0, Vector2(-dir, 1.0))  # el dibujo apunta a la izquierda
+		draw_texture_rect(RED_ARROW, Rect2(0.0, -14.0, 23.6, 28.0), false, Color(1, 1, 1, a))
+		draw_set_transform(Vector2.ZERO)
 	WoodSign.draw_tag(self, lamp + Vector2(0, -34), "SPOTTED!", 22, Color("c4331f"), a)

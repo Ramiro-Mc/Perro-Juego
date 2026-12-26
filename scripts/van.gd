@@ -34,16 +34,21 @@ extends Threat
 ## Tamaño del dibujo (1 = unos 100 x 50 px). La trompa queda siempre en el mismo lugar: crece hacia atrás y hacia arriba.
 @export var art_size := 1.8
 
-## Por ahora la camioneta nueva tiene un solo dibujo; si llegan más, se agregan a la lista.
-const ART := [preload("res://art/objetos/camioneta_1.png")]
+## Los cuadros completos de Santiago: andando con la puerta cerrada y, cuando suelta un perro, con la puerta abierta.
+const ART := [preload("res://art/objetos/camioneta_1.png"), preload("res://art/objetos/camioneta_2.png"), preload("res://art/objetos/camioneta_3.png"), preload("res://art/objetos/camioneta_4.png")]
+const ART_OPEN := [preload("res://art/objetos/camioneta_abierta_1.png"), preload("res://art/objetos/camioneta_abierta_2.png"), preload("res://art/objetos/camioneta_abierta_3.png"), preload("res://art/objetos/camioneta_abierta_4.png")]
 ## El dibujo va a tamaño original, más grande que los demás, para que se vea bien en grande.
 const ART_SCALE := 0.122
 const ART_FPS := 6.0
 ## Acelerando, los dibujos pasan más rápido.
 const SURGE_FPS := 14.0
 ## Dónde están la trompa y el piso en el dibujo, y cuánto miden la camioneta de largo y de alto (en píxeles del dibujo).
-const ART_NOSE := Vector2(864, 434)
+const ART_NOSE := Vector2(904, 434)
 const ART_BODY := Vector2(841, 414)
+## Dónde empieza el hueco de la puerta abierta, de atrás para adelante (en píxeles del dibujo).
+const DOORWAY_X := 320.0
+## Segundos que pasan entre que se abre la puerta y salta el perro.
+const DOOR_TIME := 0.25
 ## La trompa va esta distancia adelante de la posición.
 const NOSE := 36.0
 ## Lo atrapa cuando la trompa le toca la cola: a esta distancia entre la posición y el perrito.
@@ -57,11 +62,12 @@ var _bounce := 0.0
 var _frame := 0.0
 var _surge: Node2D = null  # el tramo donde está acelerando (null = va normal)
 var _surge_done := ""  # el tramo que ya se cortó con un golpe: hasta el próximo no acelera
+var _door_open := false
 var _had_chance := false  # desde el último golpe cayó algo para tirarle: ya lo puede atrapar
 
 
 func _init() -> void:
-	rewind_props.append_array(["_knockback", "_knock_speed", "_dizzy", "_hit_by", "_surge_done", "_had_chance"])
+	rewind_props.append_array(["_knockback", "_knock_speed", "_dizzy", "_hit_by", "_surge_done", "_had_chance", "_door_open"])
 
 
 func _ready() -> void:
@@ -87,6 +93,7 @@ func _body() -> Rect2:
 
 ## Chocó contra el Muro: retrocede menos que con algo que le tiran.
 func wall_hit() -> void:
+	GameManager.play_sound("van_brake")
 	knock(wall_distance)
 
 
@@ -125,6 +132,7 @@ func _update(delta: float) -> void:
 	if dog == null:
 		return
 	_check_crashes()
+	_door_open = _dog_at_door()
 	_update_surge(dog)
 	_frame += delta * (SURGE_FPS if _surge else ART_FPS)
 	if _knockback > 0.0:
@@ -144,6 +152,20 @@ func _update(delta: float) -> void:
 		global_position.x = minf(global_position.x, _wait_limit(dog, before, delta))
 	if dog.is_alive() and dog.global_position.x - global_position.x < CATCH_DISTANCE:
 		dog.die()
+
+
+## true si uno de sus perros está por salir o saliendo: la puerta queda abierta hasta que pasó entero.
+func _dog_at_door() -> bool:
+	return get_tree().get_nodes_in_group("threats").any(func(t): return t.get("from_van") and t.active and not t.retired and t.leaving)
+
+
+## La x donde empieza el hueco de la puerta, en el mundo: lo que está más atrás queda tapado por la camioneta.
+func door_edge() -> float:
+	return global_position.x + NOSE + (DOORWAY_X - ART_NOSE.x) * ART_SCALE * art_size
+
+
+func door_open() -> bool:
+	return _door_open
 
 
 ## Cuánto más rápido que el perrito va ahora.
@@ -196,6 +218,7 @@ func _check_crashes() -> void:
 				_surge_done = _surge.name
 			_had_chance = false
 			knock(crash_distance)
+			GameManager.play_sound("object_hit")
 			threat.retire()
 
 
@@ -223,7 +246,8 @@ func _draw() -> void:
 		return
 	var y := -absf(sin(_bounce * 12.0)) * 1.5
 	draw_set_transform(Vector2(NOSE, y), 0.0, Vector2.ONE * ART_SCALE * art_size)
-	draw_texture(ART[int(_frame) % ART.size()], -ART_NOSE)
+	var art := ART_OPEN if _door_open else ART
+	draw_texture(art[int(_frame) % art.size()], -ART_NOSE)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	var body := _body()
 	body.position -= global_position

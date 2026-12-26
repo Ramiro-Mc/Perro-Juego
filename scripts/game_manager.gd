@@ -17,8 +17,8 @@ const LEVEL_NAMES := ["The Park", "The City", "The Dog Pound", "The Neighborhood
 enum Difficulty { NORMAL, VERY_HARD, LIMIT }
 const DIFFICULTIES := [
 	{"name": "Normal", "folder": "", "text": "The puppy's adventure.", "unlock": ""},
-	{"name": "Very Hard", "folder": "muy_dificil/", "text": "Many more things at once.", "opening": "very_hard", "unlock": "Finish the game"},
-	{"name": "Extreme", "folder": "limite/", "text": "As hard as it gets and still beatable.", "opening": "extreme", "unlock": "Collect all 12 bones\nin a single difficulty"},
+	{"name": "Very Hard", "folder": "muy_dificil/", "text": "Many more things at once.", "opening": "very_hard", "closing": "very_hard_ending", "unlock": "Finish the game"},
+	{"name": "Extreme", "folder": "limite/", "text": "As hard as it gets and still beatable.", "opening": "extreme", "closing": "extreme_ending", "unlock": "Collect all 12 bones\nin a single difficulty"},
 ]
 const DIFFICULTY_SCENE := "res://scenes/difficulty_select.tscn"
 const TUTORIAL_SCENE := "res://scenes/tutorial.tscn"
@@ -60,7 +60,7 @@ const AUDIO_FOLDER := "res://audio/"
 const MUSIC_DB := {"menu": -13.5, "historia": -1.0, "parque": -7.0, "ciudad": -8.0, "perrera": 1.0, "barrio": -7.5, "victoria": 9.0}
 const MUSIC_DB_DEFAULT := -8.0
 ## Temas con introducción: segundo desde el que se repiten. Lo de antes suena una sola vez al empezar.
-const MUSIC_LOOP_FROM := {"menu": 64.0, "ciudad": 8.0, "perrera": 56.88887, "barrio": 38.4}
+const MUSIC_LOOP_FROM := {"menu": 64.0, "ciudad": 8.0, "perrera": 56.88887, "barrio": 38.4, "parque": 72.0}
 ## Temas que suenan una sola vez (los demás van en loop).
 const MUSIC_ONCE := ["victoria"]
 const MUSIC_FADE_OUT := 0.8  # segundos que tarda en irse el tema anterior
@@ -69,16 +69,25 @@ const MUSIC_FADE_OUT_ONCE := 2.2
 ## Segundo desde el que arranca un tema: en el de victoria, para que la melodía entre a los 1,8 s, junto con los resultados.
 const MUSIC_START_FROM := {"victoria": 0.7}
 ## Volumen de cada sonido de fondo, en dB: queda unos 35 dB por debajo de la música para no taparla.
-const AMBIENCE_DB := {"parque": -31.0, "barrio": -25.0}
+const AMBIENCE_DB := {"parque": -31.0, "ciudad": -17.0, "barrio": -25.0}  # la lluvia va más fuerte: es la tormenta del nivel
 const AMBIENCE_DB_DEFAULT := -32.0
 ## Cuánto sube el sonido de fondo cuando termina la música de ganar, y en cuántos segundos.
-const AMBIENCE_WIN_BOOST := 26.0
+const AMBIENCE_WIN_BOOST := {"ciudad": 12.0}
+const AMBIENCE_WIN_BOOST_DEFAULT := 26.0
 const AMBIENCE_WIN_TIME := 2.0
 ## Volumen de cada efecto, en dB (los que no están van en 0). Se suma al que pide cada lugar del código.
 const SOUND_DB := {"hand_push": 8.0, "rewind": 3.0, "bone_get": 3.0, "checkpoint": 6.0, "bike_bell": 5.0,
-	"dogcatcher": -4.0, "alarm": 6.0, "thunder": 4.0, "van_engine": 9.0}
+	"dogcatcher": -4.0, "alarm": 6.0, "thunder": 4.0, "van_engine": 9.0,
+	"skate_thrown": -8.0, "ball_bounce": 2.0, "trash_fall": 6.0, "falling": 13.0, "object_hit": 9.0, "bridge": 9.0,
+	"cover": -4.0, "wall": 7.0, "freeze": -2.0, "hail_zap": 11.0, "pigeons_fly": 6.0,
+	"dog_wake": -10.0, "dog_whimper": -1.0, "dog_sniff": 14.0, "dog_happy": 3.0,
+	"big_bark": -11.0, "cart_rattle": 2.0, "trash_roll": 4.0, "pot_break": 9.0, "umbrella_open": 11.0, "lamp_on": -2.0,
+	"heavy_hit": -1.0, "van_brake": 7.0,
+	"ui_hover": 6.0, "ui_click": 5.0}
 ## Efectos largos: no se enciman consigo mismos y se cortan al rebobinar, al ganar o al salir del nivel.
-const LONG_SOUNDS := ["alarm", "thunder", "van_engine"]
+const LONG_SOUNDS := ["alarm", "thunder", "van_engine", "freeze"]
+## Estos también se cortan, pero puede sonar más de uno a la vez (caen varias cosas juntas).
+const CUT_SOUNDS := ["falling", "slow"]
 
 ## Dificultad elegida. Cada una guarda sus propios huesitos, niveles terminados y marcas:
 ## bones, completed y best son siempre los de la elegida.
@@ -116,6 +125,9 @@ var best := {}
 var run_returns := 0  # veces que volvió a una banderita
 var run_saves := 0  # empujones en el último instante (tecla dorada)
 
+## La persona salió de la pantalla completa (solo en la web).
+signal fullscreen_exited
+var _fullscreen_callback: JavaScriptObject  # hay que guardarlo: si se libera, deja de avisar
 var _music: AudioStreamPlayer
 var _ambience: AudioStreamPlayer
 var _ambience_name := ""
@@ -123,7 +135,9 @@ var _ambience_tween: Tween
 var _long_sounds := {}  # nombre -> reproductor, de los LONG_SOUNDS que están sonando
 ## Volumen de 0 a 1, por separado para la música y los efectos (se guarda con el progreso).
 var music_volume := 0.8
-var sfx_volume := 0.8
+var sfx_volume := SFX_VOLUME_DEFAULT
+const SFX_VOLUME_DEFAULT := 0.4
+const OLD_SFX_DEFAULT := 0.8  # el de antes: sonaban muy fuerte
 
 
 func _ready() -> void:
@@ -131,8 +145,13 @@ func _ready() -> void:
 	load_progress()
 	_apply_volumes()
 	_setup_input()
+	_watch_fullscreen()
 	get_tree().node_added.connect(_add_button_sounds)
 	_setup_menu_hand()
+	# la primera escena ya entró al árbol antes de este _ready: node_added no avisa de sus botones
+	for button in get_tree().root.find_children("*", "BaseButton", true, false):
+		_add_button_sounds(button)
+		_add_menu_hand(button)
 
 
 func start_game() -> void:
@@ -222,13 +241,18 @@ func _change_scene(path: String) -> void:
 	get_tree().change_scene_to_file(path)
 
 
-## Slides que tocan en la dificultad elegida. Las que tienen "opening" lo muestran en lugar de la intro
-## y saltean las de entre niveles ("" = no mostrar nada); el final se ve siempre.
+## Slides que tocan en la dificultad elegida. Las que tienen "opening" lo muestran en lugar de la intro,
+## "closing" en lugar del final, y saltean las de entre niveles ("" = no mostrar nada).
 func _slides_for(group: String) -> String:
-	var opening: String = DIFFICULTIES[difficulty].get("opening", "")
-	if opening.is_empty() or group == "ending":
+	var info: Dictionary = DIFFICULTIES[difficulty]
+	if not info.has("opening"):
 		return group
-	return opening if group == "intro" else ""
+	match group:
+		"intro":
+			return info["opening"]
+		"ending":
+			return info["closing"]
+	return ""
 
 
 func load_level(index: int) -> void:
@@ -273,10 +297,15 @@ func _use_difficulty(value: int) -> void:
 func difficulty_unlocked(value: int) -> bool:
 	match value:
 		Difficulty.VERY_HARD:
-			return _progress.any(func(p): return p["completed"].size() >= LEVELS.size())
+			return range(DIFFICULTIES.size()).any(difficulty_finished)
 		Difficulty.LIMIT:
 			return _progress.any(func(p): return _count_bones(p["bones"]) >= LEVELS.size() * BONES_PER_LEVEL)
 	return true
+
+
+## true si terminó los 4 niveles en esa dificultad alguna vez: lleva el huesito dorado en los menús.
+func difficulty_finished(value: int) -> bool:
+	return _progress[value]["completed"].size() >= LEVELS.size()
 
 
 func _count_bones(by_level: Dictionary) -> int:
@@ -331,6 +360,7 @@ func save_progress() -> void:
 	cfg.set_value("opciones", "tutorial_ofrecido", tutorial_offered)
 	cfg.set_value("opciones", "volumen_musica", music_volume)
 	cfg.set_value("opciones", "volumen_efectos", sfx_volume)
+	cfg.set_value("opciones", "volumen_version", 2)
 	cfg.save(SAVE_PATH)
 
 
@@ -361,6 +391,9 @@ func load_progress() -> void:
 	tutorial_offered = cfg.get_value("opciones", "tutorial_ofrecido", false)
 	music_volume = clampf(cfg.get_value("opciones", "volumen_musica", music_volume), 0.0, 1.0)
 	sfx_volume = clampf(cfg.get_value("opciones", "volumen_efectos", sfx_volume), 0.0, 1.0)
+	# Las partidas viejas guardaban 0.8 aunque nadie tocara la barra: esas pasan al volumen inicial nuevo, una sola vez.
+	if not cfg.has_section_key("opciones", "volumen_version") and is_equal_approx(sfx_volume, OLD_SFX_DEFAULT):
+		sfx_volume = SFX_VOLUME_DEFAULT
 
 
 ## Se llama cuando el perrito muere: el nivel vuelve a empezar desde el principio.
@@ -423,13 +456,14 @@ func go_to_level_select() -> void:
 
 
 ## Reproduce res://audio/<nombre>.ogg (o .wav). Si el archivo no existe todavía, no hace nada.
-func play_sound(sound_name: String, volume_db := 0.0) -> void:
+## Devuelve el reproductor (o null), por si hay que cortarlo antes con fade_sound.
+func play_sound(sound_name: String, volume_db := 0.0) -> AudioStreamPlayer:
 	var stream := _load_audio(sound_name)
 	if stream == null:
-		return
+		return null
 	var current = _long_sounds.get(sound_name)
 	if is_instance_valid(current) and current.get_playback_position() < 1.0:
-		return  # recién empezó: no arranca de nuevo
+		return current  # recién empezó: no arranca de nuevo
 	var player := AudioStreamPlayer.new()
 	player.stream = stream
 	player.volume_db = volume_db + SOUND_DB.get(sound_name, 0.0)
@@ -439,22 +473,33 @@ func play_sound(sound_name: String, volume_db := 0.0) -> void:
 	if LONG_SOUNDS.has(sound_name):
 		_fade_long_sound(sound_name)
 		_long_sounds[sound_name] = player
+	if CUT_SOUNDS.has(sound_name):
+		player.add_to_group("cut_sounds")
 	player.play()
+	return player
 
 
 ## Corta los efectos largos que sigan sonando (truenos, alarma, camioneta).
 func stop_long_sounds() -> void:
 	for sound_name in _long_sounds.keys():
 		_fade_long_sound(sound_name)
+	for player in get_tree().get_nodes_in_group("cut_sounds"):
+		fade_sound(player, 0.4)
 
 
 func _fade_long_sound(sound_name: String) -> void:
 	var old = _long_sounds.get(sound_name)
 	_long_sounds.erase(sound_name)
-	if is_instance_valid(old) and not old.is_queued_for_deletion():
-		var fade_out: Tween = old.create_tween()
-		fade_out.tween_property(old, "volume_db", -50.0, 0.4)
-		fade_out.tween_callback(old.queue_free)
+	fade_sound(old, 0.4)
+
+
+## Apaga de a poco un efecto que devolvió play_sound. Si ya terminó, no hace nada.
+func fade_sound(player, time := 0.15) -> void:
+	if not is_instance_valid(player) or player.is_queued_for_deletion():
+		return
+	var fade_out: Tween = player.create_tween()
+	fade_out.tween_property(player, "volume_db", -50.0, time)
+	fade_out.tween_callback(player.queue_free)
 
 
 func _load_audio(sound_name: String) -> AudioStream:
@@ -498,8 +543,16 @@ func play_music(place: String) -> void:
 	if not MUSIC_ONCE.has(place):
 		_music.finished.connect(_music.play)  # loop de los .wav y .mp3
 	else:
-		_music.finished.connect(_fade_ambience.bind(AMBIENCE_WIN_BOOST, AMBIENCE_WIN_TIME))
+		_music.finished.connect(_after_victory)
 	_music.play(MUSIC_START_FROM.get(place, 0.0))
+
+
+## Terminó la música de ganar: sube el sonido de fondo del lugar. Si el lugar no tiene (la perrera), vuelve su música.
+func _after_victory() -> void:
+	if _ambience:
+		_fade_ambience(AMBIENCE_WIN_BOOST.get(_ambience_name, AMBIENCE_WIN_BOOST_DEFAULT), AMBIENCE_WIN_TIME)
+	else:
+		play_music(_ambience_name)
 
 
 ## Calla la música y el sonido de fondo (para un video con su propio sonido); con false siguen desde donde estaban.
@@ -552,19 +605,34 @@ func _fade_ambience(boost: float, time: float) -> void:
 func _add_button_sounds(node: Node) -> void:
 	if node is Button and not node.pressed.is_connected(play_sound.bind("ui_click")):
 		node.pressed.connect(play_sound.bind("ui_click"))
-		node.mouse_entered.connect(func(): if not node.disabled: play_sound("ui_hover"))
+		var born := Time.get_ticks_msec()
+		node.mouse_entered.connect(func():
+			# los botones recién creados pasan un instante por la esquina: eso no es pasarles el mouse
+			if not node.disabled and node.is_visible_in_tree() and Time.get_ticks_msec() - born > 300:
+				play_sound("ui_hover"))
 
 
 ## En los menús, la mano apunta con el dedo sobre todo lo que se puede elegir (botones y barras de volumen).
 ## Para cambiar el dibujo alcanza con pisar el PNG: 48 x 48, con la punta del dedo en MENU_HAND_HOTSPOT.
 const MENU_HAND := "res://art/cursor/apuntar.png"
-const MENU_HAND_HOTSPOT := Vector2(17, 2)
+const MENU_HAND_HOTSPOT := Vector2(7, 10)
+## Fuera de los botones, la mano abierta: la flecha del sistema no se ve nunca.
+const OPEN_HAND := "res://art/cursor/mano.png"
+const OPEN_HAND_HOTSPOT := Vector2(28, 28)
 
 
 func _setup_menu_hand() -> void:
+	show_open_hand()
 	if ResourceLoader.exists(MENU_HAND):
 		Input.set_custom_mouse_cursor(load(MENU_HAND), Input.CURSOR_POINTING_HAND, MENU_HAND_HOTSPOT)
 	get_tree().node_added.connect(_add_menu_hand)
+
+
+## La mano abierta en lugar de la flecha. En los niveles, god.gd la cambia según lo que hace.
+func show_open_hand() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if ResourceLoader.exists(OPEN_HAND):
+		Input.set_custom_mouse_cursor(load(OPEN_HAND), Input.CURSOR_ARROW, OPEN_HAND_HOTSPOT)
 
 
 func _add_menu_hand(node: Node) -> void:
@@ -575,7 +643,7 @@ func _add_menu_hand(node: Node) -> void:
 		_update_menu_hand(node)
 
 
-## Lo que está bloqueado no se puede elegir: ahí queda la flecha.
+## Lo que está bloqueado no se puede elegir: ahí queda la mano abierta.
 func _update_menu_hand(button: BaseButton) -> void:
 	var shape := Control.CURSOR_ARROW if button.disabled else Control.CURSOR_POINTING_HAND
 	if button.mouse_default_cursor_shape != shape:
@@ -617,7 +685,38 @@ func _setup_input() -> void:
 	_add_key_action("dir_right", [KEY_D, KEY_RIGHT])
 	_add_key_action("dir_back", [KEY_W, KEY_UP])
 	_add_key_action("retry_checkpoint", [KEY_R])
-	_add_key_action("back_to_menu", [KEY_ESCAPE])
+	# la P hace lo mismo que Esc: en la web, a pantalla completa, el navegador usa Esc para salir de ahí
+	_add_key_action("back_to_menu", [KEY_ESCAPE, KEY_P])
+	_add_key_action("ui_cancel", [KEY_P])
+
+
+## En la web avisa con `fullscreen_exited` al salir de la pantalla completa. Esc no le llega al juego en ese
+## momento, y adentro del marco de itch.io `fullscreenElement` está vacío: por eso se mira también el tamaño
+## (si cubre la pantalla, o si el marco se achicó de golpe en las dos medidas).
+func _watch_fullscreen() -> void:
+	if not OS.has_feature("web"):
+		return
+	_fullscreen_callback = JavaScriptBridge.create_callback(func(_args): fullscreen_exited.emit.call_deferred())
+	JavaScriptBridge.get_interface("window").onGameFullscreenExited = _fullscreen_callback
+	JavaScriptBridge.eval("""(function () {
+		var mode = window.matchMedia('(display-mode: fullscreen)');
+		function isFull() {
+			return !!document.fullscreenElement || mode.matches
+				|| (window.innerWidth >= screen.width - 1 && window.innerHeight >= screen.height - 1);
+		}
+		var was = isFull(), width = window.innerWidth, height = window.innerHeight;
+		function check() {
+			var now = isFull();
+			var shrunk = window.innerWidth < width * 0.95 && window.innerHeight < height * 0.95;
+			if (!now && (was || shrunk)) window.onGameFullscreenExited();
+			was = now;
+			width = window.innerWidth;
+			height = window.innerHeight;
+		}
+		window.addEventListener('resize', check);
+		document.addEventListener('fullscreenchange', check);
+		if (mode.addEventListener) mode.addEventListener('change', check);
+	})()""", true)
 
 
 func _add_key_action(action: String, keys: Array) -> void:

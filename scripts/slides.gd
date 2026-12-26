@@ -1,6 +1,6 @@
 extends Control
 ## Muestra un grupo de slides de historia (ver story.gd). El texto se escribe de a poco, como en una visual novel.
-## Clic o cualquier tecla: si se está escribiendo, lo muestra completo; si ya terminó, pasa a la siguiente. Esc: saltear.
+## Clic o cualquier tecla: si se está escribiendo, lo muestra completo; si ya terminó, pasa a la siguiente. Esc o P: saltear.
 
 const LETTERS_PER_SECOND := 40.0  # más alto = se escribe más rápido
 const PAUSE_SENTENCE := 0.3  # segundos de pausa después de . ! ?
@@ -11,7 +11,7 @@ const BUBBLE_COLOR := Color(1.0, 0.973, 0.925, 0.8)  # el último número es la 
 const BUBBLE_WIDTH := 600.0  # si la slide no dice otro en story.gd
 const BUBBLE_MARGIN := 10.0  # del globo al borde de la pantalla
 const BUBBLE_LINE_SPACING := -3  # renglones un poco más juntos, para que el globo tape menos
-const HINT_SPACE := 22.0  # lo que baja el globo de arriba a la derecha, para no tapar "Esc to skip"
+const HINT_SPACE := 22.0  # lo que baja el globo de arriba a la derecha, para no tapar "Esc or P to skip"
 
 @onready var picture: TextureRect = $Picture
 @onready var placeholder: Label = $Placeholder
@@ -175,7 +175,7 @@ func _show(index: int) -> void:
 	_zoom_from = slide.get("zoom_from", 0.5)
 	_fit_picture()
 	_place_bubble(slide.get("bubble", "bottom"), slide.get("width", BUBBLE_WIDTH))
-	hint.text = "Esc to skip  (%d/%d)" % [index + 1, _slides.size()]
+	hint.text = "Esc or P to skip  (%d/%d)" % [index + 1, _slides.size()]
 	modulate.a = 0.0
 	var tween := create_tween()
 	tween.tween_property(self, "modulate:a", 1.0, 0.35)

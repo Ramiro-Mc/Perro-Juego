@@ -7,6 +7,11 @@ extends Control
 ## o "CARICIA" (la mano que va y viene: mover el mouse encima del perrito).
 
 const HAND := preload("res://art/ui/mano_caricia.png")
+## Las cuatro teclas del juego, dibujadas (Salvador). Las demás se arman con madera y letra.
+const KEY_ART := {
+	"A": preload("res://art/ui/teclas/tecla_a.png"), "W": preload("res://art/ui/teclas/tecla_w.png"),
+	"D": preload("res://art/ui/teclas/tecla_d.png"), "E": preload("res://art/ui/teclas/tecla_e.png"),
+}
 
 @export var key := "A"
 
@@ -41,6 +46,12 @@ static func draw_key(ci: CanvasItem, center: Vector2, key_name: String, height: 
 		return
 	if key_name in ["CLIC", "CLIC_DER", "RUEDA", "MOUSE"]:
 		_draw_mouse(ci, center, s, alpha, key_name)
+		return
+	if key_name in KEY_ART:
+		var art: Texture2D = KEY_ART[key_name]
+		var art_size := Vector2(art.get_width() / float(art.get_height()), 1.0) * height * 1.12
+		var tint := Color(1.3, 1.3, 1.0, alpha) if gold else Color(1, 1, 1, alpha)
+		ci.draw_texture_rect(art, Rect2(center + Vector2(0, 1.5 * s) - art_size / 2.0, art_size), false, tint)
 		return
 	var w := key_width(key_name) * s
 	var rect := Rect2(center - Vector2(w, height) / 2.0, Vector2(w, height))

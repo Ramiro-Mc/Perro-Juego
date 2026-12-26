@@ -382,9 +382,9 @@ script = ExtResource("credits")
 
 [node name="Madera1" type="NinePatchRect" parent="Diorama/CreditosPanel"]
 offset_left = 580.0
-offset_top = 110.0
+offset_top = 50.0
 offset_right = 1340.0
-offset_bottom = 264.0
+offset_bottom = 204.0
 rotation = 0.0
 pivot_offset = Vector2(380.0, 77.0)
 mouse_filter = 2
@@ -405,9 +405,9 @@ vertical_alignment = 1
 
 [node name="SantiagoPereira" type="NinePatchRect" parent="Diorama/CreditosPanel"]
 offset_left = 580.0
-offset_top = 290.0
+offset_top = 222.0
 offset_right = 1340.0
-offset_bottom = 391.0
+offset_bottom = 323.0
 rotation = 0.008
 pivot_offset = Vector2(380, 50.5)
 texture = ExtResource("madera_controles")
@@ -429,16 +429,16 @@ vertical_alignment = 1
 
 [node name="CamilaMariscal" type="NinePatchRect" parent="Diorama/CreditosPanel"]
 offset_left = 580.0
-offset_top = 404.0
+offset_top = 333.0
 offset_right = 1340.0
-offset_bottom = 505.0
+offset_bottom = 434.0
 rotation = -0.007
 pivot_offset = Vector2(380, 50.5)
 texture = ExtResource("madera_niveles")
 patch_margin_left = 40
 patch_margin_right = 40
 script = ExtResource("credit_row")
-links = PackedStringArray()
+links = PackedStringArray("https://github.com/choripan22")
 
 [node name="Texto" type="Label" parent="Diorama/CreditosPanel/CamilaMariscal"]
 layout_mode = 1
@@ -453,16 +453,16 @@ vertical_alignment = 1
 
 [node name="RoccoArteaga" type="NinePatchRect" parent="Diorama/CreditosPanel"]
 offset_left = 580.0
-offset_top = 518.0
+offset_top = 444.0
 offset_right = 1340.0
-offset_bottom = 619.0
+offset_bottom = 545.0
 rotation = -0.005
 pivot_offset = Vector2(380, 50.5)
 texture = ExtResource("madera_controles")
 patch_margin_left = 24
 patch_margin_right = 24
 script = ExtResource("credit_row")
-links = PackedStringArray()
+links = PackedStringArray("discord:roquito1974")
 
 [node name="Texto" type="Label" parent="Diorama/CreditosPanel/RoccoArteaga"]
 layout_mode = 1
@@ -477,16 +477,16 @@ vertical_alignment = 1
 
 [node name="SalvadorVallejos" type="NinePatchRect" parent="Diorama/CreditosPanel"]
 offset_left = 580.0
-offset_top = 632.0
+offset_top = 555.0
 offset_right = 1340.0
-offset_bottom = 733.0
+offset_bottom = 656.0
 rotation = 0.007
 pivot_offset = Vector2(380, 50.5)
 texture = ExtResource("madera_niveles")
 patch_margin_left = 40
 patch_margin_right = 40
 script = ExtResource("credit_row")
-links = PackedStringArray()
+links = PackedStringArray("https://www.youtube.com/@Fideeeer")
 
 [node name="Texto" type="Label" parent="Diorama/CreditosPanel/SalvadorVallejos"]
 layout_mode = 1
@@ -501,9 +501,9 @@ vertical_alignment = 1
 
 [node name="RamiroMartinezCastro" type="NinePatchRect" parent="Diorama/CreditosPanel"]
 offset_left = 580.0
-offset_top = 746.0
+offset_top = 666.0
 offset_right = 1340.0
-offset_bottom = 847.0
+offset_bottom = 767.0
 rotation = -0.006
 pivot_offset = Vector2(380, 50.5)
 texture = ExtResource("madera_controles")
@@ -521,4 +521,28 @@ offset_right = 700.0
 theme_override_colors/font_color = Color(0.353, 0.208, 0.133, 1)
 theme_override_font_sizes/font_size = 36
 text = "Ramiro Martinez Castro: Code"
+vertical_alignment = 1
+
+[node name="EmilianoArevalo" type="NinePatchRect" parent="Diorama/CreditosPanel"]
+offset_left = 580.0
+offset_top = 777.0
+offset_right = 1340.0
+offset_bottom = 878.0
+rotation = 0.007
+pivot_offset = Vector2(380, 50.5)
+texture = ExtResource("madera_niveles")
+patch_margin_left = 40
+patch_margin_right = 40
+script = ExtResource("credit_row")
+links = PackedStringArray("discord:sp.ema")
+
+[node name="Texto" type="Label" parent="Diorama/CreditosPanel/EmilianoArevalo"]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 56.0
+offset_right = 700.0
+theme_override_colors/font_color = Color(0.353, 0.208, 0.133, 1)
+theme_override_font_sizes/font_size = 36
+text = "Emiliano Arevalo: Development Supervisor, Art"
 vertical_alignment = 1

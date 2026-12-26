@@ -14,11 +14,12 @@ signal petted_enough
 
 const DOG := preload("res://scripts/dog.gd")
 const HAND := preload("res://art/cursor/acariciar.png")
-const HAND_HOTSPOT := Vector2(22, 28)  # el mismo que en god.gd
+const HAND_HOTSPOT := Vector2(25, 24)  # el mismo que en god.gd
 ## Una forma de cursor que el juego no usa: así la mano aparece solo encima del perrito.
 const HAND_SHAPE := Input.CURSOR_HELP
 const BODY := Rect2(0.0, 0.37, 1.0, 0.63)  # dónde está el perrito adentro del dibujo (de 0 a 1)
 const HEART_EVERY := 0.3
+const SOUND_EVERY := 3.0  # segundos entre un sonidito y otro mientras lo acarician
 const HEART_LIFE := 1.2  # como en el nivel
 const HEART_RISE := 110.0
 const HEART_SCALE := 5.0
@@ -26,6 +27,7 @@ const HEART_SCALE := 5.0
 var _petted := 0.0
 var _still := INF  # segundos desde el último movimiento sobre el perrito
 var _next_heart := 0.0
+var _next_sound := 0.0
 var _hand := Vector2.ZERO
 var _hearts: Array[Dictionary] = []  # {"pos", "age"}
 
@@ -57,12 +59,17 @@ func _process(delta: float) -> void:
 	if _still <= max_pause:
 		_petted += delta
 		_next_heart -= delta
+		_next_sound -= delta
+		if _next_sound <= 0.0:
+			_next_sound = SOUND_EVERY
+			GameManager.play_sound("dog_calm")
 		if _next_heart <= 0.0:
 			_next_heart = HEART_EVERY
 			_hearts.append({"pos": _hand + Vector2(randf_range(-45, 45), -35), "age": 0.0})
 	else:
 		_petted = 0.0
 		_next_heart = 0.0
+		_next_sound = maxf(0.0, _next_sound - delta)
 	if not _hearts.is_empty():
 		for heart in _hearts:
 			heart.age += delta

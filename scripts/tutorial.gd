@@ -70,10 +70,9 @@ func _ready() -> void:
 	_exit_label = Label.new()
 	_exit_label.text = "Esc: skip" if GameManager.tutorial_then_play else "Esc: exit"
 	_exit_label.add_theme_font_size_override("font_size", Tipo.LABEL)
-	_exit_label.add_theme_color_override("font_outline_color", Tipo.OUTLINE)
-	_exit_label.add_theme_constant_override("outline_size", 4)
-	_exit_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 8)
+	WoodSign.back_label(_exit_label)
 	hud.add_child(_exit_label)
+	_exit_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 18)
 	_prompt = Node2D.new()
 	_prompt.z_index = 100
 	_prompt.draw.connect(_draw_prompt)

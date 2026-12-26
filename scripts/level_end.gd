@@ -18,7 +18,7 @@ const RECORD_TIME := 0.2   # el salto del aviso de récord
 const BUTTONS_TIME := 0.2  # lo que tardan los botones en aparecer y andar
 
 var _first_button: Button
-var _buttons: HBoxContainer
+var _buttons: Control
 var _bone_row: BoneRow
 var _bone_count: Label
 var _bones_shown: Array
@@ -33,73 +33,81 @@ var _done := false
 func setup(level_name: String, end_text: String, bones_now: Array, bones_before: Array, seconds: float, returns: int, saves: int, improved: Dictionary, is_last: bool) -> void:
 	layer = 20
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	center.anchor_left = 0.5
-	add_child(center)
-	# entra desde la derecha
-	center.modulate.a = 0.0
-	center.offset_left = SLIDE
-	center.offset_right = SLIDE
+	# hoja de carteles: entra desde la derecha
+	var board := WoodSign.make_board(self, 1.0)
+	board.modulate.a = 0.0
+	var rest := board.position.x
+	board.position.x = rest + SLIDE
 	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	tween.tween_property(center, "modulate:a", 1.0, 0.3)
-	tween.tween_property(center, "offset_left", 0.0, 0.4)
-	tween.tween_property(center, "offset_right", 0.0, 0.4)
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", SignButton.paper_style(Tipo.PAPER, 16, 2))
-	panel.custom_minimum_size = Vector2(300, 0)
-	center.add_child(panel)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 8)
-	panel.add_child(box)
-	box.add_child(_label("%s: done!" % level_name, Tipo.H2))
-	box.add_child(_label(end_text, Tipo.LABEL))
+	tween.tween_property(board, "modulate:a", 1.0, 0.3)
+	tween.tween_property(board, "position:x", rest, 0.4)
+	WoodSign.add_post(board, 1410, 60, 1080)
+	WoodSign.add_title(board, "%s: done!" % level_name, Rect2(1010, 36, 800, 136), 66, -1.0)
 	# huesitos: los de antes, y los recién ganados titilando
 	var shown := []
 	var fresh := []
 	for i in 3:
 		shown.append(bones_now[i] or bones_before[i])
 		fresh.append(bones_now[i] and not bones_before[i])
+	var box := _plank_box(board, Rect2(1040, 178, 740, 276), 0.6)
+	var story := WoodSign.ink_label(end_text, 34)
+	story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(story)
 	_bones_shown = shown
-	_bone_row = BoneRow.new([false, false, false], 1.6)
+	_bone_row = BoneRow.new([false, false, false], 3.8)
 	_bone_row.fresh = fresh
 	_bone_row.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(_bone_row)
 	var count_row := HBoxContainer.new()
 	count_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	count_row.add_theme_constant_override("separation", 14)
 	box.add_child(count_row)
-	_bone_count = _short_label("", Tipo.LABEL)
+	_bone_count = WoodSign.ink_label("", 32)
 	count_row.add_child(_bone_count)
 	_update_bone_count()
 	if fresh.has(true):
-		_new_bones = _short_label("(new!)", Tipo.LABEL)
+		_new_bones = WoodSign.ink_label("(new!)", 32, SignButton.INK_HOT)
 		_new_bones.modulate.a = 0.0
 		count_row.add_child(_new_bones)
-	# todo ocupa su lugar desde el principio (transparente), así el cuadro no cambia de tamaño
+	# datos; si se desbloquea una dificultad, el cartel crece
+	# todo ocupa su lugar desde el principio (transparente), así el cartel no cambia de tamaño
+	var unlocked: Array = improved.get("difficulties", [])
+	var stats_height := 210.0 + 54.0 * unlocked.size()
+	var stats := _plank_box(board, Rect2(1070, 460, 680, stats_height), -0.5)
 	var has_record: bool = improved.get("time", false) or improved.get("returns", false)
 	var grid := GridContainer.new()
 	grid.columns = 3 if has_record else 2
-	grid.add_theme_constant_override("h_separation", 18)
+	grid.add_theme_constant_override("h_separation", 36 if has_record else 60)
 	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	box.add_child(grid)
+	stats.add_child(grid)
 	_stat(grid, "Time", int(seconds), _format_time, improved.get("time", false))
 	_stat(grid, "Returns to flags", returns, str, improved.get("returns", false))
 	_stat(grid, "Close calls", saves, str, false)
-	for i in improved.get("difficulties", []):
-		var news := _label("%s difficulty unlocked!" % GameManager.DIFFICULTIES[i]["name"], Tipo.BODY)
-		news.add_theme_color_override("font_color", Tipo.ACCENT)
+	for i in unlocked:
+		var news := WoodSign.ink_label("%s difficulty unlocked!" % GameManager.DIFFICULTIES[i]["name"], 38, SignButton.INK_HOT)
 		news.modulate.a = 0.0
-		box.add_child(news)
+		stats.add_child(news)
 		_news.append(news)
-	_buttons = HBoxContainer.new()
-	_buttons.add_theme_constant_override("separation", 8)
-	_buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	# los botones van juntos en una capa, para que aparezcan a la vez
+	_buttons = Control.new()
+	_buttons.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_buttons.size = WoodSign.BOARD
 	_buttons.modulate.a = 0.0
-	box.add_child(_buttons)
-	_first_button = _button(_buttons, "Finish" if is_last else "Next", GameManager.level_completed)
-	_button(_buttons, "Replay", GameManager.replay_level)
-	_button(_buttons, "Menu", GameManager.go_to_menu)
+	board.add_child(_buttons)
+	var y := 460.0 + stats_height + 24.0
+	_first_button = _button(_buttons, "Finish" if is_last else "Next", GameManager.level_completed, Rect2(1090, y, 640, 124), 58, 1.0)
+	_button(_buttons, "Replay", GameManager.replay_level, Rect2(1090, y + 146, 305, 92), 40, -1.0)
+	_button(_buttons, "Menu", GameManager.go_to_menu, Rect2(1425, y + 146, 305, 92), 40, 1.0)
 	_play_sequence()
+
+
+func _plank_box(board: Control, rect: Rect2, tilt: float) -> VBoxContainer:
+	var plank := WoodSign.add_plank(board, rect, tilt)
+	var box := VBoxContainer.new()
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 24)
+	plank.add_child(box)
+	return box
 
 
 ## Muestra los resultados de a uno: huesitos, estadísticas y, al final, novedades y botones.
@@ -205,21 +213,19 @@ func _pop_in(label: Label) -> void:
 
 ## Una fila de la tabla, transparente y en cero hasta que le toca.
 func _stat(grid: GridContainer, title: String, target: int, format: Callable, record: bool) -> void:
-	var name_label := _short_label(title, Tipo.LABEL)
+	var name_label := WoodSign.ink_label(title, 38)
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	name_label.modulate.a = 0.0
 	grid.add_child(name_label)
-	var value_label := _short_label(format.call(target), Tipo.LABEL)
+	var value_label := WoodSign.ink_label(format.call(target), 38, SignButton.INK_HOT)
 	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	value_label.add_theme_color_override("font_color", Tipo.ACCENT)
 	value_label.modulate.a = 0.0
 	grid.add_child(value_label)
 	value_label.custom_minimum_size.x = _widest(value_label)
 	value_label.text = format.call(0)
 	var record_label: Label = null
 	if grid.columns == 3:
-		record_label = _short_label("record!" if record else "", Tipo.LABEL)
-		record_label.add_theme_color_override("font_color", Tipo.ACCENT)
+		record_label = WoodSign.ink_label("record!" if record else "", 38, SignButton.INK_HOT)
 		record_label.modulate.a = 0.0
 		grid.add_child(record_label)
 	_stats.append({"name": name_label, "value": value_label, "record": record_label if record else null, "target": target, "format": format})
@@ -238,32 +244,12 @@ func _widest(label: Label) -> float:
 	return ceilf(widest)
 
 
-func _button(parent: Control, text: String, action: Callable) -> Button:
-	var button := Button.new()
-	button.text = text
-	button.add_theme_font_size_override("font_size", Tipo.BODY)
-	button.custom_minimum_size = Vector2(80, 0)
+func _button(parent: Control, text: String, action: Callable, rect: Rect2, letter_size: int, tilt: float) -> Button:
+	var button := WoodSign.new(text, rect, letter_size, tilt)
 	button.disabled = true  # hasta que terminan de aparecer los resultados
 	button.pressed.connect(func(): get_tree().paused = false; action.call())
 	parent.add_child(button)
 	return button
-
-
-func _label(text: String, size: int) -> Label:
-	var label := Label.new()
-	label.text = text
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_font_size_override("font_size", size)
-	Tipo.ink(label)
-	return label
-
-
-## Etiqueta de una sola línea.
-func _short_label(text: String, size: int) -> Label:
-	var label := _label(text, size)
-	label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	return label
 
 
 ## Para el bot de prueba: aprieta "Siguiente".

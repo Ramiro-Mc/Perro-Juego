@@ -3,6 +3,10 @@ extends CanvasLayer
 
 ## Poderes de teclado que se muestran arriba, en orden.
 const KEYBOARD_POWERS := ["push", "wall", "slow"]
+## Dibujos de la barra de avance.
+const DOG := preload("res://art/perro_caminar_03.png")
+const FLAG := preload("res://art/objetos/banderita_tela_1.png")
+const FLAG_POLE := preload("res://art/objetos/banderita_palo.png")
 
 @onready var powers_box: HBoxContainer = $Powers
 @onready var level_label: Label = $LevelLabel
@@ -17,9 +21,39 @@ var _power_icons := {}
 
 
 func _ready() -> void:
-	message.text = ""
+	# mensajes arriba, en su madera: al medio tapaban al perrito y las teclas
+	message.autowrap_mode = TextServer.AUTOWRAP_OFF
+	message.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	message.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	message.offset_top = 72.0
+	WoodSign.back_label(message, Vector4(18, 7, 18, 7))
+	show_message("", 0.0)
+	# nombre del nivel y huesitos, en una sola madera
+	level_label.offset_left = -20.0
+	level_label.offset_right = -20.0
+	level_label.offset_top = 11.0
+	level_label.custom_minimum_size.x = 84.0
+	level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	level_label.custom_minimum_size.y = 40.0  # lugar para los huesitos
+	WoodSign.back_label(level_label)
+	bones_box.visibility_changed.connect(func():
+		level_label.custom_minimum_size.y = 40.0 if bones_box.visible else 0.0
+		level_label.size.y = 0.0)
+	bones_box.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	level_label.resized.connect(_place_bones)
+	level_label.item_rect_changed.connect(_place_bones)
+	# los poderes, sobre su madera
+	powers_box.position = Vector2(16, 14)
+	powers_box.draw.connect(func():
+		if not _power_icons.is_empty():
+			WoodSign.draw_wood(powers_box, Rect2(Vector2(-9, -7), powers_box.get_combined_minimum_size() + Vector2(18, 13))))
 	rewind_overlay.visible = false
 	darkness.visible = false
+
+
+## Los huesitos van centrados debajo del nombre del nivel, que cambia de largo.
+func _place_bones() -> void:
+	bones_box.position = Vector2(level_label.position.x + (level_label.size.x - 78.0) / 2.0, level_label.position.y + 19.0)
 
 
 ## Muestra arriba una ficha (dibujo + cómo se aprieta) por cada poder de teclado desbloqueado.
@@ -46,7 +80,7 @@ func _process(delta: float) -> void:
 	if _message_timer > 0.0:
 		_message_timer -= delta
 		if _message_timer <= 0.0:
-			message.text = ""
+			show_message("", 0.0)
 
 
 ## Actualiza cada ficha: cuánto le falta a la recarga.
@@ -61,6 +95,8 @@ func set_level_name(text: String) -> void:
 
 func show_message(text: String, seconds: float) -> void:
 	message.text = text
+	message.visible = text != ""
+	message.reset_size()
 	_message_timer = seconds
 
 
@@ -80,12 +116,12 @@ func show_tip(text: String) -> void:
 	if _tip == null:
 		_tip = Label.new()
 		_tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_tip.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-		_tip.offset_top = 30.0
+		_tip.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_tip.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+		_tip.offset_top = 62.0
 		_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_tip.add_theme_font_size_override("font_size", Tipo.BODY)
-		_tip.add_theme_color_override("font_outline_color", Tipo.OUTLINE)
-		_tip.add_theme_constant_override("outline_size", 5)
+		WoodSign.back_label(_tip)
 		add_child(_tip)
 	_tip.text = text
 
@@ -94,7 +130,7 @@ const INTRO_TEXT_WIDTH := 320.0
 var _intro: Control
 
 
-## Cuadro de papel del inicio del nivel: queda hasta que el jugador aprieta algo (lo maneja el nivel).
+## Cartel de madera del inicio del nivel: queda hasta que el jugador aprieta algo (lo maneja el nivel).
 func show_intro(number: String, title: String, text: String) -> void:
 	_intro = Control.new()
 	_intro.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -110,7 +146,10 @@ func show_intro(number: String, title: String, text: String) -> void:
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_intro.add_child(center)
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", SignButton.paper_style(Tipo.PAPER, 16, 2))
+	var margins := StyleBoxEmpty.new()
+	margins.set_content_margin_all(18)
+	panel.add_theme_stylebox_override("panel", margins)
+	panel.draw.connect(func(): WoodSign.draw_wood(panel, Rect2(Vector2.ZERO, panel.size)))
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	center.add_child(panel)
 	var box := VBoxContainer.new()
@@ -229,15 +268,19 @@ func set_progress(amount: float, marks: Array = []) -> void:
 		_progress = Control.new()
 		_progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_progress.position = Vector2(220, 346)
-		_progress.size = Vector2(200, 6)
+		_progress.size = Vector2(240, 5)
 		_progress.draw.connect(func():
 			var v: float = _progress.get_meta("v", 0.0)
-			_progress.draw_rect(Rect2(Vector2.ZERO, _progress.size), Color(0, 0, 0, 0.45))
-			_progress.draw_rect(Rect2(Vector2(1, 1), Vector2((_progress.size.x - 2) * v, _progress.size.y - 2)), Color(1, 0.85, 0.35, 0.9))
+			var full := Rect2(Vector2.ZERO, _progress.size)
+			WoodSign.draw_bar(_progress, full, v, Color("e07b33"))
+			# banderitas: a color las que ya pasó
 			for mark in _progress.get_meta("marks", []):
-				var x: float = (_progress.size.x - 2) * float(mark[0]) + 1
-				_progress.draw_line(Vector2(x, -3), Vector2(x, _progress.size.y + 1), Color(1, 0.8, 0.25) if mark[1] else Color(1, 1, 1, 0.7), 2.0)
-			_progress.draw_circle(Vector2(_progress.size.x - 2, 3), 4.0, Color(1, 1, 1, 0.9)))
+				var x: float = full.size.x * float(mark[0])
+				var tint := Color.WHITE if mark[1] else Color(0.75, 0.75, 0.8, 0.75)
+				_progress.draw_texture_rect(FLAG_POLE, Rect2(x - 1.0, -16, 2.2, 20), false, tint)
+				_progress.draw_texture_rect(FLAG, Rect2(x + 1.0, -16, 14, 9.6), false, tint)
+			var dog_size := DOG.get_size() * (22.0 / DOG.get_width())
+			_progress.draw_texture_rect(DOG, Rect2(Vector2(full.size.x * v - dog_size.x / 2.0, 5.0 - dog_size.y), dog_size), false))
 		add_child(_progress)
 	var view := get_viewport().get_visible_rect().size
 	_progress.position = Vector2((view.x - _progress.size.x) / 2.0, view.y - 14.0)  # abajo al centro, en cualquier pantalla

@@ -30,7 +30,7 @@ signal hand_hit  ## la Mano empujó algo (para el temblorcito de cámara)
 const KEYS := {"left": "A", "right": "D", "back": "W"}
 const KEYBOARD_POWERS := ["push", "wall", "slow"]
 const DIRECTIONS := {"left": Vector2.LEFT, "right": Vector2.RIGHT, "back": Vector2.UP}
-const TUTORIAL_COLOR := Color(0.45, 0.85, 1.0)
+const TUTORIAL_COLOR := Color("fff8ec")
 const WALL_COLOR := Color(1.0, 0.85, 0.4)
 const SLOW_COLOR := Color(0.5, 0.75, 1.0)
 
@@ -171,8 +171,13 @@ func suggested_power(threat: Threat) -> String:
 const WALL_ALMOST_READY := 0.8
 
 
+## Lugares ocupados por teclas en este cuadro, para que los carteles de ayuda no las tapen.
+var _key_spots: Array[Rect2] = []
+
+
 ## Las teclas que se muestran arriba de una amenaza: cómo se aprieta el poder que sirve ahora.
 func _draw_threat_keys(threat: Threat, pos: Vector2, height: float, ready: bool, close: bool) -> void:
+	_key_spots.append(Rect2(pos - Vector2(height * 1.2, height * 1.2), Vector2(height * 2.4, height * 2.4)))
 	var power := suggested_power(threat)
 	if power == "slow" and pointer_side() != threat.side:
 		_draw_aim_prompt(_keys_layer, pos, threat.side, height, 1.0 if ready else 0.4)
@@ -197,8 +202,7 @@ static func draw_power_keys(ci: CanvasItem, pos: Vector2, power: String, dir_key
 			pos.y -= height * 0.5  # lugar para la barra
 			KeyCap.draw_key(ci, pos + Vector2(0, height * 0.1), dir_key, height * 0.95, alpha, gold)
 			var bar := Rect2(pos + Vector2(-height * 0.7, height * 0.8), Vector2(height * 1.4, height * 0.24))
-			ci.draw_rect(bar, Color(0.1, 0.1, 0.14, alpha))
-			ci.draw_rect(Rect2(bar.position, Vector2(bar.size.x * filled, bar.size.y)), Color(WALL_COLOR, alpha))
+			WoodSign.draw_bar(ci, bar, filled, WALL_COLOR, alpha)
 		"slow":
 			var down := t < 0.2
 			KeyCap.draw_key(ci, pos + Vector2(0, height * 0.12 if down else 0.0), "E", height * (0.92 if down else 1.0), alpha, gold)
@@ -891,14 +895,18 @@ func _draw_callout(anchor_world: Vector2, text: String, key := "", power_from :=
 	screen.x = clampf(screen.x, half, get_viewport_rect().size.x - half)
 	screen.y = clampf(screen.y, 70.0, get_viewport_rect().size.y - 40.0)
 	var box_center := to_local(canvas.affine_inverse() * screen)
-	var rect := Rect2(box_center + Vector2(-size.x / 2.0 - 8, 8), Vector2(size.x + 16, 8 + 16 * lines.size()))
-	# celeste: el dorado queda solo para "al límite"
+	var rect := Rect2(box_center + Vector2(-size.x / 2.0 - 10, 6), Vector2(size.x + 20, 10 + 16 * lines.size()))
+	# las teclas que salvan al perrito no se tapan nunca: el cartel sube y les deja lugar
+	for spot in _key_spots:
+		if rect.grow(3.0).intersects(spot):
+			var lift := rect.end.y - spot.position.y + 6.0
+			rect.position.y -= lift
+			box_center.y -= lift
 	draw_line(anchor, box_center + Vector2(0, 26), Color(TUTORIAL_COLOR, 0.8), 1.5)
 	draw_circle(anchor, 4.0 + 1.5 * sin(Time.get_ticks_msec() / 120.0), TUTORIAL_COLOR)
-	draw_rect(rect, Color(0.08, 0.08, 0.12, 0.9))
-	draw_rect(rect, TUTORIAL_COLOR, false, 1.5)
+	WoodSign.draw_wood(self, rect)
 	for i in lines.size():
-		draw_string(font, rect.position + Vector2(8, 16 + 16 * i), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color.WHITE)
+		draw_string(font, rect.position + Vector2(10, 17.5 + 16 * i), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, SignButton.INK)
 	if power_from != "":
 		if tutorial_power == "slow" and pointer_side() != power_from:
 			# primero apuntar y después la E: van las dos, porque el texto no nombra la tecla
@@ -955,6 +963,7 @@ func _update_near_miss() -> void:
 func _draw() -> void:
 	if dog == null:
 		return
+	_key_spots.clear()
 	var pulse := 1.0 + 0.08 * sin(Time.get_ticks_msec() / 70.0)
 	# Aura: hasta dónde llega la Mano divina. Brilla más si algo está al alcance (a oscuras no: lo delataría sin luz).
 	var any_in_reach := false
@@ -1007,11 +1016,7 @@ func _draw() -> void:
 			draw_line(pos + Vector2(-6, -6), pos + Vector2(6, 6), Color(0.8, 0.8, 0.8, a), 2.0)
 			draw_line(pos + Vector2(-6, 6), pos + Vector2(6, -6), Color(0.8, 0.8, 0.8, a), 2.0)
 		if effect.has("text"):
-			var font := ThemeDB.fallback_font
-			var w := font.get_string_size(effect["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
-			var tp := pos + Vector2(-w / 2.0, -12 - age * 20.0)
-			draw_string_outline(font, tp, effect["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color(0, 0, 0, a))
-			draw_string(font, tp, effect["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 0.85, 0.6, a))
+			WoodSign.draw_tag(self, pos + Vector2(0, -18 - age * 20.0), effect["text"], 13, SignButton.INK, a)
 
 
 ## Teclas y marcas sobre las amenazas, los faroles y las palomas. Se dibujan en _keys_layer, debajo de la

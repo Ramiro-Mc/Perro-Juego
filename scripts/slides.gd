@@ -18,6 +18,7 @@ var _slides: Array = []
 var _index := 0
 var _group := ""
 var _busy := false
+var _black := false  # mensaje sobre negro: va sin madera
 var _writing := false
 var _wait := 0.0  # segundos que faltan para la próxima letra
 var _time := 0.0
@@ -27,6 +28,21 @@ var _arrow: Polygon2D
 
 func _ready() -> void:
 	GameManager.play_music("historia")
+	# el texto va sobre madera, como el resto del juego
+	var panel: PanelContainer = $TextPanel
+	var margins := StyleBoxEmpty.new()
+	margins.content_margin_left = 18.0
+	margins.content_margin_right = 18.0
+	margins.content_margin_top = 9.0
+	margins.content_margin_bottom = 9.0
+	panel.add_theme_stylebox_override("panel", margins)
+	panel.draw.connect(func():
+		if not _black:
+			WoodSign.draw_wood(panel, Rect2(Vector2.ZERO, panel.size)))
+	text_label.add_theme_color_override("font_color", SignButton.INK)
+	hint.offset_left = hint.offset_right
+	hint.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	WoodSign.back_label(hint, Vector4(8, 3, 8, 3))
 	_group = GameManager.current_slides
 	_slides = Story.SLIDES.get(_group, [])
 	if _slides.is_empty():
@@ -119,8 +135,11 @@ func _show(index: int) -> void:
 	tween.tween_property(self, "modulate:a", 1.0, 0.35)
 
 
-## Mensaje sobre negro: sin dibujo ni contador, con el texto más grande en el medio de la pantalla.
+## Mensaje sobre negro: sin dibujo, madera ni contador, con el texto más grande en el medio de la pantalla.
 func _show_black() -> void:
+	_black = true
+	text_panel.queue_redraw()
+	text_label.add_theme_color_override("font_color", Color.WHITE)
 	$Background.color = Color.BLACK
 	picture.visible = false
 	placeholder.visible = false

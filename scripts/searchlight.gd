@@ -188,7 +188,7 @@ func _draw() -> void:
 	draw_circle(lamp + Vector2(0, 8), 6.0, Color(1, 1, 0.8) if not alarmed else Color(1, 0.3, 0.2))
 	draw_texture_rect(ART_HEAD, ART_RECT, false)
 	if _flash > 0.0 and int(_flash * 10) % 2 == 0:
-		Tipo.draw_outlined(self, lamp + Vector2(-8, -14), "!!", 18, Color(1, 0.55, 0.45))
+		draw_string(ThemeDB.fallback_font, lamp + Vector2(-8, -14), "!!", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 0.3, 0.2))
 
 
 func _draw_spotted(lamp: Vector2) -> void:
@@ -205,10 +205,4 @@ func _draw_spotted(lamp: Vector2) -> void:
 		# flecha en el borde: de acá sale un perrero
 		var dir := signf(target.x - lamp.x)
 		draw_colored_polygon(PackedVector2Array([target + Vector2(-14 * dir, -10), target + Vector2(-14 * dir, 10), target]), Color(1, 0.3, 0.2, a))
-	var font := ThemeDB.fallback_font
-	var text := "SPOTTED!"
-	var size := 22
-	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-	var pos := lamp + Vector2(-w / 2.0, -26)
-	draw_string_outline(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 6, Color(0, 0, 0, a))
-	draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(1, 0.55, 0.45, a))
+	WoodSign.draw_tag(self, lamp + Vector2(0, -34), "SPOTTED!", 22, Color("c4331f"), a)

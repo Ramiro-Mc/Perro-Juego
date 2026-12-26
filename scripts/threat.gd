@@ -104,13 +104,18 @@ func visual_position() -> Vector2:
 	return global_position + Vector2(0, -15)
 
 
+## Cuánto más largo que lo común es de cada lado (píxeles). Las distancias al perrito se miden desde ahí.
+func extra_reach() -> float:
+	return 0.0
+
+
 ## Radio para hacerle clic.
 func click_radius() -> float:
 	return 30.0
 
 
 func in_reach(dog_position: Vector2, reach: float) -> bool:
-	return absf(global_position.x - dog_position.x) < reach
+	return absf(global_position.x - dog_position.x) < reach + extra_reach()
 
 
 ## true si está a punto de lastimar al perrito (para la cámara lenta de "casi").
@@ -120,7 +125,7 @@ func about_to_hit(dog_position: Vector2) -> bool:
 
 ## true si está "al límite": casi tocando al perrito (para el huesito Al límite).
 func in_close_zone(dog_position: Vector2) -> bool:
-	return absf(global_position.x - dog_position.x) < 70.0
+	return absf(global_position.x - dog_position.x) < 70.0 + extra_reach()
 
 
 # --- Común a todas ---------------------------------------------------------------
@@ -134,7 +139,7 @@ func retire() -> void:
 
 ## true si está tan cerca que, al volver a una banderita, no daría tiempo a reaccionar.
 func too_close(dog: Node2D) -> bool:
-	return active and visible and not retired and not pushed and absf(global_position.x - dog.global_position.x) < 260.0
+	return active and visible and not retired and not pushed and absf(global_position.x - dog.global_position.x) < 260.0 + extra_reach()
 
 
 ## La llama el nivel al volver a una banderita: lo que estaba encima del perrito se va.
@@ -169,7 +174,7 @@ func needed_power() -> String:
 
 ## true si llegó al muro que está a wall_distance del perrito (de su lado).
 func hits_wall(dog_position: Vector2, wall_distance: float) -> bool:
-	return absf(global_position.x - dog_position.x) < wall_distance + 6.0
+	return absf(global_position.x - dog_position.x) < wall_distance + 6.0 + extra_reach()
 
 
 ## Chocó contra el Muro: rebota (también lo pesado).
@@ -200,7 +205,8 @@ func draw_offscreen_arrow() -> void:
 	var canvas := get_viewport().get_canvas_transform()
 	var screen_pos := canvas * global_position
 	var width := get_viewport_rect().size.x
-	if screen_pos.x >= 0.0 and screen_pos.x <= width:
+	var tip := extra_reach() * canvas.get_scale().x
+	if screen_pos.x >= -tip and screen_pos.x <= width + tip:
 		return
 	var edge_x := 14.0 if screen_pos.x < 0.0 else width - 14.0
 	var local := to_local(canvas.affine_inverse() * Vector2(edge_x, screen_pos.y - 20))

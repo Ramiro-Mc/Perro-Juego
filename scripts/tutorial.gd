@@ -10,14 +10,15 @@ const FALLER := preload("res://scenes/objects/faller.tscn")
 const BONE := preload("res://scenes/objects/bone.tscn")
 
 ## Estaciones en orden. id: el control que se practica; wait: dónde espera el perrito; sign_x: dónde va el cartel.
+## Desde la hamaca, el cartel va corrido del perrito para que el cartelito que explica el gesto no lo tape.
 const STATIONS := [
 	{"id": "push", "wait": 330.0, "sign_x": 330.0, "title": "Push", "text": "Double tap: clears light things"},
-	{"id": "wall", "wait": 560.0, "sign_x": 560.0, "title": "Wall", "text": "Hold: stops heavy things"},
-	{"id": "slow", "wait": 790.0, "sign_x": 790.0, "title": "Slow", "text": "Aim with the mouse, press E"},
-	{"id": "hold", "wait": 1016.0, "sign_x": 1005.0, "title": "Stop", "text": "Hold click on the swing"},
-	{"id": "catch", "wait": 1330.0, "sign_x": 1220.0, "title": "Catch", "text": "Grab falling things, throw them"},
-	{"id": "bone", "wait": 1560.0, "sign_x": 1460.0, "title": "Bones", "text": "Take them to the puppy"},
-	{"id": "pet", "wait": 1760.0, "sign_x": 1740.0, "title": "Pet", "text": "If he gets scared, pet him"},
+	{"id": "wall", "wait": 690.0, "sign_x": 690.0, "title": "Wall", "text": "Hold: stops heavy things"},
+	{"id": "slow", "wait": 1050.0, "sign_x": 1050.0, "title": "Slow", "text": "Aim with the mouse, press E to slow\nthreats in that direction"},
+	{"id": "hold", "wait": 1496.0, "sign_x": 1390.0, "title": "Stop", "text": "Hold click on the swing to freeze it"},
+	{"id": "catch", "wait": 1760.0, "sign_x": 1990.0, "title": "Catch", "text": "Grab falling things and\nthrow them away"},
+	{"id": "bone", "wait": 2310.0, "sign_x": 2280.0, "title": "Bones", "text": "Grab the floating bones and\ntake them to Corki"},
+	{"id": "pet", "wait": 2525.0, "sign_x": 2635.0, "title": "Pet", "text": "When Corki gets scared, hold click\nto pet him and calm him down"},
 ]
 ## Pausa para leer el cartel antes de que venga algo, y después de que algo lo toca.
 const READ_TIME := 0.5

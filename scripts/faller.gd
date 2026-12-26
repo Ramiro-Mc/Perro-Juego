@@ -7,7 +7,8 @@ extends Threat
 @export var kind := "pina"
 ## Segundos que tarda en caer.
 @export var fall_time := 2.6
-## Desde qué altura cae (píxeles sobre el piso).
+## Altura con la que se calcula la velocidad al llegar al piso (más = llega más rápido).
+## Siempre sale de arriba de la pantalla, sea cual sea este valor: ver _drop_from.
 @export var height := 230.0
 ## Corre el punto donde cae (0 = justo donde va a estar el perrito).
 @export var land_offset := 0.0
@@ -19,10 +20,13 @@ const ART := {
 	"balde": [preload("res://art/objetos/balde.png"), preload("res://art/objetos/balde_caido.png")],
 }
 const ART_SCALE := 0.2375
+## Píxeles de más por encima del borde de la pantalla al aparecer.
+const TOP_MARGIN := 3.0
 
 enum State { FALLING, HELD, THROWN, LANDED }
 var state := State.FALLING
 var _t := 0.0  # 0 = arriba, 1 = en el piso
+var _drop_from := height  # altura de la que cae de verdad: justo arriba del borde de la pantalla
 var _velocity := Vector2.ZERO
 var _air_offset := Vector2.ZERO  # posición del objeto respecto del nodo (el nodo queda en el piso)
 
@@ -51,7 +55,36 @@ func slow_down(pace: float, _dog_speed: float) -> void:
 func _on_activate(dog: Node2D) -> void:
 	global_position = Vector2(dog.predict_x(fall_time) + land_offset, dog.global_position.y)
 	_t = 0.0
+	_drop_from = maxf(height, _height_above_screen())
+	_air_offset = Vector2(0, -_drop_from)
 	GameManager.play_sound("falling")
+
+
+## Altura sobre el piso a la que el dibujo queda justo afuera de la pantalla, arriba.
+func _height_above_screen() -> float:
+	var screen_top := (get_viewport().get_canvas_transform().affine_inverse() * Vector2.ZERO).y
+	var half: float = ART[kind][0].get_height() * ART_SCALE / 2.0 if ART.has(kind) else 20.0
+	return global_position.y - screen_top + half - 8.0 + TOP_MARGIN
+
+
+## Altura sobre el piso en el momento t (0 a 1). Tarda siempre fall_time y llega al piso con la velocidad
+## que tendría cayendo desde height; si sale de más arriba, ya entra a la pantalla con envión.
+func _height_at(t: float) -> float:
+	var push := _entry_push()
+	return _drop_from * (1.0 - push * t - (1.0 - push) * t * t)
+
+
+func _entry_push() -> float:
+	return clampf(2.0 - 2.0 * height / _drop_from, 0.0, 1.0)
+
+
+## Al revés de _height_at: en qué momento de la caída está a esa altura.
+func _time_at(h: float) -> float:
+	var push := _entry_push()
+	var fallen := clampf(1.0 - h / _drop_from, 0.0, 1.0)
+	if push > 0.99:
+		return minf(fallen, 0.9)
+	return minf((sqrt(push * push + 4.0 * (1.0 - push) * fallen) - push) / (2.0 * (1.0 - push)), 0.9)
 
 
 func _dangerous_now() -> bool:
@@ -61,9 +94,9 @@ func _dangerous_now() -> bool:
 func _update(delta: float) -> void:
 	match state:
 		State.FALLING:
-			var old_height := height * (1.0 - _t * _t)
+			var old_height := _height_at(_t)
 			_t += delta / fall_time
-			_air_offset = Vector2(0, -height * (1.0 - _t * _t))
+			_air_offset = Vector2(0, -_height_at(_t))
 			var dog := get_dog()
 			if dog and dog.hit_from_above(global_position.x, old_height, -_air_offset.y):
 				GameManager.play_sound("crash")
@@ -120,7 +153,7 @@ func release(throw_velocity: Vector2) -> void:
 	if dog and absf(item_pos.x - dog.global_position.x) < 45.0:
 		# Muy cerca del perrito: vuelve a caer desde donde lo soltaste
 		global_position.x = item_pos.x
-		_t = clampf(1.0 - sqrt(maxf(0.0, -_air_offset.y / height)), 0.0, 0.9)
+		_t = _time_at(-_air_offset.y)
 		_air_offset.x = 0.0
 		state = State.FALLING
 	else:
@@ -180,7 +213,7 @@ func after_rewind() -> void:
 		state = State.FALLING  # la mano ya no lo tiene: sigue cayendo desde donde estaba
 		global_position.x += _air_offset.x
 		_air_offset.x = 0.0
-		_t = clampf(1.0 - sqrt(maxf(0.0, -_air_offset.y / height)), 0.0, 0.9)
+		_t = _time_at(-_air_offset.y)
 
 
 func visual_position() -> Vector2:

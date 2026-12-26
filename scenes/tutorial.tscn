@@ -13,7 +13,7 @@ script = ExtResource("tutorial")
 
 [node name="Background" type="Node2D" parent="."]
 script = ExtResource("bg")
-length = 2300.0
+length = 3205.0
 scenery = "parque"
 
 [node name="Signs" type="Node2D" parent="."]
@@ -24,11 +24,11 @@ scenery = "parque"
 position = Vector2(180, 300)
 
 [node name="Swing" parent="World" instance=ExtResource("play")]
-position = Vector2(1080, 300)
+position = Vector2(1560, 300)
 period = 3.4
 
 [node name="Goal" parent="World" instance=ExtResource("goal")]
-position = Vector2(1960, 300)
+position = Vector2(2865, 300)
 
 [node name="Dog" parent="World" instance=ExtResource("dog")]
 position = Vector2(180, 300)

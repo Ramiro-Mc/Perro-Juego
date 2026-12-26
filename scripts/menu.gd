@@ -8,6 +8,7 @@ const DIORAMA_SIZE := Vector2(1920, 1080)
 @onready var diorama: Control = $Diorama
 @onready var credits: CreditsPanel = $Diorama/CreditosPanel
 @onready var dog: MenuDog = $Diorama/Perro
+@onready var bone: MenuBone = $Diorama/Huesito
 
 
 func _ready() -> void:
@@ -19,7 +20,8 @@ func _ready() -> void:
 	$Diorama/NotaCreditos.pressed.connect(credits.open)
 	credits.closed.connect($Diorama/NotaCreditos.grab_focus)
 	$Diorama/CartelControles.pressed.connect(GameManager.go_to_tutorial)
-	dog.petted_enough.connect(_show_surprise)
+	dog.petted_enough.connect(func(): _show_video(dog.video))
+	bone.pressed.connect(func(): _show_video(bone.video))
 	# Volumen de música y efectos (provisorio, hasta que esté el parlantito dibujado)
 	var volume := VolumeControls.new(11)
 	for child in volume.get_children():
@@ -51,10 +53,11 @@ func _ready() -> void:
 	$Diorama/CartelJugar.grab_focus.call_deferred()
 
 
-## Sorpresa por acariciar un rato al perrito dormido (el tiempo y el video, en el Inspector del nodo Perro).
-func _show_surprise() -> void:
-	if dog.video:
-		diorama.add_child(VideoPanel.new(dog.video, DIORAMA_SIZE))
+## Los videos escondidos: acariciar un rato al perrito dormido o tocar el huesito.
+## Cada video se elige en el Inspector, en los nodos Perro y Huesito.
+func _show_video(video: VideoStream) -> void:
+	if video:
+		diorama.add_child(VideoPanel.new(video, DIORAMA_SIZE))
 
 
 ## La primera vez que tocan "Jugar" se ofrece practicar los controles.

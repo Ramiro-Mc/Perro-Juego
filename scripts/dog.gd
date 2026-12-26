@@ -137,6 +137,15 @@ func is_scared() -> bool:
 	return _scared > 0.0 and is_alive()
 
 
+## true si ya terminó de taparse los ojos (la animación de asustado no se repite: queda en el último dibujo).
+func is_covering_eyes() -> bool:
+	if not is_scared():
+		return false
+	if _frames_info.get("asustado", 0) == 0:
+		return _retreat <= 0.0
+	return sprite.animation == "asustado" and not sprite.is_playing()
+
+
 ## Cuánto camina hacia atrás en un susto, sin contar la media vuelta.
 func _run_time() -> float:
 	return maxf(0.1, scared_retreat_time - scared_turn_time) if _frames_info.get("media_vuelta", 0) > 0 else scared_retreat_time

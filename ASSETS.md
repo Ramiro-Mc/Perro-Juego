@@ -38,9 +38,9 @@ Se ponen en `art/` con esos nombres y el juego los usa solo.
 
 | Asset | Tamaño en pantalla | Frames / notas | Prioridad |
 |---|---|---|---|
-| Bici: `art/objetos/bici_1.png` … `_3` | ~46 x 30 px | mirando a la derecha (se espeja); 3 frames, a 6 por segundo | listo |
-| Patineta: `patineta_1.png` … `_4` | ~34 x 7 px | sola, sin skater; 4 frames | listo |
-| Carrito de súper desbocado | ~40 x 40 px | 1 a 2 | MVP |
+| Bici: `art/objetos/bici_1.png` … `_3` | ~86 x 54 px | mirando a la derecha (se espeja); 3 frames, a 6 por segundo | listo |
+| Patineta: `patineta_1.png` … `_4` | ~61 x 13 px | sola, sin skater; 4 frames | listo |
+| Carrito de súper desbocado | ~66 x 61 px | 1 a 2 | MVP |
 | Perrero con red (nivel 3) | ~40 x 60 px | 2 a 4 | MVP |
 | Perro bravo (nivel 3 y 4): `perro_bravo_1.png` … `_8` | ~68 x 44 px | corriendo, mirando a la derecha; 8 frames | listo |
 | Auto que sale del fondo | ~64 x 50 px | **de frente**; se agranda solo | MVP |
@@ -95,7 +95,9 @@ Tiras de ~1280 x 250 que se puedan repetir para lo lejano y piezas sueltas (~120
 | Logo / título del juego | ~400 x 120 px | MVP |
 | Fondo del menú | 1280 x 720 | MVP |
 | `video/corgi_sorpresa.ogv` | 480 x 848 | video sorpresa del menú (de Instagram, @OMD_.M._; no es del equipo) |
+| `video/corgi_corky.ogv` | 854 x 480 | video del huesito del menú (Corki de League of Legends y un corgi, con la marca "NamiSempai"; no es del equipo) |
 | Íconos de los poderes: `art/ui/poderes/empuje.png`, `muro.png`, `lento.png` | 256 x 256 (se ven a unos 114 px a 1080p). La teclita y el borde dorado los pone el juego | MVP |
+| Copo de nieve de los juegos de la plaza frenados (hoy lo dibuja el código, provisorio: `_draw_snowflake` en `playground.gd`) | 128 x 128 (se ve chico, a unos 60 px) | MVP |
 | Ícono de huesito para el HUD | 24 x 12 | extra |
 | Portada para itch.io | 630 x 500 | MVP |
 | Cursores de la mano divina | 48 x 48 (PNG transparente) | MVP |
@@ -106,6 +108,7 @@ Tiras de ~1280 x 250 que se puedan repetir para lo lejano y piezas sueltas (~120
 - `acariciar.png`: mano acariciando, encima del perrito asustado.
 - `tapar.png`: palma abierta de frente, encima de un reflector.
 - `tabla.png`: una tabla, cerca del borde de un pozo y mientras tendés el puente.
+- `apuntar.png`: mano apuntando con el dedo, en los menús, encima de lo que se puede elegir. La punta del dedo va en el píxel (17, 2), que es donde hace clic. **PROVISORIA, hecha con IA: hay que reemplazarla por un dibujo del equipo antes de entregar** (la jam no permite IA para el arte).
 - Con granizo no hay archivo: el cursor es la nube que dibuja el juego.
 
 ## 7. Sonido y música (para los músicos)

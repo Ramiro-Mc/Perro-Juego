@@ -178,8 +178,8 @@ func _draw() -> void:
 		"calesita":
 			_draw_carousel(t)
 			_draw_ground_hint()
-	if _held:
-		_draw_held_hand()
+	if _held or _brake > 0.0:
+		_draw_snowflake()
 	if _brake > 0.0:
 		_draw_brake()
 
@@ -259,17 +259,16 @@ func _draw_brake() -> void:
 	draw_arc(c, 17.0, -PI / 2.0, -PI / 2.0 + TAU * _brake / brake_max, 32, col, 5.0)
 
 
-## La mano divina agarrando el juego: así se ve que está frenado (y que se mueve en cuanto soltás).
-func _draw_held_hand() -> void:
+## Copo de nieve adentro del reloj: el juego está congelado (mientras lo sostenés y hasta que arranca).
+## Provisorio: cuando esté el dibujo del equipo, reemplazar todo por un draw_texture_rect centrado en c.
+func _draw_snowflake() -> void:
 	var c := Vector2(0, -112)
-	var skin := Color(1, 0.95, 0.75, 0.95)
-	draw_circle(c, 10.0, skin)
-	for i in 4:
-		draw_circle(c + Vector2(-7.5 + i * 5.0, 9.0), 3.2, skin)
-	draw_circle(c + Vector2(-11, 1), 3.2, skin)
-	# "pausa" adentro de la mano
-	draw_rect(Rect2(c + Vector2(-4, -4), Vector2(3, 8)), Color("3b6ea5"))
-	draw_rect(Rect2(c + Vector2(1, -4), Vector2(3, 8)), Color("3b6ea5"))
+	draw_circle(c, 15.0, Color("3b6ea5"))
+	for i in 6:
+		var dir := Vector2.UP.rotated(i * TAU / 6.0)
+		draw_line(c, c + dir * 11.0, Color.WHITE, 2.0, true)
+		for turn in [-PI / 4.0, PI / 4.0]:  # las dos ramitas de cada punta
+			draw_line(c + dir * 6.0, c + dir * 6.0 + dir.rotated(turn) * 4.0, Color.WHITE, 1.5, true)
 
 
 ## Franja en el piso que marca dónde golpea: roja mientras se mueve, clara si está frenado.

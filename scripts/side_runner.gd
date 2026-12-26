@@ -16,6 +16,8 @@ extends Threat
 const HEAVY_KINDS := ["carrito", "perro_bravo", "guardia"]
 const CART := preload("res://art/objetos/carrito.png")
 const ART_SCALE := 0.2375
+## Cuánto más grande que los demás dibujos va el carrito, para que dé con el perrito.
+const CART_SIZE := 1.35
 const CATCHER := [preload("res://art/objetos/perrero_1.png"), preload("res://art/objetos/perrero_2.png"), preload("res://art/objetos/perrero_3.png"), preload("res://art/objetos/perrero_4.png")]
 const GUARD := [preload("res://art/objetos/guardia_1.png"), preload("res://art/objetos/guardia_2.png"), preload("res://art/objetos/guardia_3.png"), preload("res://art/objetos/guardia_4.png")]
 const BIKE := [preload("res://art/objetos/bici_1.png"), preload("res://art/objetos/bici_2.png"), preload("res://art/objetos/bici_3.png")]
@@ -25,9 +27,14 @@ const ANGRY_DOG := [preload("res://art/objetos/perro_bravo_1.png"), preload("res
 const WALK_FPS := 6.0
 ## Dónde está el centro del cuerpo y el piso dentro de cada cuadro (en píxeles del dibujo).
 const WALK_PIVOT := Vector2(65, 271)
-const BIKE_PIVOT := Vector2(112, 128)
-const SKATE_PIVOT := Vector2(78, 33)
+const BIKE_PIVOT := Vector2(202, 231)
+const SKATE_PIVOT := Vector2(140, 59)
 const ANGRY_DOG_PIVOT := Vector2(152, 190)
+## Cuánto más adelante del centro llega el dibujo en lo que es más largo que lo demás (píxeles). El choque se alarga
+## esto de cada lado, y aparece, se empuja y rebota esto más lejos: así da el mismo tiempo para reaccionar que lo corto.
+const EXTRA_REACH := {"bici": 19.0, "skate": 14.0, "carrito": 9.0}
+## Altura del centro del dibujo, para los efectos y las teclas (lo demás: la de threat.gd).
+const VISUAL_HEIGHT := {"bici": 27.0, "carrito": 28.0}
 const SOUNDS := {"bici": "bike_bell", "skate": "skate_roll", "carrito": "cart_rattle", "perrero": "dogcatcher", "perro_bravo": "big_bark", "guardia": "dogcatcher"}
 
 var _velocity := Vector2.ZERO
@@ -47,6 +54,18 @@ func _ready() -> void:
 	side = "right" if from_right else "left"
 	if kind in HEAVY_KINDS:
 		heavy = true
+	if extra_reach() > 0.0:
+		var collision: CollisionShape2D = $CollisionShape2D
+		collision.shape = collision.shape.duplicate()  # la forma es la misma para todas: se agranda solo la de esta
+		collision.shape.size.x += extra_reach() * 2.0
+
+
+func extra_reach() -> float:
+	return EXTRA_REACH.get(kind, 0.0)
+
+
+func visual_position() -> Vector2:
+	return global_position + Vector2(0, -VISUAL_HEIGHT.get(kind, 15.0))
 
 
 ## En el editor, la posición es más o menos donde se cruza con el perrito. Hasta que aparece espera escondida.
@@ -66,7 +85,7 @@ func slow_down(pace: float, dog_speed: float) -> void:
 
 func _on_activate(dog: Node2D) -> void:
 	var dir := -1.0 if from_right else 1.0
-	global_position.x = dog.global_position.x - dir * spawn_distance
+	global_position.x = dog.global_position.x - dir * (spawn_distance + extra_reach())
 	global_position.y = dog.global_position.y
 	_velocity = Vector2(dir * speed, 0)
 	GameManager.play_sound(SOUNDS.get(kind, "bike_bell"))
@@ -88,7 +107,7 @@ func _update(delta: float) -> void:
 
 func about_to_hit(dog_position: Vector2) -> bool:
 	var dx := dog_position.x - global_position.x
-	return absf(dx) < 48.0 and signf(dx) == signf(_velocity.x)
+	return absf(dx) < 48.0 + extra_reach() and signf(dx) == signf(_velocity.x)
 
 
 func push() -> void:
@@ -123,7 +142,7 @@ func _draw() -> void:
 		"skate":
 			_draw_frames(SKATE, SKATE_PIVOT, flip)
 		"carrito":
-			var size := CART.get_size() * ART_SCALE
+			var size := CART.get_size() * ART_SCALE * CART_SIZE
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2(flip, 1.0))
 			draw_texture_rect(CART, Rect2(-size.x / 2.0, -size.y + 1.0, size.x, size.y), false)
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

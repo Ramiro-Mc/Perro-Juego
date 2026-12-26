@@ -1,12 +1,12 @@
 extends Node2D
-## Cartel de madera del tutorial: título, cómo se aprieta y una frase corta. Lo crea tutorial.gd.
+## Cartel de madera del tutorial: título, cómo se aprieta y una frase de uno o dos renglones ("\n"). Lo crea tutorial.gd.
 ## El origen está en el piso, al pie del poste. Usa la madera y el poste del menú.
 
 const GOD := preload("res://scripts/god.gd")
 const BOARD := preload("res://art/ui/menu/madera_jugar.png")
 const POST := preload("res://art/ui/menu/poste.png")
-const BOARD_SIZE := Vector2(206, 100)
-const BOARD_Y := -160.0  # centro de la madera
+const BOARD_SIZE := Vector2(224, 112)
+const BOARD_Y := -166.0  # centro de la madera
 
 var id := ""
 var title := ""
@@ -26,11 +26,13 @@ func _process(_delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_texture_rect(POST, Rect2(-6, BOARD_Y - 54, 12, 54 - BOARD_Y), false)
+	draw_texture_rect(POST, Rect2(-6, BOARD_Y - 60, 12, 60 - BOARD_Y), false)
 	draw_texture_rect(BOARD, Rect2(Vector2(0, BOARD_Y) - BOARD_SIZE / 2.0, BOARD_SIZE), false)
-	_draw_line_centered(title, BOARD_Y - 19.0, 15)
-	_draw_keys(Vector2(0, BOARD_Y + 1.0))
-	_draw_line_centered(text, BOARD_Y + 29.0, 11)
+	_draw_line_centered(title, BOARD_Y - 28.0, 15)
+	_draw_keys(Vector2(0, BOARD_Y - 8.0))
+	var lines := text.split("\n")
+	for i in lines.size():
+		_draw_line_centered(lines[i], BOARD_Y + 27.0 + 13.0 * (i - (lines.size() - 1) / 2.0), 11)
 	if done:
 		var c := Vector2(BOARD_SIZE.x / 2.0 - 12.0, BOARD_Y - BOARD_SIZE.y / 2.0 + 8.0)
 		draw_circle(c, 11.0, Color("4e9a3a"))

@@ -18,7 +18,7 @@ extends Node2D
 ##   arrastrar de un borde de un pozo al otro   tender un puente ("bridge")
 ##   el cursor ilumina en la oscuridad    linterna ("light", lo maneja el nivel)
 ##   de qué lado del perrito está         hacia dónde sale el Lento (E)
-##   mover el mouse encima del perrito    acariciarlo cuando está asustado ("pet")
+##   mover el mouse (o mantener clic) encima del perrito    acariciarlo cuando está asustado ("pet")
 ##   clic en las piedras de granizo        deshacerlas ("cloud")
 ##
 ## Cada poder de teclado tiene su recarga. La del Empuje vuelve al instante si empujó algo; errar la gasta
@@ -53,6 +53,8 @@ const WALL_DISTANCE := 58.0
 @export var near_miss_scale := 0.2
 ## Cuánto hay que mover el mouse encima del perrito para calmarlo (en píxeles).
 @export var pet_amount := 400.0
+## Si en vez de mover el mouse mantiene clic encima del perrito, se calma en estos segundos (reales, sin contar la cámara lenta).
+@export var pet_hold_time := 0.8
 ## Tiempo mínimo entre dos clics que deshacen granizo.
 @export var zap_cooldown := 0.2
 
@@ -79,6 +81,7 @@ var _held: Node2D = null  # lo que está agarrando el mouse
 var _bridge_from = null  # Vector2 donde empezó a trazar un puente
 var _bridge_pit: Node2D = null
 var _pet_progress := 0.0
+var _petting := false  # el clic está apretado y no agarró nada
 var _last_motion := 0.0
 var _near_miss_target: Node2D = null
 var _near_miss_end := 0
@@ -125,6 +128,8 @@ func _process(delta: float) -> void:
 		else:
 			_held.hold_at(world)
 	_update_cursor(world)
+	if _petting and enabled:
+		_pet(pet_amount / pet_hold_time * delta / maxf(Engine.time_scale, 0.01))
 	_update_near_miss()
 	_update_tutorial()
 	_ring_flash = maxf(_ring_flash - delta, 0.0)
@@ -150,7 +155,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
 			_mouse_press(pointer_world())
+			_petting = _held == null and _bridge_from == null
 		else:
+			_petting = false
 			_mouse_release(pointer_world())
 	elif event is InputEventMouseMotion:
 		_mouse_motion(event.relative / get_viewport().get_canvas_transform().get_scale())
@@ -629,14 +636,19 @@ func _mouse_motion(relative_world: Vector2) -> void:
 	for flock in get_tree().get_nodes_in_group("pigeons"):
 		if flock.swipe(pointer_world(), relative_world.length(), swipe_speed):
 			_learn("pigeons")
-	# Caricias: mover el mouse de un lado a otro encima del perrito asustado
-	if "pet" in unlocked and dog.is_scared():
-		if pointer_world().distance_to(dog.global_position + Vector2(0, -25)) < 52.0:
-			_pet_progress += absf(relative_world.x)
-			if _pet_progress >= pet_amount:
-				_pet_progress = 0.0
-				dog.calm()
-				_learn("pet")
+	_pet(absf(relative_world.x))
+
+
+## Caricias: mover el mouse de un lado a otro, o mantener clic, encima del perrito asustado.
+func _pet(amount: float) -> void:
+	if dog == null or not "pet" in unlocked or not dog.is_scared():
+		return
+	if pointer_world().distance_to(dog.global_position + Vector2(0, -25)) < 52.0:
+		_pet_progress += amount
+		if _pet_progress >= pet_amount:
+			_pet_progress = 0.0
+			dog.calm()
+			_learn("pet")
 
 
 ## Con granizo, el cursor es una nubecita que deshace piedras con clic.
@@ -724,6 +736,8 @@ func _update_tutorial() -> void:
 			_tutorial_target = null
 		elif tutorial_power == "cloud" and _tutorial_target.dangerous_stone(dog) == null:
 			_end_tutorial()  # le pusieron el paraguas: ya no hay peligro, se enseña con la próxima
+		elif tutorial_power == "pet" and not dog.is_scared():
+			_end_tutorial()  # se le pasó solo: se enseña con el próximo susto
 		elif gone:
 			_end_tutorial()
 		return
@@ -735,7 +749,7 @@ func _update_tutorial() -> void:
 
 
 func _tutorial_candidate() -> Array:
-	if dog.is_scared() and _needs_tutorial("pet"):
+	if dog.is_covering_eyes() and _needs_tutorial("pet"):  # antes no: primero se ve cómo se asusta
 		return ["pet", dog]
 	for threat in get_tree().get_nodes_in_group("threats"):
 		if not threat.active or threat.pushed or threat.retired:
@@ -1001,7 +1015,7 @@ func _draw() -> void:
 
 	if enabled and dog.is_alive():
 		# Perrito asustado: mouse para acariciar
-		if dog.is_scared() and tutorial_power != "pet":
+		if dog.is_scared() and tutorial_power != "pet" and not _needs_tutorial("pet"):
 			KeyCap.draw_key(self, to_local(dog.global_position + Vector2(-16 if dog.sprite.flip_h else 20, -46)), "CARICIA", 19.0)
 		# Huesitos flotando
 		for bone in get_tree().get_nodes_in_group("bones"):

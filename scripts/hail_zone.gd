@@ -15,7 +15,7 @@ var to_x := 1100.0
 @export var fall_time := 3.0
 ## Una de cada tantas piedras va justo adonde va a estar el perrito (las demás caen en cualquier lado).
 @export var aim_every := 3
-## Desde qué altura caen.
+## Desde qué altura caen, como mínimo: si queda a la vista, sube hasta arriba del borde de la pantalla.
 @export var height := 270.0
 ## Qué tan cerca de la piedra hay que hacer clic.
 @export var click_radius := 28.0
@@ -70,6 +70,8 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()
 		return
 	if is_active():
+		if _stones.is_empty():
+			height = maxf(height, _height_above_screen())
 		_spawn_timer -= delta
 		if _spawn_timer <= 0.0:
 			_spawn_timer = interval
@@ -104,6 +106,12 @@ func _physics_process(delta: float) -> void:
 		splash["age"] += delta
 	_splashes = _splashes.filter(func(s): return s["age"] < 0.3)
 	queue_redraw()
+
+
+## Altura sobre el piso a la que una piedra queda justo afuera de la pantalla, arriba.
+func _height_above_screen() -> float:
+	var screen_top := (get_viewport().get_canvas_transform().affine_inverse() * Vector2.ZERO).y
+	return global_position.y - screen_top + 8.0
 
 
 ## Clic del dios: deshace la piedra más cercana al cursor. Devuelve true si le acertó a alguna.

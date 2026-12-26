@@ -68,11 +68,11 @@ const MUSIC_FADE_OUT := 0.8  # segundos que tarda en irse el tema anterior
 const MUSIC_FADE_OUT_ONCE := 2.2
 ## Segundo desde el que arranca un tema: en el de victoria, para que la melodía entre a los 1,8 s, junto con los resultados.
 const MUSIC_START_FROM := {"victoria": 0.7}
-## Volumen de cada sonido de fondo, en dB: queda unos 27 dB por debajo de la música para no taparla.
-const AMBIENCE_DB := {"parque": -23.0, "barrio": -17.0}
-const AMBIENCE_DB_DEFAULT := -24.0
+## Volumen de cada sonido de fondo, en dB: queda unos 35 dB por debajo de la música para no taparla.
+const AMBIENCE_DB := {"parque": -31.0, "barrio": -25.0}
+const AMBIENCE_DB_DEFAULT := -32.0
 ## Cuánto sube el sonido de fondo cuando termina la música de ganar, y en cuántos segundos.
-const AMBIENCE_WIN_BOOST := 23.0
+const AMBIENCE_WIN_BOOST := 26.0
 const AMBIENCE_WIN_TIME := 2.0
 ## Volumen de cada efecto, en dB (los que no están van en 0). Se suma al que pide cada lugar del código.
 const SOUND_DB := {"hand_push": 8.0, "rewind": 3.0, "bone_get": 3.0, "checkpoint": 6.0, "bike_bell": 5.0,
@@ -132,6 +132,7 @@ func _ready() -> void:
 	_apply_volumes()
 	_setup_input()
 	get_tree().node_added.connect(_add_button_sounds)
+	_setup_menu_hand()
 
 
 func start_game() -> void:
@@ -552,6 +553,33 @@ func _add_button_sounds(node: Node) -> void:
 	if node is Button and not node.pressed.is_connected(play_sound.bind("ui_click")):
 		node.pressed.connect(play_sound.bind("ui_click"))
 		node.mouse_entered.connect(func(): if not node.disabled: play_sound("ui_hover"))
+
+
+## En los menús, la mano apunta con el dedo sobre todo lo que se puede elegir (botones y barras de volumen).
+## Para cambiar el dibujo alcanza con pisar el PNG: 48 x 48, con la punta del dedo en MENU_HAND_HOTSPOT.
+const MENU_HAND := "res://art/cursor/apuntar.png"
+const MENU_HAND_HOTSPOT := Vector2(17, 2)
+
+
+func _setup_menu_hand() -> void:
+	if ResourceLoader.exists(MENU_HAND):
+		Input.set_custom_mouse_cursor(load(MENU_HAND), Input.CURSOR_POINTING_HAND, MENU_HAND_HOTSPOT)
+	get_tree().node_added.connect(_add_menu_hand)
+
+
+func _add_menu_hand(node: Node) -> void:
+	if node is Slider:
+		node.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	elif node is BaseButton and not node.draw.is_connected(_update_menu_hand.bind(node)):
+		node.draw.connect(_update_menu_hand.bind(node))  # se redibuja al habilitarse o deshabilitarse
+		_update_menu_hand(node)
+
+
+## Lo que está bloqueado no se puede elegir: ahí queda la flecha.
+func _update_menu_hand(button: BaseButton) -> void:
+	var shape := Control.CURSOR_ARROW if button.disabled else Control.CURSOR_POINTING_HAND
+	if button.mouse_default_cursor_shape != shape:
+		button.mouse_default_cursor_shape = shape
 
 
 ## Dos buses de audio (además de Master): "Musica" y "Efectos", para tener volúmenes separados.

@@ -1,4 +1,4 @@
-[gd_scene load_steps=41 format=3]
+[gd_scene load_steps=44 format=3]
 
 [ext_resource type="Script" path="res://scripts/menu.gd" id="menu"]
 [ext_resource type="Texture2D" path="res://art/perro_dormido_01.png" id="perro_dormido"]
@@ -8,6 +8,9 @@
 [ext_resource type="Script" path="res://scripts/credit_row.gd" id="credit_row"]
 [ext_resource type="Script" path="res://scripts/menu_dog.gd" id="menu_dog"]
 [ext_resource type="VideoStream" path="res://art/video/corgi_sorpresa.ogv" id="video_sorpresa"]
+[ext_resource type="Script" path="res://scripts/menu_bone.gd" id="menu_bone"]
+[ext_resource type="Texture2D" path="res://art/objetos/huesito.png" id="huesito"]
+[ext_resource type="VideoStream" path="res://art/video/corgi_corky.ogv" id="video_huesito"]
 [ext_resource type="Texture2D" path="res://art/ui/titulo/titulo_0.png" id="t0"]
 [ext_resource type="Texture2D" path="res://art/ui/titulo/titulo_1.png" id="t1"]
 [ext_resource type="Texture2D" path="res://art/ui/titulo/titulo_2.png" id="t2"]
@@ -117,6 +120,20 @@ offset_bottom = 624.0
 mouse_filter = 2
 texture = ExtResource("arbol_2")
 expand_mode = 1
+
+[node name="Huesito" type="TextureButton" parent="Diorama"]
+offset_left = 228.0
+offset_top = 585.0
+offset_right = 304.0
+offset_bottom = 625.0
+rotation = -0.45
+pivot_offset = Vector2(38, 20)
+focus_mode = 0
+texture_normal = ExtResource("huesito")
+ignore_texture_size = true
+stretch_mode = 5
+script = ExtResource("menu_bone")
+video = ExtResource("video_huesito")
 
 [node name="Arbol1" type="TextureRect" parent="Diorama"]
 material = SubResource("mat_arbol_1")

@@ -61,7 +61,6 @@ trigger_lead = 240.0
 position = Vector2(1050, 300)
 color = Color(0.95, 0.35, 0.35, 1)
 kind = "pelota"
-trigger_lead = 135.0
 
 [node name="Subeybaja_1790" parent="World" unique_id=1173094665 instance=ExtResource("play")]
 position = Vector2(1790, 300)
@@ -75,7 +74,7 @@ period = 2.4
 phase = 0.5
 
 [node name="Piña_1686" parent="World" unique_id=1550192136 instance=ExtResource("faller")]
-position = Vector2(1686, 150)
+position = Vector2(1686, 90)
 trigger_lead = 117.5
 
 [node name="Calesita_2170" parent="World" unique_id=1054436052 instance=ExtResource("play")]
@@ -121,7 +120,7 @@ position = Vector2(830, 150)
 trigger_lead = 230.0
 
 [node name="Huesito_1620" parent="World" unique_id=1896024060 instance=ExtResource("bone")]
-position = Vector2(1620, 150)
+position = Vector2(1620, 90)
 trigger_lead = 220.0
 life = 2.8
 index = 1
@@ -175,7 +174,6 @@ position = Vector2(1567, 360)
 from_right = true
 speed = 120.0
 color = Color(0.25, 0.5, 0.85, 1)
-trigger_lead = 115.0
 
 [node name="Skate_izq_2127" parent="World" unique_id=522975226 instance=ExtResource("runner")]
 position = Vector2(2127, 330)
@@ -195,7 +193,6 @@ position = Vector2(2262, 360)
 from_right = true
 speed = 120.0
 color = Color(0.25, 0.5, 0.85, 1)
-trigger_lead = 115.0
 
 [node name="Skate_der_1887" parent="World" unique_id=687031588 instance=ExtResource("runner")]
 position = Vector2(1887, 360)
@@ -214,7 +211,7 @@ spawn_distance = 400.0
 trigger_lead = 277.3
 
 [node name="Piña_2130" parent="World" unique_id=2030281753 instance=ExtResource("faller")]
-position = Vector2(2130, 150)
+position = Vector2(2130, 90)
 trigger_lead = 117.5
 
 [node name="Skate_der_3367" parent="World" unique_id=938980734 instance=ExtResource("runner")]
@@ -226,7 +223,7 @@ color = Color(0.9, 0.5, 0.2, 1)
 trigger_lead = 122.0
 
 [node name="Piña_3368" parent="World" unique_id=409999299 instance=ExtResource("faller")]
-position = Vector2(3368, 150)
+position = Vector2(3368, 90)
 trigger_lead = 117.29
 
 [node name="Hamaca_3123" parent="World" unique_id=629491003 instance=ExtResource("play")]
@@ -236,7 +233,7 @@ phase = 0.6
 trigger_lead = 833.0
 
 [node name="Piña_3110" parent="World" unique_id=358570822 instance=ExtResource("faller")]
-position = Vector2(3110, 150)
+position = Vector2(3110, 90)
 trigger_lead = 117.5
 
 [node name="Bici_izq_3444" parent="World" unique_id=754157517 instance=ExtResource("runner")]

@@ -4,6 +4,7 @@ extends CanvasLayer
 ## con botones para seguir, repetir o volver al menú. La agrega level.gd cuando el perrito se durmió.
 ## Los resultados aparecen de a uno: se llenan los huesitos y después cada número cuenta hasta su valor.
 ## Un clic o una tecla completa todo; los botones recién andan al final, para no apretarlos sin querer.
+## Sus maderas están desde el principio, sin palabra: si faltan, el poste queda pelado y el cartel parece flotar.
 ## Ocupa la mitad derecha: en la izquierda queda el perrito durmiendo, de cerca (el zoom lo hace level.gd).
 
 ## Cuánto se corre el menú al entrar.
@@ -15,7 +16,7 @@ const COUNT_TIME := 0.5    # lo máximo que tarda un número en contar
 const COUNT_STEP := 0.06   # los números chicos tardan esto por unidad
 const STAT_PAUSE := 0.15   # entre una estadística y la siguiente
 const RECORD_TIME := 0.2   # el salto del aviso de récord
-const BUTTONS_TIME := 0.2  # lo que tardan los botones en aparecer y andar
+const BUTTONS_TIME := 0.2  # lo que tardan las palabras de los botones en aparecer (y ellos en andar)
 
 var _first_button: Button
 var _buttons: Control
@@ -88,11 +89,10 @@ func setup(level_name: String, end_text: String, bones_now: Array, bones_before:
 		news.modulate.a = 0.0
 		stats.add_child(news)
 		_news.append(news)
-	# los botones van juntos en una capa, para que aparezcan a la vez
+	# los botones van juntos en una capa, para habilitarlos a la vez
 	_buttons = Control.new()
 	_buttons.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_buttons.size = WoodSign.BOARD
-	_buttons.modulate.a = 0.0
 	board.add_child(_buttons)
 	var y := 460.0 + stats_height + 24.0
 	_first_button = _button(_buttons, "Finish" if is_last else "Next", GameManager.level_completed, Rect2(1090, y, 640, 124), 58, 1.0)
@@ -174,13 +174,20 @@ func _complete() -> void:
 		_pop_in(label)
 	# Los botones andan recién cuando se ven: un doble clic apurado no aprieta ninguno.
 	var tween := create_tween()
-	tween.tween_property(_buttons, "modulate:a", 1.0, BUTTONS_TIME)
+	tween.tween_method(_set_words_alpha, 0.0, 1.0, BUTTONS_TIME)
 	tween.tween_callback(_enable_buttons)
+
+
+## La palabra de cada botón mientras todavía no anda: 0 = madera lisa.
+func _set_words_alpha(alpha: float) -> void:
+	for button: Button in _buttons.get_children():
+		button.add_theme_color_override("font_disabled_color", Color(SignButton.INK, alpha))
 
 
 func _enable_buttons() -> void:
 	for button: Button in _buttons.get_children():
 		button.disabled = false
+		button.mouse_filter = Control.MOUSE_FILTER_STOP
 	_first_button.grab_focus()
 
 
@@ -246,7 +253,10 @@ func _widest(label: Label) -> float:
 
 func _button(parent: Control, text: String, action: Callable, rect: Rect2, letter_size: int, tilt: float) -> Button:
 	var button := WoodSign.new(text, rect, letter_size, tilt)
-	button.disabled = true  # hasta que terminan de aparecer los resultados
+	# hasta que terminan de aparecer los resultados: madera lisa, que no se mueve con el mouse
+	button.disabled = true
+	button.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.add_theme_color_override("font_disabled_color", Color(SignButton.INK, 0.0))
 	button.pressed.connect(func(): get_tree().paused = false; action.call())
 	parent.add_child(button)
 	return button

@@ -277,30 +277,21 @@ func _on_dog_asleep() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 20
 	add_child(layer)
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	center.anchor_left = 0.5
-	layer.add_child(center)
-	center.modulate.a = 0.0
-	create_tween().tween_property(center, "modulate:a", 1.0, 0.3)
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", SignButton.paper_style(Color("fff8ec"), 18, 2))
-	center.add_child(panel)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 10)
-	panel.add_child(box)
-	_ink_label(box, "You're all set!", 22)
-	_ink_label(box, "In the levels, R takes you back to the\nlast flag and Esc pauses the game.", 12)
-	var play := SignButton.paper_button(box, "Play", _leave.bind(GameManager.start_game), 20)
-	SignButton.paper_button(box, "Replay", _leave.bind(GameManager.go_to_tutorial.bind(GameManager.tutorial_then_play)), 14)
-	SignButton.paper_button(box, "Menu", _leave.bind(GameManager.go_to_menu), 14)
+	# carteles en el poste, como al terminar un nivel
+	var board := WoodSign.make_board(layer, 1.0)
+	board.modulate.a = 0.0
+	create_tween().tween_property(board, "modulate:a", 1.0, 0.3)
+	WoodSign.add_post(board, 1410, 130, 1080)
+	WoodSign.add_title(board, "You're all set!", Rect2(1040, 110, 740, 140), 68, -1.0)
+	WoodSign.add_title(board, "In the levels, R takes you back to the\nlast flag and Esc pauses the game.", Rect2(1040, 280, 740, 180), 40, 0.6)
+	var play := _sign(board, "Play", GameManager.start_game, Rect2(1090, 490, 640, 130), 62, -0.8)
+	_sign(board, "Replay", GameManager.go_to_tutorial.bind(GameManager.tutorial_then_play), Rect2(1090, 645, 305, 96), 42, 1.0)
+	_sign(board, "Menu", GameManager.go_to_menu, Rect2(1425, 645, 305, 96), 42, -1.0)
 	play.grab_focus.call_deferred()
 
 
-func _ink_label(parent: Control, text: String, font_size: int) -> void:
-	var label := Label.new()
-	label.text = text
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", SignButton.INK)
-	parent.add_child(label)
+func _sign(board: Control, text: String, action: Callable, rect: Rect2, letter_size: int, tilt: float) -> WoodSign:
+	var button := WoodSign.new(text, rect, letter_size, tilt)
+	button.pressed.connect(_leave.bind(action))
+	board.add_child(button)
+	return button

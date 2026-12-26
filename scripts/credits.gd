@@ -10,9 +10,9 @@ var _back: Button
 
 func _ready() -> void:
 	visible = false
-	_back = SignButton.paper_button(self, "Back", close, 40)
-	_back.size = _back.get_combined_minimum_size()
-	_back.position = Vector2((size.x - _back.size.x) / 2.0, 900.0)
+	_back = WoodSign.new("Back", Rect2(size.x / 2.0 - 160.0, 890.0, 320, 108), 50, -1.0)
+	_back.pressed.connect(close)
+	add_child(_back)
 	_arrange_rows()
 	_link_focus()
 

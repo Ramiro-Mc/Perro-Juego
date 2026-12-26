@@ -57,7 +57,7 @@ func _draw_keys(c: Vector2) -> void:
 			KeyCap.draw_key(self, c + Vector2(-22.0 + 9.0 * sin(t * 4.0), 0), "MOUSE", 20.0)
 			GOD.draw_power_keys(self, c + Vector2(22, 0), "slow", "", 20.0)
 		"pet":
-			KeyCap.draw_key(self, c + Vector2(14.0 * sin(t * 8.0), 0), "MOUSE", 20.0)
+			KeyCap.draw_key(self, c, "CARICIA", 17.0)
 		"hold":
 			KeyCap.draw_key(self, c, "CLIC", 20.0)
 		_:  # agarrar y llevar

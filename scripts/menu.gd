@@ -75,29 +75,19 @@ func _show_offer() -> void:
 	_offer.color = Color(0.08, 0.06, 0.1, 0.45)
 	_offer.size = DIORAMA_SIZE
 	diorama.add_child(_offer)
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_offer.add_child(center)
-	var paper := PanelContainer.new()
-	paper.add_theme_stylebox_override("panel", SignButton.paper_style(Color("fff8ec"), 40))
-	center.add_child(paper)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 30)
-	paper.add_child(box)
-	var text := Label.new()
-	text.text = "Practice the controls before you start?\nIt's short: about a minute."
-	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	text.add_theme_font_size_override("font_size", 44)
-	text.add_theme_color_override("font_color", SignButton.INK)
-	box.add_child(text)
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 30)
-	box.add_child(row)
-	var practice := SignButton.paper_button(row, "Practice", GameManager.go_to_tutorial.bind(true), 40)
-	var skip := SignButton.paper_button(row, "Just play", func():
+	WoodSign.add_plank(_offer, Rect2(400, 330, 1120, 250), -0.6)
+	var text := WoodSign.ink_label("Practice the controls before you start?\nIt's short: about a minute.", 46)
+	text.position = Vector2(400, 330)
+	text.size = Vector2(1120, 250)
+	_offer.add_child(text)
+	var practice := WoodSign.new("Practice", Rect2(480, 625, 460, 140), 58, -1.2)
+	practice.pressed.connect(GameManager.go_to_tutorial.bind(true))
+	_offer.add_child(practice)
+	var skip := WoodSign.new("Just play", Rect2(980, 625, 460, 140), 58, 1.0)
+	skip.pressed.connect(func():
 		GameManager.mark_tutorial_offered()
-		GameManager.start_game(), 40)
+		GameManager.start_game())
+	_offer.add_child(skip)
 	# el foco del teclado no se va a los carteles de atrás
 	for pair in [[practice, skip], [skip, practice]]:
 		var other: NodePath = pair[0].get_path_to(pair[1])

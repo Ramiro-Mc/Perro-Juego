@@ -172,11 +172,34 @@ func next_step() -> void:
 		if current_slides.is_empty():
 			next_step()
 			return
-		get_tree().change_scene_to_file(SLIDES_SCENE)
+		_change_scene(SLIDES_SCENE)
 	elif step.has("level"):
 		load_level(step["level"])
 	else:
-		get_tree().change_scene_to_file(step["scene"])
+		_change_scene(step["scene"])
+
+
+const FADE_TIME := 0.3
+
+## Cambia de pantalla con un fundido: la anterior queda como foto encima y se desvanece.
+## El cambio es inmediato (el fundido es solo la foto), así que no hay que esperar nada.
+func _change_scene(path: String) -> void:
+	if DisplayServer.get_name() != "headless":
+		var photo := TextureRect.new()
+		photo.texture = ImageTexture.create_from_image(get_viewport().get_texture().get_image())
+		photo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		photo.set_anchors_preset(Control.PRESET_FULL_RECT)
+		photo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var layer := CanvasLayer.new()
+		layer.layer = 100
+		layer.process_mode = Node.PROCESS_MODE_ALWAYS
+		layer.add_child(photo)
+		add_child(layer)
+		var tween := layer.create_tween().set_ignore_time_scale()
+		tween.tween_interval(0.05)  # la pantalla nueva tarda un cuadro o dos en aparecer
+		tween.tween_property(photo, "modulate:a", 0.0, FADE_TIME)
+		tween.tween_callback(layer.queue_free)
+	get_tree().change_scene_to_file(path)
 
 
 ## Slides que tocan en la dificultad elegida. Las que tienen "opening" lo muestran en lugar de la intro
@@ -192,7 +215,7 @@ func load_level(index: int) -> void:
 	current_level = index
 	retry = false
 	_reset_run()
-	get_tree().change_scene_to_file(level_path(index))
+	_change_scene(level_path(index))
 
 
 ## Desde la pantalla de elegir nivel: juega ese nivel y después sigue la historia desde ahí.
@@ -358,7 +381,7 @@ func total_bones() -> int:
 func go_to_tutorial(then_play := false) -> void:
 	tutorial_then_play = then_play
 	mark_tutorial_offered()
-	get_tree().change_scene_to_file(TUTORIAL_SCENE)
+	_change_scene(TUTORIAL_SCENE)
 
 
 func mark_tutorial_offered() -> void:
@@ -368,15 +391,15 @@ func mark_tutorial_offered() -> void:
 
 
 func go_to_difficulty_select() -> void:
-	get_tree().change_scene_to_file(DIFFICULTY_SCENE)
+	_change_scene(DIFFICULTY_SCENE)
 
 
 func go_to_menu() -> void:
-	get_tree().change_scene_to_file(MENU_SCENE)
+	_change_scene(MENU_SCENE)
 
 
 func go_to_level_select() -> void:
-	get_tree().change_scene_to_file(LEVEL_SELECT_SCENE)
+	_change_scene(LEVEL_SELECT_SCENE)
 
 
 ## Reproduce res://audio/<nombre>.ogg (o .wav). Si el archivo no existe todavía, no hace nada.

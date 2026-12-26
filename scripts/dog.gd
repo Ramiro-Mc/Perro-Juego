@@ -20,9 +20,11 @@ signal woke_up
 signal fell_asleep
 signal bumped  ## con safe: algo lo tocó (en vez de lastimarse)
 
-## Cuánto dura cada dibujo de perro_despertar (1 = un cuadro normal): sentado, parado, se agacha, se estira y otra vez parado.
+## Cuánto dura cada dibujo de perro_despertar, como en el original: dormido (3), se sienta, se para, se agacha, se estira (largo) y se para (2).
 ## En total siempre tarda wake_duration. Si cambia la cantidad de dibujos, duran todos lo mismo.
-const WAKE_UNITS := [1.0, 1.0, 1.0, 7.0, 1.5]
+const WAKE_UNITS := [2.0, 8.0, 2.0, 2.0, 2.0, 2.0, 14.0, 3.0, 1.0]
+## Lo mismo para perro_dormirse: los dos de espaldas duran la mitad, y el último ya es el dormido.
+const FALL_ASLEEP_UNITS := [1.0, 1.0, 1.0, 0.5, 0.5, 1.0, 1.0, 0.5]
 
 enum State { SLEEPING, WAKING, WALKING, STOPPED, SNIFFING, DEAD, GOING_TO_SLEEP, ASLEEP_AT_GOAL, REWIND }
 
@@ -30,7 +32,7 @@ enum State { SLEEPING, WAKING, WALKING, STOPPED, SNIFFING, DEAD, GOING_TO_SLEEP,
 ## Segundos que duerme al empezar el nivel antes de despertarse.
 @export var sleep_time_at_start := 2.0
 ## Lo que tarda en despertarse. También en dormirse, si no hay dibujos.
-@export var wake_duration := 1.6
+@export var wake_duration := 2.4
 @export var art_scale := 0.13
 ## Olfato al azar: cada cuántos segundos (entre min y max) se frena a oler algo.
 @export var sniff_every_min := 7.0
@@ -579,6 +581,8 @@ func _build_animations() -> void:
 			var units := 2.0 if held else 1.0
 			if anim == "despertar" and not reversed and textures.size() == WAKE_UNITS.size():
 				units = WAKE_UNITS[i]
+			elif anim == "dormirse" and textures.size() == FALL_ASLEEP_UNITS.size():
+				units = FALL_ASLEEP_UNITS[i]
 			frames.add_frame(anim, textures[i], units)
 		if anim == "despertar" and textures.size() > 1:
 			# Despertarse tarda siempre wake_duration, para no cambiar el ritmo del nivel.

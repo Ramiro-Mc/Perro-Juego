@@ -28,7 +28,7 @@ const SLIDES := {
 		{"text": "Along the way, the family crossed paths with a man in a suit, distracted and talking on his phone. Not noticing Corki, he kicked him by accident. Frightened, Corki ran away.",
 		 "zoom": 1.12, "zoom_from": 1.0, "art": "Close-up: the shoe, the puppy flying a little, the man doesn't even turn around."},  # Primer plano: el zapato, el perrito volando un poquito, el señor ni se da vuelta.
 		{"text": "That day, you decided to take matters into your own hands. You couldn't let anything happen to that defenseless dog. You swore to protect Corki's journey.",
-		 "bubble": "top_right", "width": 285.0, "art": "The glowing hand closes into a fist; below, the tiny puppy running alone among the crowd."},  # La mano luminosa se cierra en un puño; abajo, el perrito chiquito corriendo solo entre la gente.
+		 "art": "Corki asleep in the dark city, lit from above by a beam of divine light."},  # Corki dormido en la ciudad a oscuras, iluminado desde arriba por un haz de luz divina.
 	],
 	"after_level_1": [
 		{"text": "Corki found a place to sleep beside a park bench, and you decided to let him rest. But in the middle of the night, a storm woke him up. The journey must continue.",

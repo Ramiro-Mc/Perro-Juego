@@ -46,7 +46,7 @@ const SLIDES := {
 		{"text": "When the father left for work that morning, there was Corki!",
 		 "width": 520.0, "art": "The family at the front door, the kid running with open arms."},  # La familia en la puerta de la casa, el nene corriendo con los brazos abiertos.
 		{"text": "The relieved family hugged him, bathed him and gave him a double dinner. He fell asleep on his same old cushion.",
-		 "zoom": 1.12, "art": "The puppy asleep on his cushion, belly full, with the family watching closely."},  # El perrito dormido en su almohadón, panza llena, con la familia mirando de cerca.
+		 "art": "Close-up: Corki sound asleep in his soft bed, cheeks pink."},  # Primer plano: Corki bien dormido en su cama blandita, con los cachetes rosados.
 		{"text": "Corki never knew who looked after him along the way. But every now and then he wags his tail at the sky.",
 		 "bubble": "bottom_right", "width": 325.0, "art": "The puppy in the yard looking up; in the clouds, the glowing hand waves."},  # El perrito en el patio mirando para arriba; en las nubes, la mano luminosa saluda.
 	],
